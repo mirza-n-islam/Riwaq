@@ -4,17 +4,36 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      system:
+        description: What to build
+        type: choice
+        options: [all, windows, macos, linux, android]
+        default: all
 permissions:
   contents: write
 jobs:
+  pick:
+    runs-on: ubuntu-latest
+    outputs: { desktop: "${{ steps.pick.outputs.desktop }}" }
+    steps:
+      - id: pick
+        env:
+          SYSTEM: ${{ inputs.system || 'all' }}
+          DESKTOP: |
+            [{"name":"windows","os":"windows-latest","target":"x86_64-pc-windows-msvc","bundles":"nsis"},
+             {"name":"macos","os":"macos-latest","target":"universal-apple-darwin","bundles":"dmg"},
+             {"name":"linux","os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","bundles":"deb,appimage"}]
+        run: echo "desktop=$(jq -c --arg s "$SYSTEM" '[.[] | select($s == "all" or .name == $s)]' <<< "$DESKTOP")" >> "$GITHUB_OUTPUT"
+
   desktop:
+    needs: pick
+    if: needs.pick.outputs.desktop != '[]'
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis }
-          - { os: macos-latest, target: universal-apple-darwin, bundles: dmg }
-          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: "deb,appimage" }
+        # "all", or one system when started by hand
+        include: ${{ fromJSON(needs.pick.outputs.desktop) }}
     runs-on: ${{ matrix.os }}
     defaults: { run: { shell: bash } }
     steps:
@@ -49,6 +68,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: riwaq-${{ matrix.target }}
+          retention-days: 3
+          compression-level: 0
           path: |
             target/${{ matrix.target }}/release/bundle/**/*.exe
             target/${{ matrix.target }}/release/bundle/**/*.dmg
@@ -62,6 +83,7 @@ jobs:
           find target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) -exec gh release upload "$GITHUB_REF_NAME" {} --clobber \;
 
   android:
+    if: ${{ !inputs.system || inputs.system == 'all' || inputs.system == 'android' }}
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: android } }
     steps:
@@ -87,4 +109,4 @@ jobs:
           gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Riwaq $GITHUB_REF_NAME" --generate-notes || true
           gh release upload "$GITHUB_REF_NAME" "Riwaq-$GITHUB_REF_NAME.apk" --clobber
       - uses: actions/upload-artifact@v4
-        with: { name: riwaq-android-test, path: android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: riwaq-android-test, path: android/app/build/outputs/apk/debug/app-debug.apk, retention-days: 3, compression-level: 0 }

@@ -65,7 +65,7 @@ class RiwaqTest {
         assertEquals(midnight, Refresh.due(wish("verse", "clock"), widgets = true, noon).toString())
         assertEquals("2026-12-23T15:41+06:00[Asia/Dhaka]", Refresh.due(wish("prayer"), widgets = true, noon).toString())
         assertEquals(midnight, Refresh.due(wish("prayer"), widgets = true, noon.withHour(23)).toString())
-        assertEquals(midnight, Refresh.due(wish(daily = listOf("court")), widgets = false, noon).toString())
+        assertEquals(midnight, Refresh.due(wish(daily = listOf("putra")), widgets = false, noon).toString())
     }
 
     @Test
@@ -99,8 +99,8 @@ class RiwaqTest {
     @Test
     fun picturesAreFoundAndOddNamesRefused() {
         val s = Store(app)
-        assertNotNull(s.open("court"))
-        assertNull(s.open("../court"))
+        assertNotNull(s.open("putra"))
+        assertNull(s.open("../putra"))
         assertNull(s.open("own123"))
         assertNull(s.open("missing"))
         assertEquals("My mosque 1", Screen.title("My_mosque-1.jpg"))
@@ -121,7 +121,7 @@ class RiwaqTest {
 
     @Test
     fun appliesAWallpaper() {
-        Screen.apply(app, "court", "both", 50)
+        Screen.apply(app, "putra", "both", 50)
         assertTrue(runCatching { Screen.apply(app, "missing", "both", 50) }.isFailure)
     }
 }
