@@ -2,7 +2,7 @@
 
 A quieter space for your digital life: Islamic wallpapers, sourced ayat and hadith, and small widgets, for desktop and Android.
 
-- **148 wallpapers.** Original mosque, prayer rug, pattern and calligraphy artwork, and landscapes from Poly Haven. All of them are CC0.
+- **149 wallpapers, none smaller than 2560 × 1440.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file.
 - **Moodboard.** Pick a color and a feeling. You get wallpapers in that color with an ayah or hadith for that feeling.
 - **Your own pictures.** Add them, and they stay on your device.
 - **Widgets.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. Turn each one on or off.
