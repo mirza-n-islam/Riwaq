@@ -1,0 +1,72 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Riwaq",
+  "identifier": "io.github.mirza-n-islam.riwaq",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Riwaq",
+        "width": 1360,
+        "height": 880,
+        "minWidth": 400,
+        "minHeight": 560,
+        "center": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#0B2520"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: riwaq: http://riwaq.localhost; connect-src ipc: http://ipc.localhost",
+      "dangerousDisableAssetCspModification": [
+        "style-src"
+      ]
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "deb",
+      "appimage",
+      "nsis",
+      "dmg"
+    ],
+    "category": "Utility",
+    "shortDescription": "A quieter space for your digital life",
+    "longDescription": "Islamic wallpapers, sourced ayat and hadith, and quiet widgets for your desktop.",
+    "license": "MIT",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "resources": {
+      "../../content/wallpapers/": "wallpapers/",
+      "../../CREDITS.md": "CREDITS.md"
+    },
+    "externalBin": [
+      "bin/riwaq-service"
+    ],
+    "linux": {
+      "deb": {
+        "depends": []
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerHooks": "installer.nsh"
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+target/
+node_modules/
+crates/desktop/bin/
+crates/desktop/gen/
+android/.gradle/
+android/**/build/
+android/.kotlin/
+android/local.properties

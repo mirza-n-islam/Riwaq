@@ -1,0 +1,209 @@
+package io.github.mirza_n_islam.riwaq
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.OpenableColumns
+import android.view.View
+import android.view.WindowInsets
+import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.ZonedDateTime
+import kotlin.concurrent.thread
+
+/** The app's only screen. Everything it shows comes from the app itself; it has no way to reach the internet. */
+class MainActivity : Activity() {
+    private lateinit var web: WebView
+    private val store by lazy { Store(applicationContext) }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        web = WebView(this)
+        web.setBackgroundColor(getColor(R.color.night))
+        web.isVerticalScrollBarEnabled = false
+        web.overScrollMode = View.OVER_SCROLL_NEVER
+        with(web.settings) {
+            javaScriptEnabled = true
+            allowFileAccess = false
+            allowContentAccess = false
+            blockNetworkLoads = true
+            textZoom = (100 * resources.configuration.fontScale.coerceIn(1f, 1.3f)).toInt()
+        }
+        web.webViewClient = Client()
+        web.webChromeClient = Chrome()
+        web.addJavascriptInterface(Bridge(), "Phone")
+        setContentView(web)
+        if (Build.VERSION.SDK_INT >= 30) window.setDecorFitsSystemWindows(false)
+        else @Suppress("DEPRECATION") {
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        }
+        web.setOnApplyWindowInsetsListener { v, i -> insets(i); v.onApplyWindowInsets(i) }
+        if (Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(0) { back() }
+        web.loadUrl(HOME)
+    }
+
+    private var bars = "0,0,0"
+    private fun insets(i: WindowInsets) {
+        val d = resources.displayMetrics.density
+        bars = if (Build.VERSION.SDK_INT >= 30) {
+            val b = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            "${b.top / d},${b.bottom / d},${i.getInsets(WindowInsets.Type.ime()).bottom / d}"
+        } else @Suppress("DEPRECATION") "${i.systemWindowInsetTop / d},${i.systemWindowInsetBottom / d},0"
+        js("window.RIWAQ_BARS&&RIWAQ_BARS($bars)")
+    }
+
+    private fun js(code: String) = runOnUiThread { web.evaluateJavascript(code, null) }
+
+    override fun onResume() {
+        super.onResume()
+        js("window.RIWAQ_HOST&&RIWAQ_HOST.resume&&RIWAQ_HOST.resume()")
+    }
+
+    private fun back() = web.evaluateJavascript("!!(window.RIWAQ&&RIWAQ.back())") { if (it != "true") moveTaskToBack(true) }
+
+    @SuppressLint("GestureBackNavigation") // Android 13 and later use the callback registered above
+    @Deprecated("Used below Android 13")
+    override fun onBackPressed() = back()
+
+    override fun onDestroy() {
+        web.destroy()
+        super.onDestroy()
+    }
+
+    /** Serves the interface and the pictures from inside the app, and nothing else. */
+    private inner class Client : WebViewClient() {
+        override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest) = true
+
+        override fun onPageFinished(v: WebView, url: String) = js("window.RIWAQ_BARS&&RIWAQ_BARS($bars)")
+
+        /** Android may stop the page to free memory. Start it again instead of closing the app. */
+        override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean {
+            if (!isDestroyed) recreate()
+            return true
+        }
+
+        override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest): WebResourceResponse {
+            val path = r.url.pathSegments
+            val file = path.lastOrNull().orEmpty()
+            val body = if (r.url.host != "riwaq.local" || ".." in path) null else when (path.firstOrNull()) {
+                "ui" -> runCatching { assets.open(path.joinToString("/")) }.getOrNull()
+                "lib" -> PIC.matchEntire(file)?.let { store.open(it.groupValues[1], it.groupValues[2]) }
+                else -> null
+            }
+            val type = when (file.substringAfterLast('.')) { "html" -> "text/html"; "js" -> "text/javascript"; "css" -> "text/css"; "jpg" -> "image/jpeg"; "woff2" -> "font/woff2"; else -> "text/plain" }
+            return if (body == null) WebResourceResponse(type, "utf-8", 404, "Not found", emptyMap(), "".byteInputStream())
+            else WebResourceResponse(type, if (type.startsWith("text")) "utf-8" else null, body)
+        }
+    }
+
+    private inner class Chrome : WebChromeClient() {
+        override fun onShowFileChooser(v: WebView, done: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+            done.onReceiveValue(null) // the picture is copied by the app, so the page never needs the file itself
+            val pick = if (Build.VERSION.SDK_INT >= 33) Intent(android.provider.MediaStore.ACTION_PICK_IMAGES)
+            else Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+            @Suppress("DEPRECATION")
+            runCatching { startActivityForResult(pick.setType("image/*"), PICK) }.onFailure { say("No app on this phone can open pictures.") }
+            return true
+        }
+    }
+
+    private fun say(m: String) = js("RIWAQ.say(${JSONObject.quote(m)})")
+
+    @Deprecated("The replacement needs a library this app does not use")
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        val uri = data?.data ?: return
+        if (code != PICK || result != RESULT_OK) return
+        thread {
+            runCatching {
+                val name = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null }
+                Screen.import(applicationContext, uri, name.orEmpty())
+            }.onSuccess { js("RIWAQ_HOST.added($it)") }.onFailure { say("This picture could not be opened.") }
+        }
+    }
+
+    /** What the interface may ask for. */
+    private inner class Bridge {
+        @JavascriptInterface
+        fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("placed", Widget.ids(this@MainActivity).isNotEmpty()).toString()
+
+        @JavascriptInterface
+        fun facts(adjust: Int, lat: Double, lon: Double): String {
+            val now = ZonedDateTime.now()
+            val day = now.toLocalDate()
+            val h = Hijri.of(day, adjust)
+            val (left, year) = Hijri.toRamadan(day, adjust)
+            val pr = JSONArray()
+            Prayer.times(day, lat, lon, now.offset.totalSeconds / 60).forEachIndexed { i, t -> if (t != null) pr.put(JSONArray(listOf(Prayer.NAMES[i], hhmm(t)))) }
+            return JSONObject().put("date", longDate(day)).put("hd", h.day).put("month", h.name).put("year", h.year).put("ram", left).put("ramy", year).put("pr", pr).toString()
+        }
+
+        @JavascriptInterface
+        fun save(ui: String, wish: String) {
+            store.ui = ui
+            val before = store.wish
+            store.wish = Wish(JSONObject(wish))
+            if (before.json.toString() == store.wish.json.toString()) return
+            // turning the daily change on takes effect from tomorrow, so the wallpaper just chosen stays
+            if (before.daily.isEmpty()) store.changedOn = ZonedDateTime.now().toLocalDate().toEpochDay()
+            Widget.redraw(applicationContext)
+            Refresh.plan(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun apply(id: String, target: String, pan: Int, done: String) {
+            thread {
+                runCatching { Screen.apply(applicationContext, id, target, pan) }
+                    .onSuccess { say(done) }
+                    .onFailure { say("The wallpaper could not be changed. ${it.message.orEmpty()}") }
+            }
+        }
+
+        @JavascriptInterface
+        fun removeOwn(id: String) = store.removeOwn(id)
+
+        @JavascriptInterface
+        fun placed() = Widget.ids(this@MainActivity).isNotEmpty()
+
+        @JavascriptInterface
+        fun pin() {
+            val m = getSystemService(AppWidgetManager::class.java)
+            if (m.isRequestPinAppWidgetSupported) m.requestPinAppWidget(ComponentName(this@MainActivity, Widget::class.java), null, null)
+            else say("Hold an empty spot on your home screen, then choose Widgets and Riwaq.")
+        }
+
+        /** Dark or light icons in the bars, to suit the theme. */
+        @JavascriptInterface
+        fun look(dark: Boolean) = runOnUiThread {
+            if (Build.VERSION.SDK_INT >= 30) {
+                val f = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+                window.insetsController?.setSystemBarsAppearance(if (dark) 0 else f, f)
+            } else @Suppress("DEPRECATION") {
+                val f = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                val v = window.decorView
+                v.systemUiVisibility = if (dark) v.systemUiVisibility and f.inv() else v.systemUiVisibility or f
+            }
+            window.statusBarColor = Color.TRANSPARENT
+        }
+    }
+
+    companion object {
+        private const val HOME = "https://riwaq.local/ui/index.html"
+        private const val PICK = 7
+        private val PIC = Regex("([a-z0-9_]+)-([pt])\\.jpg")
+    }
+}

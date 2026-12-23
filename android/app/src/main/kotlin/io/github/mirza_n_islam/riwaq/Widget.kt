@@ -1,0 +1,188 @@
+package io.github.mirza_n_islam.riwaq
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.os.Bundle
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.util.Log
+import android.view.View
+import android.widget.RemoteViews
+import java.time.ZonedDateTime
+import kotlin.concurrent.thread
+import kotlin.math.ceil
+
+/** The home screen widget. The clock is drawn by Android itself, so it costs nothing between changes. */
+class Widget : AppWidgetProvider() {
+    override fun onUpdate(c: Context, m: AppWidgetManager, ids: IntArray) {
+        draw(c, m, ids)
+        Refresh.plan(c)
+    }
+
+    override fun onAppWidgetOptionsChanged(c: Context, m: AppWidgetManager, id: Int, o: Bundle) = draw(c, m, intArrayOf(id))
+
+    companion object {
+        fun ids(c: Context): IntArray = AppWidgetManager.getInstance(c).getAppWidgetIds(ComponentName(c, Widget::class.java))
+
+        fun redraw(c: Context) = draw(c, AppWidgetManager.getInstance(c), ids(c))
+
+        private fun draw(c: Context, m: AppWidgetManager, ids: IntArray) {
+            for (id in ids) {
+                val o = m.getAppWidgetOptions(id)
+                val d = c.resources.displayMetrics.density
+                val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceIn(120, 600) - 24
+                val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200).coerceIn(48, 700) - 24
+                m.updateAppWidget(id, views(c, Store(c).wish, (w * d).toInt(), (h * d).toInt(), ZonedDateTime.now()))
+            }
+        }
+
+        fun views(c: Context, wish: Wish, w: Int, h: Int, now: ZonedDateTime): RemoteViews {
+            val v = RemoteViews(c.packageName, R.layout.widget)
+            val d = c.resources.displayMetrics.density
+            val k = if (wish.on) wish.kinds else emptyList()
+            val dhikr = "dhikr" in k
+            val clock = "clock" in k && h > 90 * d
+            v.setViewVisibility(R.id.clock, if (clock) View.VISIBLE else View.GONE)
+            v.setViewVisibility(R.id.dhikr, if (dhikr) View.VISIBLE else View.GONE)
+            v.setTextViewText(R.id.dhikr, "سبحان الله   ${wish.dhikr} of 33")
+            val room = h - (if (clock) 58 * d else 0f).toInt() - (if (dhikr) 48 * d else 0f).toInt()
+            val text = Words(c, wish, now).draw(w, room)
+            v.setViewVisibility(R.id.text, if (text == null) View.GONE else View.VISIBLE)
+            if (text != null) {
+                v.setImageViewBitmap(R.id.text, text.first)
+                v.setContentDescription(R.id.text, text.second)
+            }
+            val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), f))
+            v.setOnClickPendingIntent(R.id.dhikr, PendingIntent.getBroadcast(c, 1, Intent(c, Refresh::class.java).setAction(Refresh.COUNT), f))
+            return v
+        }
+    }
+}
+
+/** Sets the widget's words as a picture, because a widget cannot use Riwaq's Quran typeface by itself. */
+class Words(private val c: Context, private val wish: Wish, private val now: ZonedDateTime) {
+    private class Line(val text: String, val font: String, val size: Float, val spacing: Float = 1f, val gap: Float = 0f)
+
+    private fun lines(): List<Line> {
+        val out = ArrayList<Line>()
+        val day = now.toLocalDate()
+        for (k in if (wish.on) wish.kinds else emptyList()) when (k) {
+            "clock" -> out += Line(longDate(day), INTER, 13f)
+            "hijri" -> out += Line(Hijri.of(day, wish.adjust).label, PLAYFAIR, 16f, gap = 4f)
+            "verse" -> wish.verse?.let {
+                val quran = it.optString("k") != "Hadith"
+                val ar = it.getString("ar")
+                out += Line(ar, if (quran) QURAN else ARABIC, if (ar.length > 150) 15f else if (ar.length > 80) 18f else 22f, 1.15f, 8f)
+                if (wish.translation) out += Line(it.getString("en"), INTER, 12.5f, 1.15f, 4f)
+                out += Line(it.getString("ref"), INTER, 11f, gap = 3f)
+            }
+            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${hhmm(t)}, ${wish.city}", PLAYFAIR, 17f, gap = 7f) }
+            "ramadan" -> Hijri.toRamadan(day, wish.adjust).let { (n, y) ->
+                out += Line(if (n == 0) "Ramadan $y" else if (n == 1) "1 day to Ramadan $y" else "$n days to Ramadan $y", INTER, 13f, gap = 6f)
+            }
+            "note" -> if (wish.note.isNotBlank()) out += Line(wish.note, INTER, 13f, 1.1f, 6f)
+        }
+        return out
+    }
+
+    /** The picture and its words for screen readers, or null when there is nothing to show. Long texts are made smaller, never cut. */
+    fun draw(w: Int, h: Int): Pair<Bitmap, String>? {
+        val lines = lines()
+        if (lines.isEmpty() || w <= 0 || h <= 0) return null
+        var k = c.resources.displayMetrics.density * when (wish.size) { 1 -> .85f; 3 -> 1.2f; else -> 1f }
+        var set = set(lines, w, k)
+        while (height(lines, set, k) > h && k > .2f) { k *= .94f; set = set(lines, w, k) }
+        val bmp = Bitmap.createBitmap(w, ceil(height(lines, set, k)).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        lines.forEachIndexed { i, l ->
+            if (i > 0) canvas.translate(0f, l.gap * k)
+            set[i].draw(canvas)
+            canvas.translate(0f, set[i].height.toFloat())
+        }
+        return bmp to lines.joinToString(". ") { it.text }
+    }
+
+    private fun height(l: List<Line>, s: List<StaticLayout>, k: Float) = s.sumOf { it.height } + l.drop(1).sumOf { (it.gap * k).toDouble() }.toFloat()
+
+    private fun set(lines: List<Line>, w: Int, k: Float) = lines.map {
+        val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
+            typeface = font(c, it.font)
+            textSize = it.size * k
+            color = 0xFFF8F3E9.toInt()
+        }
+        StaticLayout.Builder.obtain(it.text, 0, it.text.length, p, w)
+            .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, it.spacing).setIncludePad(true).build()
+    }
+
+    companion object {
+        const val QURAN = "AmiriQuran-Regular"
+        const val ARABIC = "NotoSansArabic-Regular"
+        const val INTER = "Inter-Regular"
+        const val PLAYFAIR = "PlayfairDisplay-Regular"
+        private val fonts = HashMap<String, Typeface>()
+        private fun font(c: Context, n: String) = synchronized(fonts) { fonts.getOrPut(n) { Typeface.createFromAsset(c.assets, "fonts/$n.ttf") } }
+    }
+}
+
+/** Wakes only when something has to change: after midnight, at a prayer time, or when the clock is moved. */
+class Refresh : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) {
+        val app = c.applicationContext
+        val later = goAsync()
+        thread {
+            try {
+                if (i.action == COUNT) Store(app).countDhikr() else daily(app)
+                Widget.redraw(app)
+                plan(app)
+            } catch (e: Exception) {
+                Log.w("Riwaq", "The daily change did not work", e)
+            } finally {
+                later.finish()
+            }
+        }
+    }
+
+    companion object {
+        const val COUNT = "io.github.mirza_n_islam.riwaq.COUNT"
+        private const val DUE = "io.github.mirza_n_islam.riwaq.DUE"
+
+        private fun daily(c: Context) {
+            val s = Store(c)
+            val today = ZonedDateTime.now().toLocalDate()
+            val id = s.wish.dailyFor(today) ?: return
+            if (s.changedOn == today.toEpochDay()) return
+            Screen.apply(c, id, "both", 50)
+            s.changedOn = today.toEpochDay()
+        }
+
+        /** The next moment at which the widget or the wallpaper is out of date, or null when nothing is waiting. */
+        fun due(wish: Wish, widgets: Boolean, now: ZonedDateTime): ZonedDateTime? {
+            val midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+            val shown = widgets && wish.on
+            if (!shown && wish.daily.isEmpty()) return null
+            if (!shown || "prayer" !in wish.kinds) return midnight
+            val t = wish.nextPrayer(now)?.second ?: return midnight
+            return if (t > now.hour * 60 + now.minute) now.toLocalDate().atStartOfDay(now.zone).withHour(t / 60).withMinute(t % 60) else midnight
+        }
+
+        fun plan(c: Context) {
+            val a = c.getSystemService(AlarmManager::class.java)
+            val p = PendingIntent.getBroadcast(c, 2, Intent(c, Refresh::class.java).setAction(DUE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val at = due(Store(c).wish, Widget.ids(c).isNotEmpty(), ZonedDateTime.now())
+            // RTC without WAKEUP: a sleeping phone is left asleep and catches up when its screen turns on
+            if (at == null) a.cancel(p) else a.set(AlarmManager.RTC, at.toInstant().toEpochMilli() + 500, p)
+        }
+    }
+}

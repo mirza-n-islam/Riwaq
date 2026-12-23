@@ -1,0 +1,147 @@
+//! Turns the settings and the current time into words on the screen, and says when to look again.
+use crate::compose::{Block, Face, Line};
+use chrono::{DateTime, Local, NaiveDate, Timelike};
+use riwaq_core::{dates, prayer, state::Kind, texts, State};
+
+pub fn minute(now: &DateTime<Local>) -> u16 {
+    (now.hour() * 60 + now.minute()) as u16
+}
+
+pub fn blocks(s: &State, now: &DateTime<Local>) -> Vec<Block> {
+    if !s.widgets_on {
+        return vec![];
+    }
+    let day = now.date_naive();
+    s.widgets
+        .iter()
+        .filter_map(|i| {
+            let lines = lines(s, i.kind, day, now);
+            (!lines.is_empty()).then(|| Block {
+                place: i.place,
+                panel: i.panel,
+                scale: match i.size { 1 => 80, 3 => 122, _ => 100 },
+                lines,
+            })
+        })
+        .collect()
+}
+
+fn line(text: impl Into<String>, face: Face, size: u32, leading: u32, quiet: bool) -> Line {
+    Line { text: text.into(), face, size, leading, quiet }
+}
+fn small(text: impl Into<String>) -> Line {
+    line(text, Face::Text, 11, 150, true)
+}
+
+fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line> {
+    match k {
+        Kind::Verse => {
+            let Some(t) = texts::find(&s.verse.mood, &s.verse.reference) else { return vec![] };
+            let n = t.arabic.chars().count();
+            let ar = if t.kind == "Hadith" {
+                line(t.arabic, Face::Arabic, 20, 190, false)
+            } else {
+                line(t.arabic, Face::Quran, if n > 150 { 20 } else if n > 80 { 25 } else { 33 }, 200, false)
+            };
+            let mut v = vec![ar];
+            if s.translation {
+                v.push(line(t.english, Face::Text, 14, 150, false));
+            }
+            v.push(small(t.reference));
+            v
+        }
+        Kind::Clock => vec![
+            line(now.format("%H:%M").to_string(), Face::Display, 46, 105, false),
+            line(now.format("%A, %-d %B").to_string(), Face::Text, 14, 150, false),
+        ],
+        Kind::Hijri => vec![line(dates::hijri_label(day, s.hijri_adjust), Face::Strong, 18, 130, false), small("Hijri date")],
+        Kind::Prayer => match next_prayer(s, now) {
+            Some((n, t)) => vec![
+                line(format!("{n} {:02}:{:02}", t / 60, t % 60), Face::Strong, 18, 130, false),
+                small(format!("Next prayer, {}", s.city.name)),
+            ],
+            None => vec![],
+        },
+        Kind::Ramadan => match dates::days_to_ramadan(day, s.hijri_adjust) {
+            (0, y) => vec![line("Ramadan", Face::Strong, 18, 130, false), small(y.to_string())],
+            (n, y) => vec![
+                line(format!("{n} day{}", if n == 1 { "" } else { "s" }), Face::Strong, 18, 130, false),
+                small(format!("to Ramadan {y}")),
+            ],
+        },
+        Kind::Dhikr => vec![
+            line(format!("{} of 33", s.dhikr), Face::Strong, 18, 130, false),
+            line("سبحان الله", Face::Arabic, 14, 170, false),
+        ],
+        Kind::Note if s.note.trim().is_empty() => vec![],
+        Kind::Note => vec![line(s.note.trim(), Face::Text, 17, 150, false)],
+    }
+}
+
+fn next_prayer(s: &State, now: &DateTime<Local>) -> Option<(&'static str, u16)> {
+    let off = now.offset().local_minus_utc() / 60;
+    prayer::next(now.date_naive(), minute(now), s.city.lat, s.city.lon, off)
+}
+
+/// Seconds until something on the screen changes by itself. A still picture has nothing to wait for but the settings.
+pub fn wait(s: &State, now: &DateTime<Local>) -> Option<u64> {
+    let m = minute(now) as u32;
+    let sec = now.second().min(59) as u64;
+    let until = |target: u32| (((target + 1440 - m - 1) % 1440 + 1) as u64) * 60 - sec;
+    let mut next: Option<u64> = None;
+    let mut add = |t: u64| next = Some(next.map_or(t, |n| n.min(t)));
+    for x in &s.slots {
+        add(until(x.from as u32));
+    }
+    if s.widgets_on {
+        for w in &s.widgets {
+            match w.kind {
+                Kind::Clock => add(60 - sec),
+                Kind::Hijri | Kind::Ramadan => add(until(0)),
+                Kind::Prayer => {
+                    add(until(0));
+                    if let Some((_, t)) = next_prayer(s, now) {
+                        add(until(t as u32));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    // one second late rather than one early
+    next.map(|n| n + 1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone;
+    use riwaq_core::state::{Item, Place, Slot};
+    fn at(h: u32, m: u32, s: u32) -> DateTime<Local> {
+        Local.with_ymd_and_hms(2026, 12, 23, h, m, s).unwrap()
+    }
+    fn with(k: Kind) -> State {
+        State { widgets_on: true, widgets: vec![Item { kind: k, place: Place::Mc, size: 2, panel: false }], ..State::default() }
+    }
+    #[test]
+    fn a_still_picture_never_wakes_the_service() {
+        assert_eq!(wait(&State::default(), &at(12, 0, 0)), None);
+        assert_eq!(wait(&with(Kind::Verse), &at(12, 0, 0)), None);
+    }
+    #[test]
+    fn wakes_only_when_the_words_change() {
+        assert_eq!(wait(&with(Kind::Clock), &at(12, 0, 15)), Some(46));
+        assert_eq!(wait(&with(Kind::Hijri), &at(23, 59, 0)), Some(61));
+        let s = State { slots: vec![Slot { from: 780, path: "a".into() }], ..State::default() };
+        assert_eq!(wait(&s, &at(12, 0, 0)), Some(3601));
+        assert_eq!(wait(&s, &at(13, 0, 0)), Some(86401));
+    }
+    #[test]
+    fn widgets_that_are_off_write_nothing() {
+        let mut s = with(Kind::Verse);
+        assert_eq!(blocks(&s, &at(9, 0, 0)).len(), 1);
+        s.widgets_on = false;
+        assert!(blocks(&s, &at(9, 0, 0)).is_empty());
+        assert!(blocks(&with(Kind::Note), &at(9, 0, 0)).is_empty());
+    }
+}
