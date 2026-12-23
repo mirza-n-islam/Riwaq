@@ -1,0 +1,24 @@
+[package]
+name = "riwaq-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "riwaq"
+path = "src/main.rs"
+
+[dependencies]
+riwaq-core = { path = "../core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+anyhow = { workspace = true }
+chrono = { workspace = true }
+tauri = { version = "2.13", default-features = false, features = ["wry", "compression", "x11"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+auto-launch = "0.5"
+
+[build-dependencies]
+tauri-build = { version = "2", default-features = false , features = [] }

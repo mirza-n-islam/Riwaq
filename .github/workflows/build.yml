@@ -1,0 +1,90 @@
+name: Build
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, bundles: nsis }
+          - { os: macos-latest, target: universal-apple-darwin, bundles: dmg }
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu, bundles: "deb,appimage" }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: "${{ matrix.target == 'universal-apple-darwin' && 'aarch64-apple-darwin,x86_64-apple-darwin' || matrix.target }}" }
+      - uses: Swatinem/rust-cache@v2
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev patchelf
+      - name: Wallpaper service
+        run: |
+          mkdir -p crates/desktop/bin
+          if [ "${{ runner.os }}" = macOS ]; then
+            # one app for both Apple and Intel Macs
+            for t in aarch64 x86_64; do
+              cargo build --release -p riwaq-service --target $t-apple-darwin
+              cp target/$t-apple-darwin/release/riwaq-service crates/desktop/bin/riwaq-service-$t-apple-darwin
+            done
+            lipo -create -output crates/desktop/bin/riwaq-service-universal-apple-darwin crates/desktop/bin/riwaq-service-{aarch64,x86_64}-apple-darwin
+            exit
+          fi
+          cargo build --release -p riwaq-service --target ${{ matrix.target }}
+          ext=""; [ "${{ runner.os }}" = Windows ] && ext=.exe
+          cp target/${{ matrix.target }}/release/riwaq-service$ext crates/desktop/bin/riwaq-service-${{ matrix.target }}$ext
+      - name: Tests
+        run: cargo test --release
+      - name: Installer
+        run: |
+          npm install --global @tauri-apps/cli@2
+          cd crates/desktop && tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: riwaq-${{ matrix.target }}
+          path: |
+            target/${{ matrix.target }}/release/bundle/**/*.exe
+            target/${{ matrix.target }}/release/bundle/**/*.dmg
+            target/${{ matrix.target }}/release/bundle/**/*.deb
+            target/${{ matrix.target }}/release/bundle/**/*.AppImage
+      - name: Draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Riwaq $GITHUB_REF_NAME" --generate-notes || true
+          find target/${{ matrix.target }}/release/bundle -type f \( -name '*.exe' -o -name '*.dmg' -o -name '*.deb' -o -name '*.AppImage' \) -exec gh release upload "$GITHUB_REF_NAME" {} --clobber \;
+
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: gradle testDebugUnitTest lintDebug assembleDebug
+      - name: Signed release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          RIWAQ_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RIWAQ_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RIWAQ_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then echo "::warning::No signing key is set, so no release .apk was made."; exit 0; fi
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/riwaq.jks"
+          RIWAQ_KEYSTORE="$RUNNER_TEMP/riwaq.jks" gradle assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk "Riwaq-$GITHUB_REF_NAME.apk"
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "Riwaq $GITHUB_REF_NAME" --generate-notes || true
+          gh release upload "$GITHUB_REF_NAME" "Riwaq-$GITHUB_REF_NAME.apk" --clobber
+      - uses: actions/upload-artifact@v4
+        with: { name: riwaq-android-test, path: android/app/build/outputs/apk/debug/app-debug.apk }

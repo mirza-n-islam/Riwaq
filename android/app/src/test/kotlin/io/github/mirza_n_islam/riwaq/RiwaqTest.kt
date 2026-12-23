@@ -1,0 +1,127 @@
+package io.github.mirza_n_islam.riwaq
+
+import android.app.Application
+import android.graphics.Bitmap
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.LocalDate
+import java.time.ZonedDateTime
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w411dp-h891dp-xxhdpi")
+class RiwaqTest {
+    private val app: Application get() = RuntimeEnvironment.getApplication()
+    private val day = LocalDate.of(2026, 12, 23)
+    private val noon = ZonedDateTime.parse("2026-12-23T12:30:00+06:00[Asia/Dhaka]")
+
+    /** The same dates and times as the desktop app and the design. */
+    @Test
+    fun datesMatchTheDesktopApp() {
+        assertEquals("14 Rajab 1448", Hijri.of(day, 0).label)
+        assertEquals("13 Rajab 1448", Hijri.of(day, -1).label)
+        assertEquals("1 Ramadan 1446", Hijri.of(LocalDate.of(2025, 3, 1), 0).label)
+        assertEquals("1 Shawwal 1445", Hijri.of(LocalDate.of(2024, 4, 10), 0).label)
+        assertEquals(47 to 1448, Hijri.toRamadan(day, 0))
+        assertEquals(0, Hijri.toRamadan(LocalDate.of(2025, 3, 5), 0).first)
+        assertEquals("Wednesday, 23 December", longDate(day))
+    }
+
+    @Test
+    fun prayerTimesMatchTheDesktopApp() {
+        assertEquals(listOf("05:16", "11:58", "15:41", "17:17", "18:38"), Prayer.times(day, 23.81, 90.41, 360).map { hhmm(it!!) })
+        assertEquals("Asr", Prayer.next(day, 750, 23.81, 90.41, 360)!!.first)
+        assertEquals("Fajr", Prayer.next(day, 1430, 23.81, 90.41, 360)!!.first)
+        assertNull("no true night in London at midsummer", Prayer.times(LocalDate.of(2026, 6, 21), 51.51, -0.13, 60)[4])
+    }
+
+    /** The words themselves always come from the shared, sourced list. */
+    private val verse by lazy {
+        val all = JSONObject(File("../../content/texts.json").readText())
+        all.keys().asSequence().flatMap { all.getJSONArray(it).items() }.first { it.getString("ref") == "Yusuf 12:87" }
+    }
+
+    private fun wish(vararg kinds: String, daily: List<String> = emptyList()) = Wish(
+        JSONObject().put("on", true).put("kinds", JSONArray(kinds.toList())).put("size", 2).put("note", "Begin with the intention").put("dhikr", 32).put("city", "Dhaka").put("lat", 23.81).put("lon", 90.41)
+            .put("daily", JSONArray(daily))
+            .put("verse", verse),
+    )
+
+    @Test
+    fun wakesOnlyWhenSomethingChanges() {
+        val midnight = "2026-12-24T00:00+06:00[Asia/Dhaka]"
+        assertNull(Refresh.due(wish("verse"), widgets = false, noon))
+        assertEquals(midnight, Refresh.due(wish("verse", "clock"), widgets = true, noon).toString())
+        assertEquals("2026-12-23T15:41+06:00[Asia/Dhaka]", Refresh.due(wish("prayer"), widgets = true, noon).toString())
+        assertEquals(midnight, Refresh.due(wish("prayer"), widgets = true, noon.withHour(23)).toString())
+        assertEquals(midnight, Refresh.due(wish(daily = listOf("court")), widgets = false, noon).toString())
+    }
+
+    @Test
+    fun dailyWallpaperTakesTurns() {
+        val w = wish(daily = listOf("a", "b", "c"))
+        assertEquals(setOf("a", "b", "c"), (0L..2L).map { w.dailyFor(day.plusDays(it)) }.toSet())
+        assertNull(wish().dailyFor(day))
+    }
+
+    @Test
+    fun widgetTextFitsAndIsNeverCut() {
+        for ((w, h) in listOf(900 to 700, 900 to 260, 420 to 420)) {
+            val (b, words) = Words(app, wish("clock", "hijri", "verse", "prayer", "ramadan", "note"), noon).draw(w, h)!!
+            assertTrue("$w x $h gave ${b.height}", b.width == w && b.height <= h)
+            assertTrue("Yusuf 12:87" in words && "Asr 15:41, Dhaka" in words && "47 days to Ramadan 1448" in words)
+            File("build/widget-$w-$h.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        assertNull(Words(app, Wish(JSONObject()), noon).draw(900, 700))
+        assertNotNull(Widget.views(app, wish("dhikr"), 900, 400, noon).apply(app, null))
+    }
+
+    @Test
+    fun cropFillsTheScreenWithoutStretching() {
+        val a = Screen.crop(1080, 1920, 1080, 2400, 50)
+        assertEquals(864, a.width())
+        assertEquals(1920, a.height())
+        assertEquals(0, Screen.crop(4000, 2000, 1080, 2400, 0).left)
+        assertEquals(4000, Screen.crop(4000, 2000, 1080, 2400, 100).right)
+    }
+
+    @Test
+    fun picturesAreFoundAndOddNamesRefused() {
+        val s = Store(app)
+        assertNotNull(s.open("court"))
+        assertNull(s.open("../court"))
+        assertNull(s.open("own123"))
+        assertNull(s.open("missing"))
+        assertEquals("My mosque 1", Screen.title("My_mosque-1.jpg"))
+        assertEquals("My wallpaper", Screen.title(""))
+    }
+
+    @Test
+    fun dhikrStartsAgainAfter33() {
+        val s = Store(app)
+        s.ui = """{"dk":32}"""
+        s.wish = wish("dhikr")
+        s.countDhikr()
+        assertEquals(33, s.wish.dhikr)
+        s.countDhikr()
+        assertEquals(1, s.wish.dhikr)
+        assertEquals(1, JSONObject(s.ui!!).getInt("dk"))
+    }
+
+    @Test
+    fun appliesAWallpaper() {
+        Screen.apply(app, "court", "both", 50)
+        assertTrue(runCatching { Screen.apply(app, "missing", "both", 50) }.isFailure)
+    }
+}

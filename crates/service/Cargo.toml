@@ -1,0 +1,29 @@
+[package]
+name = "riwaq-service"
+description = "Sets the wallpaper and rests. The only part of Riwaq that stays running."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+riwaq-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+notify = { version = "8", default-features = false, features = ["macos_fsevent"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+fast_image_resize = { version = "5", features = ["image"] }
+cosmic-text = { version = "0.14", default-features = false, features = ["std", "swash"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+x11rb = { version = "0.13", features = ["randr"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = ["Win32_UI_Shell", "Win32_System_Com", "Win32_Foundation", "Win32_UI_HiDpi"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSString", "NSURL", "NSArray", "NSDictionary", "NSError", "NSValue", "NSGeometry", "NSThread"] }
+objc2-app-kit = { version = "0.3", features = ["NSWorkspace", "NSScreen", "NSImageCell", "NSColor"] }
+objc2-core-foundation = "0.3"
