@@ -1,6 +1,7 @@
 package io.github.mirza_n_islam.riwaq
 
 import android.app.WallpaperManager
+import android.content.ContentValues
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -13,12 +14,15 @@ import android.graphics.RectF
 import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.util.DisplayMetrics
 import android.view.Display
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.InputStream
 import java.text.Normalizer
+import java.time.ZonedDateTime
 import kotlin.math.max
 import kotlin.math.min
 
@@ -57,6 +61,45 @@ object Screen {
         }
         m.setBitmap(out, null, true, which)
         out.recycle()
+    }
+
+    /** Saves a picture to the phone's gallery. With [verse] the words are drawn on it whole, in the same letters as the widget. Android 10 and later. */
+    @android.annotation.TargetApi(29)
+    fun save(c: Context, id: String, title: String, verse: JSONObject?) {
+        val name = title.replace(Regex("[^\\p{L}\\p{N} ’'-]"), " ").trim().take(60).ifEmpty { "Riwaq" }
+        val v = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "$name.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Riwaq")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+        val r = c.contentResolver
+        val source = Store(c).open(id) ?: throw IllegalArgumentException("This picture is no longer on the phone.")
+        val uri = r.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v) ?: throw IllegalStateException("The gallery did not accept it.")
+        try {
+            r.openOutputStream(uri)!!.use { out ->
+                source.use { if (verse == null) it.copyTo(out) else withWords(c, it.readPicture()!!, verse).compress(Bitmap.CompressFormat.JPEG, 94, out) }
+            }
+            r.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+        } catch (e: Exception) {
+            r.delete(uri, null, null)
+            throw e
+        }
+    }
+
+    /** A copy of [picture] with one ayah or hadith in the middle, on a quiet panel. */
+    fun withWords(c: Context, picture: Bitmap, verse: JSONObject): Bitmap {
+        val out = picture.copy(Bitmap.Config.ARGB_8888, true)
+        val w = out.width
+        val wish = Wish(JSONObject().put("on", true).put("kinds", JSONArray(listOf("verse"))).put("verse", verse))
+        val (words, _) = Words(c, wish, ZonedDateTime.now()).draw(w * 74 / 100, out.height * 60 / 100, w / 330f) ?: return out
+        val edge = w * .05f
+        val box = RectF((w - words.width) / 2f - edge, (out.height - words.height) / 2f - edge, (w + words.width) / 2f + edge, (out.height + words.height) / 2f + edge)
+        with(Canvas(out)) {
+            drawRoundRect(box, edge, edge, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x8C06120F.toInt() })
+            drawBitmap(words, box.left + edge, box.top + edge, null)
+        }
+        return out
     }
 
     /** Copies a picture into Riwaq's own folder at screen size. The original is only read. */

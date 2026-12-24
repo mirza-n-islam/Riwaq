@@ -3,8 +3,11 @@ package io.github.mirza_n_islam.riwaq
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
@@ -139,7 +142,8 @@ class MainActivity : Activity() {
     /** What the interface may ask for. */
     private inner class Bridge {
         @JavascriptInterface
-        fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("placed", Widget.ids(this@MainActivity).isNotEmpty()).toString()
+        fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("placed", Widget.ids(this@MainActivity).isNotEmpty())
+            .put("canSave", Build.VERSION.SDK_INT >= 29).put("version", packageManager.getPackageInfo(packageName, 0).versionName).toString()
 
         @JavascriptInterface
         fun facts(adjust: Int, lat: Double, lon: Double): String {
@@ -149,7 +153,9 @@ class MainActivity : Activity() {
             val (left, year) = Hijri.toRamadan(day, adjust)
             val pr = JSONArray()
             Prayer.times(day, lat, lon, now.offset.totalSeconds / 60).forEachIndexed { i, t -> if (t != null) pr.put(JSONArray(listOf(Prayer.NAMES[i], hhmm(t)))) }
-            return JSONObject().put("date", longDate(day)).put("hd", h.day).put("month", h.name).put("year", h.year).put("ram", left).put("ramy", year).put("pr", pr).toString()
+            return JSONObject().put("date", longDate(day)).put("hd", h.day).put("month", h.name).put("year", h.year).put("ram", left).put("ramy", year).put("pr", pr)
+                .put("occ", Hijri.occasion(day, adjust)?.let { (k, n) -> JSONArray(listOf(k, n)) } ?: JSONObject.NULL)
+                .put("mo", JSONArray(Prayer.moments(day, lat, lon, now.offset.totalSeconds / 60).map { (k, t) -> JSONArray(listOf(k, hhmm(t))) })).toString()
         }
 
         @JavascriptInterface
@@ -158,8 +164,9 @@ class MainActivity : Activity() {
             val before = store.wish
             store.wish = Wish(JSONObject(wish))
             if (before.json.toString() == store.wish.json.toString()) return
-            // turning the daily change on takes effect from tomorrow, so the wallpaper just chosen stays
-            if (before.daily.isEmpty()) store.changedOn = ZonedDateTime.now().toLocalDate().toEpochDay()
+            thread {
+                runCatching { Refresh.change(applicationContext) }.onFailure { say("The wallpaper could not be changed. ${it.message.orEmpty()}") }
+            }
             Widget.redraw(applicationContext)
             Refresh.plan(applicationContext)
         }
@@ -170,6 +177,38 @@ class MainActivity : Activity() {
                 runCatching { Screen.apply(applicationContext, id, target, pan) }
                     .onSuccess { say(done) }
                     .onFailure { say("The wallpaper could not be changed. ${it.message.orEmpty()}") }
+            }
+        }
+
+        /** Saves to the gallery. [verse] is empty for the picture alone. */
+        @JavascriptInterface
+        fun download(id: String, title: String, verse: String) {
+            if (Build.VERSION.SDK_INT < 29) return
+            thread {
+                runCatching { Screen.save(applicationContext, id, title, if (verse.isEmpty()) null else JSONObject(verse)) }
+                    .onSuccess { say("Saved to your gallery, in the Riwaq album") }
+                    .onFailure { say("It could not be saved. ${it.message.orEmpty()}") }
+            }
+        }
+
+        @JavascriptInterface
+        fun copy(text: String) = runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Riwaq", text)) }
+
+        /** Riwaq itself has no internet. Its own pages open in the person's browser. */
+        @JavascriptInterface
+        fun link(url: String) {
+            if (url != REPO && !url.startsWith("$REPO/")) return
+            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.onFailure { say("No browser was found.") }
+        }
+
+        /** Chooses which of the app's icons the launcher shows. */
+        @JavascriptInterface
+        fun icon(n: Int) {
+            if (n !in 1..ICONS) return
+            val name = { i: Int -> ComponentName(packageName, "$PACKAGE.Icon$i") }
+            // the new one first, so there is never a moment without an icon
+            for (i in listOf(n) + (1..ICONS).filter { it != n }) {
+                packageManager.setComponentEnabledSetting(name(i), if (i == n) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
             }
         }
 
@@ -204,6 +243,9 @@ class MainActivity : Activity() {
     companion object {
         private const val HOME = "https://riwaq.local/ui/index.html"
         private const val PICK = 7
+        private const val ICONS = 7
+        private const val PACKAGE = "io.github.mirza_n_islam.riwaq"
+        private const val REPO = "https://github.com/mirza-n-islam/riwaq"
         private val PIC = Regex("([a-z0-9_]+)-([pt])\\.jpg")
     }
 }

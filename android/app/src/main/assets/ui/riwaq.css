@@ -276,6 +276,20 @@ img.fit-fit{object-fit:contain!important}img.fit-stretch{object-fit:fill!importa
 .dets .btn.grow{flex:1 1 auto;padding:0 14px}
 @media(min-width:960px){.dets~*,.rq>div>.stage{align-self:flex-start}.rq>div>.stage{position:sticky!important;top:0;height:100vh}}
 .main>div>.seg{vertical-align:top}
+/* phone 1.1 */
+.ph .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ph .g2>*{min-width:0}.ph .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 10px}
+.ph .pr{padding:8px 20px;border-radius:22px}.ph .set>div:first-child{min-width:0}
+.ph .lk{color:var(--ac);font-weight:600;min-height:44px;padding:0 2px}
+.lgm{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ph .cover .cap{padding:48px 16px 14px;text-align:left}.ph .cover .cap .disp{font-size:19px}.ph .cover[data-now="1"]{box-shadow:inset 0 0 0 2px var(--ac)}
+.ph .chips{display:flex;flex-wrap:wrap;gap:8px}.ph .panel .chip{background:var(--bg)}.ph .chip.row{display:inline-flex;align-items:center}.ph .panel .chip[aria-pressed=true]{background:var(--sl)}
+.aic{display:flex;flex-direction:column;align-items:center;gap:7px}.aic>span:first-child{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--ln)}.aic[aria-pressed=true]>span:first-child{outline:2px solid var(--ac);outline-offset:3px}
+.ppart{height:190px;border-radius:18px;overflow:hidden}.ppart[data-now="1"]{outline:2px solid var(--ac);outline-offset:3px}
+.ph .dt{gap:0;padding:0 13px}.dt button{width:48px;height:48px;display:grid;place-items:center}.dt i{width:32px;height:32px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--ln)}.dt button[aria-pressed=true] i{outline:2px solid var(--ac);outline-offset:3px}
+.pm .ctl{display:flex;gap:18px;border-bottom:1px solid rgba(246,241,231,.18)}.pm .ctl button{height:44px;color:#C9C4B6;font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}.pm .ctl button[aria-pressed=true]{color:#F8F3E9;border-color:#F2EADB}
+.home .wbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:10px 8px;border-radius:20px;max-width:100%}
+.sheet{max-height:82%}
+.ph .cover[data-word] img{transform:translateY(-11%) scale(.94)}
 
 /* on a phone: fill the screen and keep clear of the system bars */
 html,body,#root{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}

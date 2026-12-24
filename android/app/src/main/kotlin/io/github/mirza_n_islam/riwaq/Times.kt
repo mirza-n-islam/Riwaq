@@ -2,9 +2,11 @@ package io.github.mirza_n_islam.riwaq
 
 import android.icu.util.IslamicCalendar
 import android.icu.util.TimeZone
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
+import java.time.temporal.IsoFields
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.acos
@@ -51,6 +53,16 @@ object Prayer {
         return times(day.plusDays(1), lat, lon, offsetMin)[0]?.let { NAMES[0] to it }
     }
 
+    /** When dawn, morning, sunset and night begin: Fajr, sunrise, Maghrib and Isha. A clock time stands in where the sun never gets there. */
+    fun moments(day: LocalDate, lat: Double, lon: Double, offsetMin: Int): List<Pair<String, Int>> {
+        val t = times(day, lat, lon, offsetMin)
+        val sunset = t[3] ?: 1080
+        // sunrise is as far before noon as sunset is after it
+        val sunrise = if (t[1] != null && t[3] != null) (2 * t[1]!! - 2 - sunset).mod(1440) else 360
+        val night = t[4]?.takeIf { it > sunset } ?: minOf(sunset + 80, 1439)
+        return listOf("fajr" to (t[0]?.takeIf { it < sunrise } ?: maxOf(sunrise - 80, 0)), "morning" to sunrise, "maghrib" to sunset, "night" to night)
+    }
+
     private fun minute(h: Double) = (h * 60).roundToInt().mod(1440)
 
     /** Declination in radians and the equation of time in hours. */
@@ -81,6 +93,24 @@ class Hijri(val day: Int, val month: Int, val year: Int) {
             c.calculationType = IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
             c.timeInMillis = (day.toEpochDay() + adjust) * 86_400_000
             return Hijri(c[IslamicCalendar.DAY_OF_MONTH], c[IslamicCalendar.MONTH], c[IslamicCalendar.YEAR])
+        }
+
+        /** The day's place in the Islamic calendar, if it has one: a name, and how many days (or Fridays) into it we are. */
+        fun occasion(day: LocalDate, adjust: Int): Pair<String, Int>? {
+            val h = of(day, adjust)
+            val d = h.day
+            return when {
+                h.month == 8 && d <= 20 -> "ramadan" to d - 1
+                h.month == 8 -> "lastten" to d - 21
+                h.month == 9 && d <= 3 -> "eidfitr" to d - 1
+                h.month == 11 && d <= 8 -> "dhulhijja" to d - 1
+                h.month == 11 && d == 9 -> "arafah" to 0
+                h.month == 11 && d in 10..13 -> "eidadha" to d - 10
+                h.month == 0 && d in 9..10 -> "ashura" to d - 9
+                day.dayOfWeek == DayOfWeek.FRIDAY -> "jumuah" to day.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)
+                d in 13..15 -> "white" to d - 13
+                else -> null
+            }
         }
 
         /** Days until 1 Ramadan and its year. Zero while it is Ramadan. */

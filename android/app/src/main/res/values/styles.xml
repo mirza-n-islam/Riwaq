@@ -1,5 +1,11 @@
 <resources>
     <color name="night">#0B2520</color>
+    <color name="icon2">#F4EFE6</color>
+    <color name="icon3">#0E1F4D</color>
+    <color name="icon4">#2A1B4A</color>
+    <color name="icon5">#1F4D40</color>
+    <color name="icon6">#7C6850</color>
+    <color name="icon7">#161615</color>
     <style name="Riwaq" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/night</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
