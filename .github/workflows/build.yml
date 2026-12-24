@@ -22,7 +22,7 @@ jobs:
           SYSTEM: ${{ inputs.system || 'all' }}
           DESKTOP: |
             [{"name":"windows","os":"windows-latest","target":"x86_64-pc-windows-msvc","bundles":"nsis"},
-             {"name":"macos","os":"macos-latest","target":"universal-apple-darwin","bundles":"dmg"},
+             {"name":"macos","os":"macos-15-intel","target":"universal-apple-darwin","bundles":"dmg"},
              {"name":"linux","os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","bundles":"deb,appimage"}]
         run: echo "desktop=$(jq -c --arg s "$SYSTEM" '[.[] | select($s == "all" or .name == $s)]' <<< "$DESKTOP")" >> "$GITHUB_OUTPUT"
 
