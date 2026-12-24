@@ -18,6 +18,12 @@ These rules come before everything else.
 - No people, no anime or cartoon characters, no games or films, and no decorative use of Qur’an text that would be disrespectful.
 - Desktop pictures are 16:9 and phone pictures are 9:16.
 
+## Themes
+
+- Make one in Appearance Studio, choose to export it, and add the file to `themes` as `your-theme-name.riwaq-theme.json`.
+- `label` is the name people see and `by` is yours. A theme holds colors only.
+- Text must be easy to read on it. Add a screenshot to the pull request.
+
 ## Code
 
 - Riwaq must stay light. A change that keeps something running in the background needs a measurement of memory and processor use.
