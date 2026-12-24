@@ -4,6 +4,8 @@ A quieter space for your digital life: Islamic wallpapers, sourced ayat and hadi
 
 ![The Discover page, with a mosque reflected in a lake](docs/discover.jpg)
 
+[Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) (42 seconds, real screens from the app).
+
 ## Download
 
 | System | File | Notes |
@@ -21,7 +23,7 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 
 ## What it does
 
-- **156 wallpapers, none smaller than 2560 × 1440 on a computer.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file.
+- **300 wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has 288 of them, cut for a phone screen.
 - **Moodboard.** Pick a color and a feeling. You get wallpapers in that color with an ayah or hadith for that feeling.
 - **Bangla and English.** Choose the language of the translations. Bangla is set in Tiro Bangla.
 - **Your own pictures.** Add them, and they stay on your device.

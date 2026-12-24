@@ -54,7 +54,7 @@
   const script = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.body.append(e); });
   await script('runtime.js');
   await script('app.js');
-  W.forEach(x => { x.t = base + x.id + '-t.jpg'; x.f = x.p = base + x.id + '-p.jpg'; x.res = '1080 × 1920'; });
+  W.forEach(x => { x.t = base + x.id + '-t.jpg'; x.f = x.p = base + x.id + '-p.jpg'; });
   W.unshift(...b.own.map(own));
   window.RIWAQ_HOST.read();
   start();
