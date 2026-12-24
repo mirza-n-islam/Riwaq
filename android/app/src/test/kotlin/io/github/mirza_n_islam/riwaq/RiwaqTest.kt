@@ -145,6 +145,24 @@ class RiwaqTest {
     }
 
     @Test
+    fun weatherIsReadShownAndGrowsOld() {
+        val w = wish("weather", "verse")
+        val now = noon.toEpochSecond()
+        val answer = """{"current":{"temperature_2m":14.6,"weather_code":45},"daily":{"temperature_2m_max":[25.4],"temperature_2m_min":[13.5]}}"""
+        val sky = Weather.read(answer, w, now)
+        assertEquals("15° Fog 78°", "${sky.degrees("temp", false)} ${sky.words} ${sky.degrees("high", true)}")
+        assertTrue("latitude=23.8&longitude=90.4&" in Weather.url(w))
+        assertTrue(sky.fresh(w, now + 3599) && !sky.fresh(w, now + 3600) && sky.shows(w, now + 3600) && !sky.shows(w, now + 10800) && !sky.shows(w, now - 1))
+        assertTrue(runCatching { Weather.read("""{"error":true}""", w, now) }.isFailure)
+        assertTrue(!Weather.wanted(wish("verse")) && Weather.wanted(w))
+        Store(app).weather = sky
+        val (b, words) = Words(app, w, noon).draw(900, 500)!!
+        assertTrue("15°. Fog, 25° / 14°. Dhaka, Open-Meteo.com" in words && b.height <= 500)
+        File("build/widget-weather.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertTrue("an old one is hidden", "Open-Meteo" !in Words(app, w, noon.plusHours(4)).draw(900, 500)!!.second)
+    }
+
+    @Test
     fun cropFillsTheScreenWithoutStretching() {
         val a = Screen.crop(1080, 1920, 1080, 2400, 50)
         assertEquals(864, a.width())

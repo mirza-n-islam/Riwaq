@@ -1,7 +1,10 @@
 //! Turns the settings and the current time into words on the screen, and says when to look again.
 use crate::compose::{Block, Face, Line};
 use chrono::{DateTime, Local, NaiveDate, Timelike};
-use riwaq_core::{dates, prayer, state::{Align, Kind}, texts::{self, Tongue}, State};
+use riwaq_core::{dates, prayer, state::{Align, Kind}, texts::{self, Tongue}, weather::{degrees, Weather}, State};
+
+/// Seconds between two tries when the weather could not be fetched.
+pub const RETRY: i64 = 900;
 
 fn minute(now: &DateTime<Local>) -> u16 {
     (now.hour() * 60 + now.minute()) as u16
@@ -94,9 +97,20 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             line(format!("{} of 33", s.dhikr), Face::Strong, 18, 130, false),
             line("سبحان الله", Face::Arabic, 14, 170, false),
         ],
+        Kind::Weather => Weather::load().filter(|w| w.shows(&s.city, now.timestamp())).map(|w| sky(s, &w)).unwrap_or_default(),
         Kind::Note if s.note.trim().is_empty() => vec![],
         Kind::Note => vec![line(s.note.trim(), Face::Text, 17, 150, false)],
     }
+}
+
+fn sky(s: &State, w: &Weather) -> Vec<Line> {
+    let d = |v| degrees(v, s.fahrenheit);
+    vec![
+        line(d(w.temp), Face::Display, 40, 105, false),
+        line(format!("{}, {} / {}", w.words(), d(w.high), d(w.low)), Face::Text, 14, 150, false),
+        // the licence of the weather asks for the name of its source
+        small(format!("{}, Open-Meteo.com", s.city.name)),
+    ]
 }
 
 fn next_prayer(s: &State, now: &DateTime<Local>) -> Option<(&'static str, u16)> {
@@ -131,6 +145,8 @@ pub fn wait(s: &State, now: &DateTime<Local>) -> Option<u64> {
         for w in &s.widgets {
             match w.kind {
                 Kind::Clock => add(60 - sec),
+                // after a try that failed, again in a quarter of an hour
+                Kind::Weather => add(Weather::load().and_then(|w| w.next(&s.city, now.timestamp())).unwrap_or(RETRY) as u64),
                 Kind::Hijri | Kind::Ramadan => add(until(0)),
                 Kind::Prayer => {
                     add(until(0));
@@ -196,6 +212,12 @@ mod tests {
         s.widgets[0].display = Some("2".into());
         assert!(blocks(&s, "1", &at(9, 0, 0)).is_empty());
         assert_eq!(blocks(&s, "2", &at(9, 0, 0)).len(), 1);
+    }
+    #[test]
+    fn the_weather_names_its_source() {
+        let w = Weather { at: 0, lat: 23.8, lon: 90.4, temp: 14.6, high: 25.4, low: 13.5, code: 45 };
+        let t: Vec<_> = sky(&State::default(), &w).into_iter().map(|l| l.text).collect();
+        assert_eq!(t, ["15°", "Fog, 25° / 14°", "Dhaka, Open-Meteo.com"]);
     }
     #[test]
     fn on_a_friday_the_text_is_about_friday() {

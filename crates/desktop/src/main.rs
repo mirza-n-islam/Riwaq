@@ -9,6 +9,7 @@ use own::Own;
 use riwaq_core::{
     paths,
     state::{self, City, Fit, Item, Shuffle, Verse},
+    weather::Weather,
     State, Status,
 };
 use serde::{Deserialize, Serialize};
@@ -77,6 +78,23 @@ fn today(adjust: i8, lat: f64, lon: f64) -> facts::Facts {
     facts::today(adjust.clamp(-2, 2), lat.clamp(-89.0, 89.0), lon.clamp(-180.0, 180.0))
 }
 
+/// The weather for the preview of its widget. The window only asks while that widget is on.
+#[derive(Serialize)]
+struct Sky {
+    temp: f64,
+    high: f64,
+    low: f64,
+    words: &'static str,
+}
+#[tauri::command(async)]
+fn weather(city: City) -> Answer<Sky> {
+    let w = match Weather::load().filter(|w| w.fresh(&city, chrono::Utc::now().timestamp())) {
+        Some(w) => w,
+        None => riwaq_core::weather::fetch(&city).map_err(say)?,
+    };
+    Ok(Sky { temp: w.temp, high: w.high, low: w.low, words: w.words() })
+}
+
 /// What the window asks for. Wallpapers are named by id, so the page can never point at other files.
 #[derive(Deserialize)]
 struct Wish {
@@ -95,6 +113,8 @@ struct Wish {
     dhikr: u8,
     hijri_adjust: i8,
     city: City,
+    #[serde(default)]
+    fahrenheit: bool,
     /// Minutes between two pictures, and the pictures that take turns.
     shuffle: Turns,
     /// Pictures for the parts of the day and for the days of the Islamic calendar.
@@ -127,6 +147,7 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         dhikr: wish.dhikr,
         hijri_adjust: wish.hijri_adjust.clamp(-2, 2),
         city: wish.city,
+        fahrenheit: wish.fahrenheit,
         slots: vec![],
         shuffle: Shuffle { every: wish.shuffle.every.min(7 * 24 * 60), pictures: files(wish.shuffle.pictures) },
         moments: named(wish.moments),
@@ -293,7 +314,7 @@ fn main() {
             let app = ctx.app_handle().clone();
             std::thread::spawn(move || done.respond(serve(&app, req.uri().path())));
         })
-        .invoke_handler(tauri::generate_handler![boot, save_ui, today, apply, add_own, remove_own, export_theme, download, lock_screen, dress, icon, full_screen, open_link, usage, autostart])
+        .invoke_handler(tauri::generate_handler![boot, save_ui, today, weather, apply, add_own, remove_own, export_theme, download, lock_screen, dress, icon, full_screen, open_link, usage, autostart])
         .run(tauri::generate_context!())
         .expect("the window could not open");
 }

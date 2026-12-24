@@ -25,6 +25,10 @@ pub fn state_file() -> PathBuf {
 pub fn status_file() -> PathBuf {
     home().join("status.json")
 }
+/// The last weather, only there when the weather widget has been on.
+pub fn weather_file() -> PathBuf {
+    home().join("weather.json")
+}
 /// Pictures the person added themselves. They never leave this folder.
 pub fn own_dir() -> PathBuf {
     home().join("own")

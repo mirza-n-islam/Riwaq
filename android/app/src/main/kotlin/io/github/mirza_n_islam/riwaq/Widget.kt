@@ -96,6 +96,13 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
             "ramadan" -> Hijri.toRamadan(day, wish.adjust).let { (n, y) ->
                 out += Line(if (n == 0) "Ramadan $y" else if (n == 1) "1 day to Ramadan $y" else "$n days to Ramadan $y", INTER, 13f, gap = 6f)
             }
+            "weather" -> Store(c).weather?.takeIf { it.shows(wish, now.toEpochSecond()) }?.let {
+                val f = wish.fahrenheit
+                out += Line(it.degrees("temp", f), PLAYFAIR, 30f, gap = 6f)
+                out += Line("${it.words}, ${it.degrees("high", f)} / ${it.degrees("low", f)}", INTER, 13f)
+                // the licence of the weather asks for the name of its source
+                out += Line("${wish.city}, Open-Meteo.com", INTER, 11f, gap = 2f)
+            }
             "note" -> if (wish.note.isNotBlank()) out += Line(wish.note, INTER, 13f, 1.1f, 6f)
         }
         return out
@@ -141,7 +148,7 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
     }
 }
 
-/** Wakes only when something has to change: after midnight, at a prayer time, or when the clock is moved. */
+/** Wakes only when something has to change: after midnight, at a prayer time, when the clock is moved, or once an hour for the weather. */
 class Refresh : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         val app = c.applicationContext
@@ -150,6 +157,10 @@ class Refresh : BroadcastReceiver() {
             try {
                 if (i.action == COUNT) Store(app).countDhikr() else change(app)
                 Widget.redraw(app)
+                if (i.action != COUNT && Widget.ids(app).isNotEmpty() && Weather.wanted(Store(app).wish)) {
+                    Weather.update(app)
+                    Widget.redraw(app)
+                }
                 plan(app)
             } catch (e: Exception) {
                 Log.w("Riwaq", "The daily change did not work", e)
@@ -187,7 +198,15 @@ class Refresh : BroadcastReceiver() {
         fun plan(c: Context) {
             val a = c.getSystemService(AlarmManager::class.java)
             val p = PendingIntent.getBroadcast(c, 2, Intent(c, Refresh::class.java).setAction(DUE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-            val at = due(Store(c).wish, Widget.ids(c).isNotEmpty(), ZonedDateTime.now())
+            val s = Store(c)
+            val now = ZonedDateTime.now()
+            val shown = Widget.ids(c).isNotEmpty()
+            // when the weather is on the widget, look again when it is an hour old, or soon after a try that failed
+            val sky = if (!shown || !Weather.wanted(s.wish)) null else {
+                val w = s.weather?.takeIf { it.fresh(s.wish, now.toEpochSecond()) }
+                now.plusSeconds(if (w == null) Weather.RETRY else w.at + Weather.EVERY - now.toEpochSecond())
+            }
+            val at = listOfNotNull(due(s.wish, shown, now), sky).minOrNull()
             // RTC without WAKEUP: a sleeping phone is left asleep and catches up when its screen turns on
             if (at == null) a.cancel(p) else a.set(AlarmManager.RTC, at.toInstant().toEpochMilli() + 500, p)
         }

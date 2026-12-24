@@ -3,13 +3,13 @@
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'vi', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
+  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'vi', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
   const windows = navigator.userAgent.includes('Windows');
   const os = windows ? 'windows' : /Mac/.test(navigator.userAgent) ? 'macos' : 'linux';
   const base = windows ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
   const own = o => ({ id: o.id, title: o.title, cat: 'Your wallpapers', by: 'You', res: o.width + ' × ' + o.height, ratio: Math.abs(o.width / o.height - 16 / 9) < .02 ? '16:9' : o.width / o.height > 2 ? '21:9' : 'Other', size: (o.bytes / 1e6).toFixed(1) + ' MB', kind: '', tags: 'yours', desc: 'A picture you added.', t: base + 'own/' + o.id + '-t.jpg', f: base + 'own/' + o.id + '-f.jpg', p1: base + 'own/' + o.id + '-l.jpg', co: {}, cs: [], pal: [160, 40, 38, 40], own: true });
   const b = await call('boot');
-  let app = null, uiTimer = 0, applyTimer = 0, lookTimer = 0, checkTimer = 0, lastUi = '', lastWish = '', lastLook = '', boot = b.autostart;
+  let app = null, uiTimer = 0, applyTimer = 0, lookTimer = 0, checkTimer = 0, lastUi = '', lastWish = '', lastLook = '', skyFor = '', boot = b.autostart;
 
   const place = s => CITIES.find(c => c[0] === s.city) || CITIES[0];
   const widget = (display, wg) => Object.entries(wg).filter(([, z]) => z.on).map(([kind, z]) => ({ kind, x: z.x, y: z.y, align: z.al, scale: z.sc, opacity: z.op, font: z.font, display }));
@@ -24,6 +24,7 @@
       widgets: s.t.refl ? widgets : widgets.filter(w => w.kind !== 'verse'),
       verse: { mood: text.g, reference: text.ref }, note: s.note, dhikr: s.dk, hijri_adjust: s.adj,
       city: { name: c[0], lat: c[1], lon: c[2] },
+      fahrenheit: s.tu === 'f',
       shuffle: s.way === 'list' ? { every: s.every, pictures: playIds(s) } : { every: 0, pictures: [] },
       moments: s.way === 'day' ? Object.fromEntries(Object.keys(PTN).map(k => [k, momIds(s, k)])) : {},
       seasons: s.t.cal ? Object.fromEntries(Object.keys(DAYS).filter(k => s.days[k] !== 0).map(k => [k, dayIds(k)])) : {},
@@ -56,13 +57,23 @@
   };
 
   window.RIWAQ_HOST = {
-    base, os, version: b.version, ui: b.ui, displays: b.displays.length ? b.displays : [{ width: 1920, height: 1080 }], usage: { cpu: '', mem: 'Starting' }, facts: null,
+    base, os, version: b.version, ui: b.ui, displays: b.displays.length ? b.displays : [{ width: 1920, height: 1080 }], usage: { cpu: '', mem: 'Starting' }, facts: null, sky: null,
+    /* the weather, only while its widget is on. The answer is kept for an hour, so asking often costs nothing */
+    async look(s) {
+      if (!s.t.widgets || ![s.wg, s.t.wper ? s.wg2 : {}].some(g => g.weather && g.weather.on)) return void (skyFor = '');
+      const c = place(s);
+      skyFor = c[0];
+      const sky = await call('weather', { city: { name: c[0], lat: c[1], lon: c[2] } }).then(w => ({ ...w, city: c[0] }), () => ({ error: true }));
+      if (skyFor !== c[0]) return;
+      this.sky = sky;
+      app.setState({});
+    },
     async refresh() {
       await Promise.resolve();
       const s = app ? app.state : { adj: b.ui?.adj || 0, city: b.ui?.city };
       const c = place(s);
       this.facts = await call('today', { adjust: s.adj, lat: c[1], lon: c[2] });
-      if (app) app.setState({});
+      if (app) { app.setState({}); this.look(s); }
     },
     async addOwn(file, title) { return own(await call('add_own', await file.arrayBuffer(), { headers: { 'x-title': encodeURIComponent(title) } })); },
     removeOwn: id => call('remove_own', { id, removed: true }),
@@ -77,6 +88,8 @@
       app = c;
       const s = c.state;
       dress(s);
+      const skyOn = s.t.widgets && [s.wg, s.t.wper ? s.wg2 : {}].some(g => g.weather && g.weather.on);
+      if (skyOn ? skyFor !== place(s)[0] : skyFor) this.look(s);
       if (!!s.t.boot !== boot) { boot = !!s.t.boot; call('autostart', { on: boot }).catch(e => { boot = !boot; c.setState({ t: { ...c.state.t, boot: boot ? 1 : 0 } }); c.say('This could not be changed. ' + e); }); }
       const ui = JSON.stringify(Object.fromEntries(KEEP.map(k => [k, s[k]])));
       if (ui !== lastUi) { lastUi = ui; clearTimeout(uiTimer); uiTimer = setTimeout(() => call('save_ui', { ui: JSON.parse(ui) }).catch(e => c.say('Your settings could not be saved. ' + e)), 300); }

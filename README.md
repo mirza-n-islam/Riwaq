@@ -8,7 +8,7 @@ A *riwaq* is the arcade around the courtyard of a mosque: a shaded, open place b
 
 You look at your desktop and your phone many times a day. Riwaq gives that moment some calm, with peaceful Islamic wallpapers, an ayah or hadith that names its source, and small widgets such as the Hijri date and the next prayer. Tell it how you feel, and it finds a picture and words to match. Let it follow the day, and it moves from the light of Fajr to a quiet night.
 
-It should be peaceful even while you use it. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account. It is free, open source and works without internet, on Windows, macOS, Linux and Android.
+It should be peaceful even while you use it. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account. It is free, open source and works without internet, on Windows, macOS, Linux and Android. Only the weather widget goes online, and it is off until you add it.
 
 https://github.com/user-attachments/assets/28f402c7-ded4-4167-9e98-27089e3585b3
 
@@ -37,7 +37,7 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 - **200+ wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has them cut for a phone screen.
 - **Painted Light.** 75 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
 - **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only.
-- **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
+- **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, weather, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
 - **Appearance Studio.** Twenty themes, your own colors, card styles, corners, fonts and seven app icons. A theme changes Riwaq and never your wallpaper.
 - **Reflection Library.** Every text in the app by topic, with search, its source and, for hadith, its grade.
 - **Wallpapers that follow you.** Take turns through a group, follow the light from Fajr to night, or choose pictures for Ramadan, Eid and other days of the Islamic calendar.
@@ -46,7 +46,7 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 - **Your own pictures.** Add them, and they stay on your device.
 - **Light.** On a computer the window closes completely, and only a small service that uses under 20 MB (measured on Linux) stays asleep behind it. On Android nothing stays running.
 
-No account and no tracking. The Android app does not even ask for internet access.
+No account and no tracking. Riwaq goes online for one thing only: when you turn on the weather widget, it asks [Open-Meteo.com](https://open-meteo.com) about once an hour. It sends the rough place of the city you chose, nothing about you.
 
 | Moodboard in Bangla | Widgets |
 | --- | --- |

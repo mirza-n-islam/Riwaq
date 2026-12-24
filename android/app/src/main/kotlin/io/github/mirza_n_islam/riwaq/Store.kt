@@ -25,6 +25,11 @@ class Store(private val context: Context) {
         get() = prefs.getString("turn", null)
         set(v) = prefs.edit().putString("turn", v).apply()
 
+    /** The last weather, only there when the weather has been on the widget. */
+    var weather: Weather?
+        get() = prefs.getString("weather", null)?.let { Weather(JSONObject(it)) }
+        set(v) = prefs.edit().putString("weather", v?.json?.toString()).apply()
+
     var own: JSONArray
         get() = JSONArray(prefs.getString("own", "[]"))
         private set(v) = prefs.edit().putString("own", v.toString()).apply()
@@ -74,6 +79,7 @@ class Wish(val json: JSONObject) {
     val dhikr get() = json.optInt("dhikr")
     val adjust get() = json.optInt("adjust")
     val city get() = json.optString("city", "Dhaka")
+    val fahrenheit get() = json.optBoolean("fahrenheit")
     val lat get() = json.optDouble("lat", 23.81)
     val lon get() = json.optDouble("lon", 90.41)
     /** How solid the widget's background is, 0 to 100. */

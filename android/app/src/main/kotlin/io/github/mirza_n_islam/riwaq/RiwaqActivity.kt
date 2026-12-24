@@ -28,7 +28,7 @@ import org.json.JSONObject
 import java.time.ZonedDateTime
 import kotlin.concurrent.thread
 
-/** The app's only screen. Everything it shows comes from the app itself; it has no way to reach the internet. */
+/** The app's only screen. Every page and picture comes from the app itself, and the page has no way to reach the internet. */
 class RiwaqActivity : Activity() {
     private lateinit var web: WebView
     private val store by lazy { Store(applicationContext) }
@@ -139,10 +139,14 @@ class RiwaqActivity : Activity() {
         }
     }
 
+    /** The weather as the page shows it, or null when there is none for this city. */
+    private fun weather() = store.weather?.takeIf { it.shows(store.wish, System.currentTimeMillis() / 1000) }
+        ?.let { JSONObject(it.json.toString()).put("words", it.words).put("city", store.wish.city) }
+
     /** What the interface may ask for. */
     private inner class Bridge {
         @JavascriptInterface
-        fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("placed", Widget.ids(this@RiwaqActivity).isNotEmpty())
+        fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("sky", weather() ?: JSONObject.NULL).put("placed", Widget.ids(this@RiwaqActivity).isNotEmpty())
             .put("canSave", Build.VERSION.SDK_INT >= 29).put("version", packageManager.getPackageInfo(packageName, 0).versionName).toString()
 
         @JavascriptInterface
@@ -169,6 +173,19 @@ class RiwaqActivity : Activity() {
             }
             Widget.redraw(applicationContext)
             Refresh.plan(applicationContext)
+            sky()
+        }
+
+        /** Gets the weather when the widget shows it, then tells the page. */
+        @JavascriptInterface
+        fun sky() {
+            if (!Weather.wanted(store.wish)) return
+            thread {
+                val ok = Weather.update(applicationContext)
+                Widget.redraw(applicationContext)
+                Refresh.plan(applicationContext)
+                js("window.RIWAQ_HOST&&RIWAQ_HOST.weather(${weather() ?: if (ok) "null" else "{\"error\":true}"})")
+            }
         }
 
         @JavascriptInterface
@@ -194,10 +211,10 @@ class RiwaqActivity : Activity() {
         @JavascriptInterface
         fun copy(text: String) = runOnUiThread { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Riwaq", text)) }
 
-        /** Riwaq itself has no internet. Its own pages open in the person's browser. */
+        /** Riwaq's own pages and the source of the weather open in the person's browser. */
         @JavascriptInterface
         fun link(url: String) {
-            if (url != REPO && !url.startsWith("$REPO/")) return
+            if (url != WEATHER && url != REPO && !url.startsWith("$REPO/")) return
             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }.onFailure { say("No browser was found.") }
         }
 
@@ -245,6 +262,7 @@ class RiwaqActivity : Activity() {
         private const val PICK = 7
         private const val ICONS = 7
         private const val PACKAGE = "io.github.mirza_n_islam.riwaq"
+        private const val WEATHER = "https://open-meteo.com/"
         private const val REPO = "https://github.com/mirza-n-islam/riwaq"
         private val PIC = Regex("([a-z0-9_]+)-([pt])\\.jpg")
     }

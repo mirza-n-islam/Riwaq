@@ -4,5 +4,6 @@ pub mod paths;
 pub mod prayer;
 pub mod state;
 pub mod texts;
+pub mod weather;
 
 pub use state::{Display, State, Status};

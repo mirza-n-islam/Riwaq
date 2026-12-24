@@ -54,7 +54,7 @@
     ],
     "linux": {
       "deb": {
-        "depends": []
+        "depends": ["curl"]
       }
     },
     "macOS": {

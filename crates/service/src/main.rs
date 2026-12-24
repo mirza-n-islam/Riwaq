@@ -8,14 +8,14 @@ use anyhow::Result;
 use chrono::Local;
 use notify::{RecursiveMode, Watcher};
 use compose::Share;
-use riwaq_core::{paths, state, state::Fit, State, Status};
+use riwaq_core::{paths, state, state::{City, Fit, Kind}, weather::{self, Weather}, State, Status};
 use std::{
     collections::{hash_map::DefaultHasher, HashMap},
     fs,
     hash::{Hash, Hasher},
     path::PathBuf,
     sync::mpsc::{channel, RecvTimeoutError},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 fn main() -> Result<()> {
@@ -35,7 +35,7 @@ fn main() -> Result<()> {
     }
     let (tx, rx) = channel();
     let mut watch = notify::recommended_watcher(move |e: notify::Result<notify::Event>| {
-        if e.is_ok_and(|e| !e.kind.is_access() && e.paths.iter().any(|p| p.ends_with("state.json"))) {
+        if e.is_ok_and(|e| !e.kind.is_access() && e.paths.iter().any(|p| p.ends_with("state.json") || p.ends_with("weather.json"))) {
             let _ = tx.send(());
         }
     })?;
@@ -85,6 +85,8 @@ struct Service {
     /// What each display shows now: a fingerprint of everything that went into it, and the file.
     shown: HashMap<String, (u64, PathBuf)>,
     status: Status,
+    /// The last time the weather was asked for, and for which city.
+    asked: Option<(Instant, City)>,
 }
 
 impl Service {
@@ -100,8 +102,24 @@ impl Service {
         let screens = platform::screens();
         let list = screens.as_ref().map(|v| v.iter().map(|x| x.display.clone()).collect()).unwrap_or_default();
         let r = screens.and_then(|v| if s.running { self.show(&s, &v) } else { Ok(()) });
+        self.ask_weather(&s);
         self.report(list, r.err().map(|e| format!("{e:#}")));
         if s.running { plan::wait(&s, &Local::now()) } else { None }
+    }
+
+    /// Fetches the weather beside the main thread, so a slow connection never holds up the wallpaper.
+    /// The new file wakes the service, which then draws it.
+    fn ask_weather(&mut self, s: &State) {
+        if !(s.running && s.widgets_on && s.widgets.iter().any(|w| w.kind == Kind::Weather)) || Weather::load().is_some_and(|w| w.fresh(&s.city, Local::now().timestamp())) {
+            return;
+        }
+        // a little under the wait, so the wake for the next try is never a second too early
+        if self.asked.as_ref().is_some_and(|(t, c)| *c == s.city && t.elapsed() < Duration::from_secs(plan::RETRY as u64 - 60)) {
+            return;
+        }
+        let city = s.city.clone();
+        self.asked = Some((Instant::now(), city.clone()));
+        std::thread::spawn(move || weather::fetch(&city));
     }
 
     fn show(&mut self, s: &State, screens: &[platform::Screen]) -> Result<()> {

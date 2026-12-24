@@ -26,6 +26,7 @@ pub enum Kind {
     Ramadan,
     Dhikr,
     Note,
+    Weather,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -153,6 +154,8 @@ pub struct State {
     pub dhikr: u8,
     pub hijri_adjust: i8,
     pub city: City,
+    /// The weather widget in Fahrenheit instead of Celsius.
+    pub fahrenheit: bool,
     /// Follows the day on display 1 when not empty.
     pub slots: Vec<Slot>,
     pub shuffle: Shuffle,
@@ -180,6 +183,7 @@ impl Default for State {
             dhikr: 0,
             hijri_adjust: 0,
             city: City::default(),
+            fahrenheit: false,
             slots: vec![],
             shuffle: Shuffle::default(),
             moments: BTreeMap::new(),

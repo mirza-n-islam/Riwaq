@@ -114,9 +114,11 @@ pub fn lock_screen(_: &std::path::Path) -> Result<()> {
 
 const HOME: &str = "https://github.com/mirza-n-islam/riwaq";
 
-/// Only Riwaq's own pages, whatever the interface asks for.
+const WEATHER: &str = "https://open-meteo.com/";
+
+/// Only Riwaq's own pages and the source of the weather, whatever the interface asks for.
 fn allowed(url: &str) -> bool {
-    url.strip_prefix(HOME).is_some_and(|r| r.is_empty() || r.starts_with('/')) && url.bytes().all(|b| b.is_ascii_alphanumeric() || b":/.-_?=#%+&".contains(&b))
+    url == WEATHER || url.strip_prefix(HOME).is_some_and(|r| r.is_empty() || r.starts_with('/')) && url.bytes().all(|b| b.is_ascii_alphanumeric() || b":/.-_?=#%+&".contains(&b))
 }
 
 pub fn open(url: &str) -> Result<()> {
@@ -140,7 +142,8 @@ mod tests {
     fn only_riwaq_pages_open() {
         assert!(allowed("https://github.com/mirza-n-islam/riwaq"));
         assert!(allowed("https://github.com/mirza-n-islam/riwaq/tree/main/themes"));
-        for bad in ["https://github.com/mirza-n-islam/riwaq.evil.com", "file:///etc/passwd", "https://github.com/mirza-n-islam/riwaq/\" & calc"] {
+        assert!(allowed("https://open-meteo.com/"));
+        for bad in ["https://open-meteo.com/evil", "https://github.com/mirza-n-islam/riwaq.evil.com", "file:///etc/passwd", "https://github.com/mirza-n-islam/riwaq/\" & calc"] {
             assert!(!allowed(bad), "{bad}");
         }
     }
