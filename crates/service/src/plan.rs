@@ -45,7 +45,7 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             };
             let mut v = vec![ar];
             if s.translation {
-                v.push(line(t.english, Face::Text, 14, 150, false));
+                v.push(if s.bangla { line(t.bangla, Face::Bangla, 15, 165, false) } else { line(t.english, Face::Text, 14, 150, false) });
             }
             v.push(small(t.reference));
             v

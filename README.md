@@ -2,18 +2,46 @@
 
 A quieter space for your digital life: Islamic wallpapers, sourced ayat and hadith, and small widgets, for desktop and Android.
 
-- **149 wallpapers, none smaller than 2560 × 1440.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file.
+![The Discover page, with a mosque reflected in a lake](docs/discover.jpg)
+
+## Download
+
+| System | File | Notes |
+| --- | --- | --- |
+| Windows 10 and 11 | [Riwaq-Windows-setup.exe](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Windows-setup.exe) | 64-bit |
+| macOS | [Riwaq-Mac.dmg](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Mac.dmg) | Apple and Intel Macs |
+| Android 8 and newer | [Riwaq-Android.apk](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Android.apk) | Phones and tablets |
+| Debian and Ubuntu | [Riwaq-Linux.deb](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Linux.deb) | 64-bit |
+
+Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, so your system asks once before it opens. Only do this with a file you downloaded from this page. `SHA256SUMS.txt` in [the release](https://github.com/mirza-n-islam/riwaq/releases/latest) lets you check it.
+
+- **Windows:** in the blue box choose **More info**, then **Run anyway**.
+- **macOS:** drag Riwaq to Applications and open it once. When it is blocked, go to **System Settings, Privacy & Security**, scroll down and choose **Open Anyway**.
+- **Android:** open the .apk and allow your browser or file manager to install apps when it asks.
+
+## What it does
+
+- **156 wallpapers, none smaller than 2560 × 1440 on a computer.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file.
 - **Moodboard.** Pick a color and a feeling. You get wallpapers in that color with an ayah or hadith for that feeling.
+- **Bangla and English.** Choose the language of the translations. Bangla is set in Tiro Bangla.
 - **Your own pictures.** Add them, and they stay on your device.
 - **Widgets.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. Turn each one on or off.
 - **Themes.** Fourteen to start with, or make your own on the desktop and share it as a small file.
-- **Light.** On a computer the window closes completely, and only a small service of about 7 MB (measured on Linux) stays asleep behind it. On Android nothing stays running.
+- **Light.** On a computer the window closes completely, and only a small service that uses under 20 MB (measured on Linux) stays asleep behind it. On Android nothing stays running.
 
 No account and no tracking. The Android app does not even ask for internet access.
 
+| Moodboard in Bangla | Widgets |
+| --- | --- |
+| ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date and an ayah on a wallpaper](docs/widgets.jpg) |
+| **Library** | **Themes** |
+| ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with fourteen themes](docs/appearance.jpg) |
+
+![Riwaq on Android: Discover, Moodboard and Widgets](docs/phone.jpg)
+
 ## Status
 
-Early. The Linux app is tested. The Android app is built and tested automatically, and needs trying on more phones. Windows and macOS builds come from GitHub Actions and need testers. Live wallpapers are planned.
+Version 1.0. It runs on Windows, macOS, Linux and Android. The Android app is tested automatically and needs trying on more phones, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues) if something looks wrong on yours. Live wallpapers are planned.
 
 ## How it is built
 
@@ -47,13 +75,22 @@ Run the tests with `cargo test` and `gradle testDebugUnitTest`.
 
 ## Religious texts
 
-The words live in `content/texts.json`. They were copied from published datasets, not typed or generated, and every one carries its reference. If you find a mistake, please open an issue and name the source. See [CONTRIBUTING.md](CONTRIBUTING.md).
+The words live in `content/texts.json`. They were copied from published sources, not typed or generated, and every one carries its reference.
+
+| Text | Source |
+| --- | --- |
+| Qur’an, Arabic | [quran-json](https://github.com/risan/quran-json) |
+| Qur’an, English | Marmaduke Pickthall, public domain |
+| Qur’an, Bangla | Rowwad Translation Center, version 1.1.4, from [QuranEnc.com](https://quranenc.com) |
+| Hadith, Arabic, English and Bangla | [HadeethEnc.com](https://hadeethenc.com), which grades each of the hadith used here as sahih |
+
+Which text is shown for which feeling was chosen by the makers of the app and has not been reviewed by a scholar yet. If you can review it, or you find a mistake, please open an issue and name the source. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
 - Code: [MIT](LICENSE).
 - Artwork and photographs: CC0 1.0.
 - Fonts: SIL Open Font License 1.1.
-- The English translations of the Qur’an and hadith belong to their translators and publishers. They are quoted here with their source and are **not** covered by the MIT licence. Check their terms before you reuse them.
+- The Bangla translation of the Qur’an and the hadith texts belong to their publishers, who allow free use when the words stay unchanged and the source is named. They are **not** covered by the MIT licence.
 
 Details are in [CREDITS.md](CREDITS.md).

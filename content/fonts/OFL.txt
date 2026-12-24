@@ -1,3 +1,4 @@
+Copyright 2020 The Indigo Project Authors (https://github.com/TiroTypeworks/Indigo)
 Copyright 2010-2022 The Amiri Quran Project Authors (https://github.com/aliftype/amiri).
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

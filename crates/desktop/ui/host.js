@@ -2,7 +2,7 @@
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'mode', 'sidebar', 'corners', 'density', 'heads', 'body', 'look', 'fav', 'on', 'fit', 't', 'adj', 'mood', 'hue', 'vi', 'vk', 'mine', 'note', 'dk', 'wg', 'cols', 'slots', 'city', 'rot', 'rh', 'applied', 'view', 'sort', 'd1', 'd2'];
+  const KEEP = ['theme', 'cu', 'accent', 'mode', 'sidebar', 'corners', 'density', 'heads', 'body', 'look', 'fav', 'on', 'fit', 't', 'adj', 'mood', 'hue', 'vi', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'cols', 'slots', 'city', 'rot', 'rh', 'applied', 'view', 'sort', 'd1', 'd2'];
   const base = navigator.userAgent.includes('Windows') ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
   const own = o => ({ id: o.id, title: o.title, cat: 'Your wallpapers', by: 'You', res: o.width + ' × ' + o.height, ratio: Math.abs(o.width / o.height - 16 / 9) < .02 ? '16:9' : o.width / o.height > 2 ? '21:9' : 'Other', size: (o.bytes / 1e6).toFixed(1) + ' MB', kind: '', tags: 'yours', desc: 'A picture you added.', t: base + 'own/' + o.id + '-t.jpg', f: base + 'own/' + o.id + '-f.jpg', co: {}, pal: [160, 40, 38, 40], own: true });
   const b = await call('boot');
@@ -16,7 +16,7 @@
   const wish = s => {
     const v = vlist(s), c = place(s);
     return {
-      running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr,
+      running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn',
       widgets: Object.entries(s.wg).filter(([, z]) => z.on).map(([kind, z]) => ({ kind, place: z.p, size: z.sz, panel: z.st === 'panel' })),
       verse: { mood: s.mood, reference: v[s.vi % v.length].ref }, note: s.note, dhikr: s.dk, hijri_adjust: s.adj,
       city: { name: c[0], lat: c[1], lon: c[2] }, slots: slots(s),

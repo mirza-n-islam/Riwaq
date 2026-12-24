@@ -85,7 +85,10 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
                 val quran = it.optString("k") != "Hadith"
                 val ar = it.getString("ar")
                 out += Line(ar, if (quran) QURAN else ARABIC, if (ar.length > 150) 15f else if (ar.length > 80) 18f else 22f, 1.15f, 8f)
-                if (wish.translation) out += Line(it.getString("en"), INTER, 12.5f, 1.15f, 4f)
+                if (wish.translation) it.getString("en").let { t ->
+                    val bangla = t.any { x -> x in '\u0980'..'\u09FF' }
+                    out += Line(t, if (bangla) BANGLA else INTER, if (bangla) 13.5f else 12.5f, 1.15f, 4f)
+                }
                 out += Line(it.getString("ref"), INTER, 11f, gap = 3f)
             }
             "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${hhmm(t)}, ${wish.city}", PLAYFAIR, 17f, gap = 7f) }
@@ -129,6 +132,7 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
     companion object {
         const val QURAN = "AmiriQuran-Regular"
         const val ARABIC = "NotoSansArabic-Regular"
+        const val BANGLA = "TiroBangla-Regular"
         const val INTER = "Inter-Regular"
         const val PLAYFAIR = "PlayfairDisplay-Regular"
         private val fonts = HashMap<String, Typeface>()

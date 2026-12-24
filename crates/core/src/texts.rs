@@ -10,6 +10,8 @@ pub struct Text {
     pub arabic: String,
     #[serde(rename = "en")]
     pub english: String,
+    #[serde(rename = "bn")]
+    pub bangla: String,
     #[serde(rename = "ref")]
     pub reference: String,
     #[serde(rename = "src")]
@@ -33,7 +35,8 @@ mod tests {
         let m = super::all();
         assert_eq!(m.len(), 10);
         for t in m.values().flatten() {
-            assert!(!t.arabic.trim().is_empty() && !t.english.trim().is_empty());
+            assert!(!t.arabic.trim().is_empty());
+            assert!(!t.english.trim().is_empty() && t.bangla.chars().any(|c| ('ঀ'..='৿').contains(&c)), "{}", t.reference);
             assert!(t.reference.chars().any(|c| c.is_ascii_digit()), "{}", t.reference);
             assert!(!t.source.trim().is_empty());
         }
