@@ -29,8 +29,9 @@ if(k.startsWith('col:'))return((s.cols[+id]||{}).ids||[]).map(i=>W.find(x=>x.id=
 if(k.startsWith('like:')){const a=W.find(x=>x.id===id);return a?W.filter(x=>x!==a).map(x=>[alike(a,x),x]).sort((p,q)=>q[0]-p[0]).slice(0,36).map(p=>p[1]):[];}
 if(k.startsWith('near:'))return W.map(x=>[Math.min(...(x.cs||[]).map(c=>far(c,id)),999),x]).filter(p=>p[0]<70).sort((p,q)=>p[0]-q[0]).slice(0,60).map(p=>p[1]);
 if(k.startsWith('air:'))return airSet(id,24);
+if(k.startsWith('cat:'))return W.filter(x=>x.cat===id);
 const f=SETS[k]?SETS[k][2]:SM[k]?SM[k][3]:k.startsWith('day:')?DAYS[id][1]:()=>false;return W.filter(x=>!x.own&&f(x));};
-const setName=(k,s)=>{const id=k.slice(k.indexOf(':')+1);return k==='all'?'All wallpapers':k==='fav'?'Favorites':k.startsWith('col:')?((s&&s.cols[+id])||{name:'A collection'}).name:k.startsWith('like:')?'Similar to '+((W.find(x=>x.id===id)||{}).title||''):k.startsWith('near:')?'Close to '+id:SETS[k]?SETS[k][0]:SM[k]?SM[k][1]:k.startsWith('day:')?DAYS[id][0]:EX4[id][0];};
+const setName=(k,s)=>{const id=k.slice(k.indexOf(':')+1);return k.startsWith('cat:')?id:k==='all'?'All wallpapers':k==='fav'?'Favorites':k.startsWith('col:')?((s&&s.cols[+id])||{name:'A collection'}).name:k.startsWith('like:')?'Similar to '+((W.find(x=>x.id===id)||{}).title||''):k.startsWith('near:')?'Close to '+id:SETS[k]?SETS[k][0]:SM[k]?SM[k][1]:k.startsWith('day:')?DAYS[id][0]:EX4[id][0];};
 /* ---- how the wallpaper changes by itself. The wallpaper service follows the same rules, in state.rs ---- */
 const EVERY=[[30,'30 minutes'],[60,'Hour'],[360,'6 hours'],[1440,'Day']];
 const turned=(l,n)=>{const i=l.length?(n||0)%l.length:0;return[...l.slice(i),...l.slice(0,i)];};
