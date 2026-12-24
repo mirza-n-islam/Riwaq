@@ -57,6 +57,7 @@ class Widget : AppWidgetProvider() {
             v.setViewVisibility(R.id.dhikr, if (dhikr) View.VISIBLE else View.GONE)
             v.setTextViewText(R.id.dhikr, "سبحان الله   ${wish.dhikr} of 33")
             val room = h - (if (clock) 58 * d else 0f).toInt() - (if (dhikr) 48 * d else 0f).toInt()
+            v.setInt(R.id.root, "setBackgroundResource", when (wish.back) { in 0..15 -> R.drawable.widget_clear; in 16..42 -> R.drawable.widget_light; in 43..70 -> R.drawable.widget_back; else -> R.drawable.widget_solid })
             val text = Words(c, wish, now).draw(w, room)
             v.setViewVisibility(R.id.text, if (text == null) View.GONE else View.VISIBLE)
             if (text != null) {
@@ -81,7 +82,7 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
         for (k in if (wish.on) wish.kinds else emptyList()) when (k) {
             "clock" -> out += Line(longDate(day), INTER, 13f)
             "hijri" -> out += Line(Hijri.of(day, wish.adjust).label, PLAYFAIR, 16f, gap = 4f)
-            "verse" -> wish.verse?.let {
+            "verse" -> wish.text(day)?.let {
                 val quran = it.optString("k") != "Hadith"
                 val ar = it.getString("ar")
                 out += Line(ar, if (quran) QURAN else ARABIC, if (ar.length > 150) 15f else if (ar.length > 80) 18f else 22f, 1.15f, 8f)
@@ -101,10 +102,10 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
     }
 
     /** The picture and its words for screen readers, or null when there is nothing to show. Long texts are made smaller, never cut. */
-    fun draw(w: Int, h: Int): Pair<Bitmap, String>? {
+    fun draw(w: Int, h: Int, unit: Float = c.resources.displayMetrics.density): Pair<Bitmap, String>? {
         val lines = lines()
         if (lines.isEmpty() || w <= 0 || h <= 0) return null
-        var k = c.resources.displayMetrics.density * when (wish.size) { 1 -> .85f; 3 -> 1.2f; else -> 1f }
+        var k = unit * when (wish.size) { 1 -> .85f; 3 -> 1.2f; else -> 1f }
         var set = set(lines, w, k)
         while (height(lines, set, k) > h && k > .2f) { k *= .94f; set = set(lines, w, k) }
         val bmp = Bitmap.createBitmap(w, ceil(height(lines, set, k)).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888)
@@ -147,7 +148,7 @@ class Refresh : BroadcastReceiver() {
         val later = goAsync()
         thread {
             try {
-                if (i.action == COUNT) Store(app).countDhikr() else daily(app)
+                if (i.action == COUNT) Store(app).countDhikr() else change(app)
                 Widget.redraw(app)
                 plan(app)
             } catch (e: Exception) {
@@ -162,23 +163,25 @@ class Refresh : BroadcastReceiver() {
         const val COUNT = "io.github.mirza_n_islam.riwaq.COUNT"
         private const val DUE = "io.github.mirza_n_islam.riwaq.DUE"
 
-        private fun daily(c: Context) {
+        /** Sets the wallpaper whose turn it is, unless it is already there. */
+        @Synchronized
+        fun change(c: Context) {
             val s = Store(c)
-            val today = ZonedDateTime.now().toLocalDate()
-            val id = s.wish.dailyFor(today) ?: return
-            if (s.changedOn == today.toEpochDay()) return
-            Screen.apply(c, id, "both", 50)
-            s.changedOn = today.toEpochDay()
+            val id = s.wish.pick(ZonedDateTime.now())
+            if (id == s.turn) return
+            if (id != null) Screen.apply(c, id, s.wish.target, 50)
+            s.turn = id
         }
 
         /** The next moment at which the widget or the wallpaper is out of date, or null when nothing is waiting. */
         fun due(wish: Wish, widgets: Boolean, now: ZonedDateTime): ZonedDateTime? {
-            val midnight = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
             val shown = widgets && wish.on
-            if (!shown && wish.daily.isEmpty()) return null
-            if (!shown || "prayer" !in wish.kinds) return midnight
-            val t = wish.nextPrayer(now)?.second ?: return midnight
-            return if (t > now.hour * 60 + now.minute) now.toLocalDate().atStartOfDay(now.zone).withHour(t / 60).withMinute(t % 60) else midnight
+            if (!shown && !wish.changes) return null
+            val minute = now.hour * 60 + now.minute
+            val prayer = if (shown && "prayer" in wish.kinds) wish.nextPrayer(now)?.second?.takeIf { it > minute } else null
+            val next = listOfNotNull(prayer, wish.nextTurn(now)).minOrNull()
+            val day = now.toLocalDate()
+            return if (next == null) day.plusDays(1).atStartOfDay(now.zone) else day.atStartOfDay(now.zone).withHour(next / 60).withMinute(next % 60)
         }
 
         fun plan(c: Context) {

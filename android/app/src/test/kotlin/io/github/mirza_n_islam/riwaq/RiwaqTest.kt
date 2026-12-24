@@ -68,11 +68,61 @@ class RiwaqTest {
         assertEquals(midnight, Refresh.due(wish(daily = listOf("putra")), widgets = false, noon).toString())
     }
 
+    private fun list(vararg ids: String) = JSONArray(ids.toList())
+
+    /** Version 1.0 saved its daily list under another name. It keeps working before the app is opened again. */
     @Test
     fun dailyWallpaperTakesTurns() {
         val w = wish(daily = listOf("a", "b", "c"))
-        assertEquals(setOf("a", "b", "c"), (0L..2L).map { w.dailyFor(day.plusDays(it)) }.toSet())
-        assertNull(wish().dailyFor(day))
+        assertEquals(setOf("a", "b", "c"), (0L..2L).map { w.pick(noon.plusDays(it)) }.toSet())
+        assertEquals(w.pick(noon), w.pick(noon.plusHours(10)))
+        assertNull(wish().pick(noon))
+    }
+
+    /** The same order as State::picture on the desktop: the calendar, then turns, then the parts of the day. */
+    @Test
+    fun theCalendarBeatsTurnsAndTurnsBeatTheDay() {
+        val w = wish()
+        w.json.put("moments", JSONObject().put("morning", list("sun")).put("night", list("stars")))
+        assertEquals("sun", w.pick(noon))
+        assertEquals("stars", w.pick(noon.withHour(23)))
+        assertEquals("stars", w.pick(noon.withHour(1)))
+        assertEquals("2026-12-23T17:17+06:00[Asia/Dhaka]", Refresh.due(w, widgets = false, noon).toString())
+        w.json.put("every", 60).put("turns", list("a", "b"))
+        assertEquals(setOf("a", "b"), setOf(w.pick(noon), w.pick(noon.plusHours(1))))
+        assertEquals("2026-12-23T13:00+06:00[Asia/Dhaka]", Refresh.due(w, widgets = false, noon).toString())
+        w.json.put("seasons", JSONObject().put("white", list("moon")))
+        assertEquals("the 14th of Rajab is one of the white days", "moon", w.pick(noon))
+    }
+
+    @Test
+    fun daysOfTheIslamicCalendarMatchTheDesktopApp() {
+        fun on(y: Int, m: Int, d: Int) = Hijri.occasion(LocalDate.of(y, m, d), 0)
+        assertEquals("ramadan" to 6, on(2025, 3, 7))
+        assertEquals("lastten", on(2025, 3, 21)!!.first)
+        assertEquals("eidfitr", on(2024, 4, 10)!!.first)
+        assertEquals("arafah", on(2025, 6, 5)!!.first)
+        assertEquals("white" to 1, Hijri.occasion(day, 0))
+        assertEquals(listOf("fajr", "morning", "maghrib", "night"), Prayer.moments(day, 23.81, 90.41, 360).map { it.first })
+        assertEquals("06:37", hhmm(Prayer.moments(day, 23.81, 90.41, 360)[1].second))
+    }
+
+    @Test
+    fun wordsOnAPictureAreWhole() {
+        val b = Screen.withWords(app, Store(app).open("putra")!!.use(android.graphics.BitmapFactory::decodeStream), verse)
+        assertEquals(1440 to 2560, b.width to b.height)
+        File("build/words.jpg").outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 85, it) }
+    }
+
+    @Test
+    fun setsAWallpaperOnlyWhenItsTurnComes() {
+        val s = Store(app)
+        s.wish = wish(daily = listOf("putra"))
+        Refresh.change(app)
+        assertEquals("putra", s.turn)
+        s.wish = wish()
+        Refresh.change(app)
+        assertNull(s.turn)
     }
 
     @Test

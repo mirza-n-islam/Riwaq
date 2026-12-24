@@ -20,10 +20,10 @@ class Store(private val context: Context) {
         get() = Wish.parse(prefs.getString("wish", null))
         set(v) = prefs.edit().putString("wish", v.json.toString()).apply()
 
-    /** The day the daily wallpaper last changed, so a restart does not change it again. */
-    var changedOn: Long
-        get() = prefs.getLong("changedOn", 0)
-        set(v) = prefs.edit().putLong("changedOn", v).apply()
+    /** The wallpaper Riwaq last set by itself, so it is not set again before its turn is over. */
+    var turn: String?
+        get() = prefs.getString("turn", null)
+        set(v) = prefs.edit().putString("turn", v).apply()
 
     var own: JSONArray
         get() = JSONArray(prefs.getString("own", "[]"))
@@ -61,11 +61,12 @@ class Store(private val context: Context) {
 }
 
 fun JSONArray.items(): List<JSONObject> = List(length()) { getJSONObject(it) }
+private fun JSONArray?.names(): List<String> = this?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList()
 
 /** What the interface asked the phone to show. */
 class Wish(val json: JSONObject) {
     val on get() = json.optBoolean("on")
-    val kinds get() = json.optJSONArray("kinds")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList()
+    val kinds get() = json.optJSONArray("kinds").names()
     val size get() = json.optInt("size", 2)
     val verse: JSONObject? get() = json.optJSONObject("verse")
     val translation get() = json.optBoolean("translation", true)
@@ -75,15 +76,52 @@ class Wish(val json: JSONObject) {
     val city get() = json.optString("city", "Dhaka")
     val lat get() = json.optDouble("lat", 23.81)
     val lon get() = json.optDouble("lon", 90.41)
-    /** Wallpapers to take turns, one a day. Empty when the daily change is off. */
-    val daily get() = json.optJSONArray("daily")?.let { a -> List(a.length()) { a.getString(it) } } ?: emptyList()
+    /** How solid the widget's background is, 0 to 100. */
+    val back get() = json.optInt("back", 55)
+    /** home, lock or both. */
+    val target get() = json.optString("target", "both")
+    /** Wallpapers that take turns, a new one every so many minutes. Version 1.0 called a daily list `daily`. */
+    val turns get() = (json.optJSONArray("turns") ?: json.optJSONArray("daily")).names()
+    val every get() = json.optInt("every", if (turns.isEmpty()) 0 else DAY).coerceIn(0, DAY)
+    private fun group(kind: String, key: String) = json.optJSONObject(kind)?.optJSONArray(key).names()
+    private fun has(kind: String) = (json.optJSONObject(kind)?.length() ?: 0) > 0
+
+    /** Whether Riwaq changes the wallpaper by itself. */
+    val changes get() = has("seasons") || every > 0 && turns.isNotEmpty() || has("moments")
+
+    /** The wallpaper for this moment, or null when it stays as it is. The calendar comes first, then turns, then the parts of the day. The desktop app follows the same rules. */
+    fun pick(now: ZonedDateTime): String? {
+        val day = now.toLocalDate()
+        val minute = now.hour * 60 + now.minute
+        fun turn(l: List<String>, n: Long) = l.takeIf { it.isNotEmpty() }?.let { it[Math.floorMod(n, it.size)] }
+        Hijri.occasion(day, adjust)?.let { (k, n) -> turn(group("seasons", k), n.toLong()) }?.let { return it }
+        if (every > 0) turn(turns, (day.toEpochDay() * DAY + minute) / every)?.let { return it }
+        if (!has("moments")) return null
+        return turn(group("moments", part(now).first), day.toEpochDay() + 719_163)
+    }
+
+    private fun parts(now: ZonedDateTime) = Prayer.moments(now.toLocalDate(), lat, lon, now.offset.totalSeconds / 60)
+    private fun part(now: ZonedDateTime) = parts(now).let { l -> l.lastOrNull { it.second <= now.hour * 60 + now.minute } ?: l.last() }
+
+    /** The next minute of today at which [pick] may answer differently, or null when that is not before midnight. */
+    fun nextTurn(now: ZonedDateTime): Int? {
+        val minute = now.hour * 60 + now.minute
+        val turn = if (every > 0 && turns.isNotEmpty()) (minute / every + 1) * every else null
+        val part = if (has("moments")) parts(now).firstOrNull { it.second > minute }?.second else null
+        return listOfNotNull(turn, part).minOrNull()?.takeIf { it < DAY }
+    }
+
+    /** The text for the widget. On a day of the Islamic calendar it is one that names the day. */
+    fun text(day: LocalDate): JSONObject? {
+        val named = Hijri.occasion(day, adjust)?.let { (k, n) -> json.optJSONObject("dayTexts")?.optJSONArray(k)?.items()?.takeIf { it.isNotEmpty() && has("seasons") && group("seasons", k).isNotEmpty() }?.let { it[n % it.size] } }
+        return named ?: verse
+    }
 
     fun nextPrayer(now: ZonedDateTime) =
         Prayer.next(now.toLocalDate(), now.hour * 60 + now.minute, lat, lon, now.offset.totalSeconds / 60)
 
-    fun dailyFor(day: LocalDate) = daily.takeIf { it.isNotEmpty() }?.let { it[Math.floorMod(day.toEpochDay(), it.size)] }
-
     companion object {
+        private const val DAY = 1440
         fun parse(s: String?) = Wish(if (s == null) JSONObject() else JSONObject(s))
     }
 }

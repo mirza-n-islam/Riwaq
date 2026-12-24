@@ -71,7 +71,7 @@ const listen = type => {
   if (heard.has(type)) return;
   heard.add(type);
   // leaving is not passed upwards by the browser, so it is caught on the way down
-  const direct = type === 'pointerleave' || type === 'dragleave';
+  const direct = type === 'pointerleave' || type === 'dragleave' || type === 'scroll';
   ROOT.addEventListener(type, e => {
     for (let n = e.target; n && n !== ROOT; n = n.parentNode) {
       const f = n.__on && n.__on[type];
