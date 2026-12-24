@@ -6,6 +6,8 @@
 
 Riwaq should be peaceful even while you are using the app itself. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account.
 
+https://github.com/user-attachments/assets/28f402c7-ded4-4167-9e98-27089e3585b3
+
 ![The Discover page with a starry sky and the categories](docs/discover.jpg)
 
 [Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) or its [phone version](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video-phone.mp4), animated from the app's own design. It was made before the library was tidied, so it still says 300 wallpapers.
