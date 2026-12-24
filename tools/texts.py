@@ -19,8 +19,8 @@ def verses(name):
 
 
 ARABIC = verses('quran-arabic-tanzil.txt')
-ENGLISH = verses('quran-english-pickthall.txt')
-BANGLA = {(v['sura'], v['aya']): v for v in json.loads((SRC / 'quran-bangla-rowwad.json').read_text('utf-8'))}
+PICKTHALL = verses('quran-english-pickthall.txt')
+ENGLISH, BANGLA = ({(v['sura'], v['aya']): v for v in json.loads((SRC / f'quran-{l}-rowwad.json').read_text('utf-8'))} for l in ('english', 'bangla'))
 HADITH = json.loads((SRC / 'hadith-hadeethenc.json').read_text('utf-8'))
 PAUSE = ' \u06d6\u06d7\u06d8\u06da\u06db'
 NAMES = {7:'Al-A‘raf',21:'Al-Anbiya',9:'At-Tawbah',33:'Al-Ahzab',89:'Al-Fajr',25:'Al-Furqan',14:'Ibrahim',58:'Al-Mujadila',96:'Al-‘Alaq',5:'Al-Ma’idah',22:'Al-Hajj',62:'Al-Jumu‘ah',97:'Al-Qadr',2:'Al-Baqarah',3:'Ali ‘Imran',4:'An-Nisa',10:'Yunus',12:'Yusuf',13:'Ar-Ra’d',16:'An-Nahl',20:'Taha',29:'Al-‘Ankabut',39:'Az-Zumar',41:'Fussilat',50:'Qaf',55:'Ar-Rahman',65:'At-Talaq',78:'An-Naba',93:'Ad-Duhaa',94:'Ash-Sharh',28:'Al-Qasas'}
@@ -63,7 +63,16 @@ def curl(t):
     return t[0].upper() + t[1:]
 
 
-def ay(sura, first, last=None, ar=None, en=None, bn=None):
+def rowwad(book, span, ends):
+    """The words of QuranEnc.com as published, and the footnotes that belong to them."""
+    t = ' '.join(book[v]['translation'].strip() for v in span)
+    t = between(t, ends) if ends else t
+    notes = [n.strip() for v in span for n in re.split(r'\n\s*(?=\[)', book[v]['footnotes'].strip()) if n and n[:3] in t]
+    assert len({n[:3] for n in notes}) == len(notes), span
+    return t, ' '.join(notes)
+
+
+def ay(sura, first, last=None, ar=None, en=None, pk=None, bn=None):
     last = last or first
     span = range(first, last + 1)
     arabic = [ARABIC[sura, i] for i in span]
@@ -74,20 +83,23 @@ def ay(sura, first, last=None, ar=None, en=None, bn=None):
         arabic[0] = ' '.join(words[4:])
     a = part(arabic[0], ar).rstrip(PAUSE) if ar else arabic[0] if last == first else ' '.join(
         t + ' ۝' + ''.join(chr(0x660 + int(c)) for c in str(i)) for t, i in zip(arabic, span))
-    e = '. '.join(ENGLISH[sura, i] for i in span)
-    e = curl(between(e, en) if en else e)
+    e = '. '.join(PICKTHALL[sura, i] for i in span)
+    e = curl(between(e, pk) if pk else e)
     if e.count('“') > e.count('”'):
         e += '.”' if e[-1] not in '.!?' else '”'
     elif e[-1] not in '.!?”':
         e += '?' if (sura, first) == (55, 13) else '.'
-    b = ' '.join(BANGLA[sura, i]['translation'].strip() for i in span)
-    b = between(b, bn) if bn else b
-    notes = [n for i in span for n in re.split(r'\n(?=\[)', BANGLA[sura, i]['footnotes'].strip()) if n and n[:3] in b]
+    verse = [(sura, i) for i in span]
+    n, note = rowwad(ENGLISH, verse, en)
+    b, bnote = rowwad(BANGLA, verse, bn)
     cut = ', part of the ayah' if ar else ''
-    t = dict(k='Ayah', ar=a, en=e, bn=b, ref=f'{NAMES[sura]} {sura}:{first}' + (f'–{last}' if last != first else ''),
-             src='Translation of the meanings by Pickthall' + cut, srcb='Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com' + cut)
-    if notes:
-        t['nb'] = ' '.join(notes)
+    by = 'Translation of the meanings by '
+    t = dict(k='Ayah', ar=a, en=n, pk=e, bn=b, ref=f'{NAMES[sura]} {sura}:{first}' + (f'–{last}' if last != first else ''),
+             src=by + 'Rowwad Translation Center 1.0.22, QuranEnc.com' + cut, srcp=by + 'Pickthall' + cut, srcb=by + 'Rowwad Translation Center 1.1.4, QuranEnc.com' + cut)
+    if note:
+        t['ne'] = note
+    if bnote:
+        t['nb'] = bnote
     if ar:
         t['p'] = 'part of the ayah'
     return t
@@ -127,40 +139,41 @@ def hd(i, ref, narrator, ar=None, en=None, bn=None, note=None):
 # The moods, then the days of the Islamic calendar, then the topics of the Reflection Library.
 R=dict(
 Grateful=[ay(16,18),ay(2,152),hd('3298','Sahih Muslim 2999','Suhayb')],
-Anxious=[ay(13,28),ay(65,3,ar=('وَمَن يَتَوَكَّلۡ','حَسۡبُهُۥٓ'),en=('whosoever putteth','suffice him'),bn=('যে আল্লাহর ওপর','যথেষ্ট')),hd('4721','Jami‘ at-Tirmidhi 2344','‘Umar ibn al-Khattab')],
+Anxious=[ay(13,28),ay(65,3,ar=('وَمَن يَتَوَكَّلۡ','حَسۡبُهُۥٓ'),en=('Whoever puts his','sufficient for him.'),pk=('whosoever putteth','suffice him'),bn=('যে আল্লাহর ওপর','যথেষ্ট')),hd('4721','Jami‘ at-Tirmidhi 2344','‘Umar ibn al-Khattab')],
 Sad=[ay(94,5,6),ay(12,86),hd('3701','Sahih al-Bukhari 5641','Abu Sa‘id al-Khudri and Abu Hurayrah')],
-Lonely=[ay(2,186,ar=('وَإِذَا سَأَلَكَ','دَعَانِ'),en=('And when My','crieth unto Me'),bn=('আর যখন','সাড়া দেই')),ay(50,16)],
+Lonely=[ay(2,186,ar=('وَإِذَا سَأَلَكَ','دَعَانِ'),en=('When My slaves','calls upon Me'),pk=('And when My','crieth unto Me'),bn=('আর যখন','সাড়া দেই')),ay(50,16)],
 Angry=[ay(3,134),ay(41,34),hd('5351','Sahih al-Bukhari 6114','Abu Hurayrah')],
 Regretful=[ay(39,53),ay(4,110),hd('4808','Sahih al-Bukhari 6307','Abu Hurayrah')],
-Tired=[ay(2,286,ar=('لَا يُكَلِّفُ','وُسۡعَهَا'),en=('Allah tasketh','its scope'),bn=('আল্লাহ কখনোই','দেন না')),ay(78,9),hd('5845','Sahih al-Bukhari 43','‘A’ishah',('عليكم','تَمَلُّوا'),('Do (good)','doing good deeds)'),('তোমরা সাধ্যমত','ক্লান্ত হয়ে পড়'))],
+Tired=[ay(2,286,ar=('لَا يُكَلِّفُ','وُسۡعَهَا'),en=('Allah does not burden','its capacity.'),pk=('Allah tasketh','its scope'),bn=('আল্লাহ কখনোই','দেন না')),ay(78,9),hd('5845','Sahih al-Bukhari 43','‘A’ishah',('عليكم','تَمَلُّوا'),('Do (good)','doing good deeds)'),('তোমরা সাধ্যমত','ক্লান্ত হয়ে পড়'))],
 Hopeful=[ay(93,4,5),hd('4961','Sahih Muslim 2751','Abu Hurayrah',None,None,('আল্লাহ যখন','জয়ী হবে।”'))],
 Joyful=[ay(10,58),ay(55,13),hd('5348','Sahih Muslim 2626','Abu Dharr')],
-Focused=[ay(29,69),ay(20,114,ar=('وَقُل رَّبِّ','عِلۡمٗا'),en=('say: My Lord','in knowledge'),bn=('বলো, ','দিন।’')),hd('5449','Sahih al-Bukhari 6412','Ibn ‘Abbas')])
+Focused=[ay(29,69),ay(20,114,ar=('وَقُل رَّبِّ','عِلۡمٗا'),en=('and say, “My Lord','in knowledge.”'),pk=('say: My Lord','in knowledge'),bn=('বলো, ','দিন।’')),hd('5449','Sahih al-Bukhari 6412','Ibn ‘Abbas')])
 # texts that name the day itself, for the Islamic calendar
 C=dict(
-ramadan=[ay(2,185,ar=('شَهۡرُ رَمَضَانَ','وَٱلۡفُرۡقَانِ'),en=('The month of','right and wrong)'),bn=('রামাদান মাস','পার্থক্যকারীরূপে')),ay(2,183),hd('10107','Sahih Muslim 1079','Abu Hurayrah')],
+ramadan=[ay(2,185,ar=('شَهۡرُ رَمَضَانَ','وَٱلۡفُرۡقَانِ'),en=('Ramadān is','right and wrong.'),pk=('The month of','right and wrong)'),bn=('রামাদান মাস','পার্থক্যকারীরূপে')),ay(2,183),hd('10107','Sahih Muslim 1079','Abu Hurayrah')],
 lastten=[ay(97,3),hd('4202','Sahih al-Bukhari 35','Abu Hurayrah')],
 dhulhijja=[hd('6255','Sunan Abi Dawud 2438','Ibn ‘Abbas',('ما مِنْ','الأيام'),None,('এমন কোন','প্রিয় হবে'),note='“These days” are the first ten days of Dhul-Hijjah.'),ay(22,27)],
-arafah=[ay(5,3,ar=('ٱلۡيَوۡمَ أَكۡمَلۡتُ','دِينٗا'),en=('This day have I','al-Islam'),bn=('আজ আমি তোমাদের','পছন্দ করলাম')),hd('8288','Sahih Muslim 1348','‘A’ishah')],
-eidadha=[ay(22,37,ar=('كَذَٰلِكَ سَخَّرَهَا','هَدَىٰكُمۡ'),en=('Thus have We','guided you'),bn=('এভাবেই তিনি','হিদায়াত দান করেছেন'))],
+arafah=[ay(5,3,ar=('ٱلۡيَوۡمَ أَكۡمَلۡتُ','دِينٗا'),en=('Today I have perfected','as your religion.'),pk=('This day have I','al-Islam'),bn=('আজ আমি তোমাদের','পছন্দ করলাম')),hd('8288','Sahih Muslim 1348','‘A’ishah')],
+eidadha=[ay(22,37,ar=('كَذَٰلِكَ سَخَّرَهَا','هَدَىٰكُمۡ'),en=('This is how He','guided you.'),pk=('Thus have We','guided you'),bn=('এভাবেই তিনি','হিদায়াত দান করেছেন'))],
 ashura=[hd('6217','Sahih Muslim 1134','Ibn ‘Abbas')],
 white=[hd('10108','Jami‘ at-Tirmidhi 761','Abu Dharr')],
 jumuah=[ay(62,9),ay(62,10),hd('5433','Sahih Muslim 857','Abu Hurayrah',('مَنْ تَوَضَّأَ','أَيَّامٍ'),('He who performs','three more days'),('যে ব্যক্তি সুন্দরভাবে','দেওয়া হয়'))])
 F=lambda ref:next(z for v in R.values() for z in v if z['ref']==ref)
 L={
-'Gratitude':[ay(14,7,ar=('لَئِن شَكَرۡتُمۡ','لَأَزِيدَنَّكُمۡ'),en=('If ye give','you more'),bn=('যদি তোমরা (নি‘আমতসমূহের)','বাড়িয়ে দিবো')),F('An-Nahl 16:18'),F('Al-Baqarah 2:152'),F('Sahih Muslim 2999'),hd('66255','Sunan Abi Dawud 4811','Abu Hurayrah')],
-'Patience':[ay(2,153),ay(39,10,ar=('إِنَّمَا يُوَفَّى','حِسَابٖ'),en=('Verily the steadfast','without stint'),bn=('নিশ্চয় ধৈর্যশীলদেরকে','দেয়া হবে')),F('Ash-Sharh 94:5–6'),F('Yusuf 12:86'),F('Sahih al-Bukhari 5641')],
+'Gratitude':[ay(14,7,ar=('لَئِن شَكَرۡتُمۡ','لَأَزِيدَنَّكُمۡ'),en=('If you are grateful','you more'),pk=('If ye give','you more'),bn=('যদি তোমরা (নি‘আমতসমূহের)','বাড়িয়ে দিবো')),F('An-Nahl 16:18'),F('Al-Baqarah 2:152'),F('Sahih Muslim 2999'),hd('66255','Sunan Abi Dawud 4811','Abu Hurayrah')],
+'Patience':[ay(2,153),ay(39,10,ar=('إِنَّمَا يُوَفَّى','حِسَابٖ'),en=('Only those who','without measure.'),pk=('Verily the steadfast','without stint'),bn=('নিশ্চয় ধৈর্যশীলদেরকে','দেয়া হবে')),F('Ash-Sharh 94:5–6'),F('Yusuf 12:86'),F('Sahih al-Bukhari 5641')],
 'Hope':[F('Ad-Duhaa 93:4–5'),F('Al-Baqarah 2:286'),F('Al-Baqarah 2:186')],
 'Forgiveness':[F('Az-Zumar 39:53'),F('An-Nisa 4:110'),ay(3,135),F('Sahih al-Bukhari 6307')],
 'Mercy':[ay(21,107),F('Sahih Muslim 2751'),hd('5439','Sahih Muslim 2319','Jarir ibn ‘Abdullah')],
 'Trust in Allah':[F('At-Talaq 65:3'),ay(33,3),ay(9,51),F('Jami‘ at-Tirmidhi 2344')],
 'Peace':[F('Ar-Ra’d 13:28'),ay(10,62),ay(89,27,28),ay(25,63),hd('5507','Sahih al-Bukhari 6406','Abu Hurayrah',bn=False)],
-'Knowledge':[F('Taha 20:114'),ay(39,9,ar=('هَلۡ يَسۡتَوِي','لَا يَعۡلَمُونَ'),en=('Are those who','know not?'),bn=('যারা জানে আর','সমান?')),ay(58,11,ar=('يَرۡفَعِ ٱللَّهُ','دَرَجَٰتٖ'),en=('Allah will exalt','high ranks'),bn=('আল্লাহ তোমাদের মধ্যে যারা','উন্নীত করবেন')),ay(96,1),hd('5518','Sahih al-Bukhari 71','Mu‘awiyah',('مَنْ يُرِدِ','الدِّينِ'),('When Allah intends','of the religion'),('আল্লাহ তা‘আলা যার','দান করেন'))]}
+'Knowledge':[F('Taha 20:114'),ay(39,9,ar=('هَلۡ يَسۡتَوِي','لَا يَعۡلَمُونَ'),en=('Are those who','do not know?'),pk=('Are those who','know not?'),bn=('যারা জানে আর','সমান?')),ay(58,11,ar=('يَرۡفَعِ ٱللَّهُ','دَرَجَٰتٖ'),en=('Allah will raise in','given knowledge.'),pk=('Allah will exalt','high ranks'),bn=('আল্লাহ তোমাদের মধ্যে যারা','উন্নীত করবেন')),ay(96,1),hd('5518','Sahih al-Bukhari 71','Mu‘awiyah',('مَنْ يُرِدِ','الدِّينِ'),('When Allah intends','of the religion'),('আল্লাহ তা‘আলা যার','দান করেন'))]}
 
 def check(files):
     """Every shown text must be a run of characters in its pinned source."""
     ar = {k: v for k, v in ARABIC.items()}
-    bangla, english = ' '.join(v['translation'].strip() for v in BANGLA.values()), curl('x' + '. '.join(ENGLISH.values())).lower()
+    bangla, english = (' '.join(v['translation'].strip() for v in b.values()) for b in (BANGLA, ENGLISH))
+    pickthall = curl('x' + '. '.join(PICKTHALL.values())).lower()
     seen = {}
     for name, groups in files.items():
         for t in (t for g in groups.values() for t in g):
@@ -173,7 +186,9 @@ def check(files):
                     assert r in ar[s, a + i], where + ': Arabic'
                 assert t['bn'] in bangla, where + ': Bangla'
                 assert ('[' in t['bn']) == ('nb' in t), where + ': Bangla note'
-                assert t['en'].rstrip('.?”').lower() in english, where + ': English'
+                assert t['en'] in english, where + ': English'
+                assert ('[1]' in t['en'] or '[2]' in t['en']) == ('ne' in t), where + ': English note'
+                assert t['pk'].rstrip('.?”').lower() in pickthall, where + ': Pickthall'
                 assert (t['ar'] in ar.values() or len(runs) > 1 or a == 1) != ('p' in t), where + ': part'
             else:
                 h = next((h for h in HADITH.values() if t['ar'] in h['ar']['hadeeth']), None)

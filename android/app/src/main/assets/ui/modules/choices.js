@@ -54,7 +54,7 @@ const grow=u=>{const o={...u};if(u.wg)o.wg=wGrow(u.wg);if(!u.way&&u.slots){const
 const RL_=(()=>{const m=new Map();const add=(g,l,kind)=>l.forEach(v=>{const id=v.ref;if(!m.has(id))m.set(id,{...v,id,topics:[],moods:[],days:[],mood:g});m.get(id)[kind].push(g);});Object.entries(LB).forEach(([g,l])=>add(g,l,'topics'));Object.entries(MD).forEach(([g,l])=>add(g,l,'moods'));Object.entries(CD).forEach(([g,l])=>add(g,l,'days'));return[...m.values()];})();
 const TOP=Object.keys(LB);
 const bare=t=>t.normalize('NFD').replace(/[̀-ًͯ-ٰٟۖ-ࣰۭ-ࣲـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/[‘’'`-]/g,'').toLowerCase();
-const seek=(v,q)=>{const t=v._t||(v._t=bare([v.ar,v.en,v.bn,v.ref,...v.topics,...v.moods].join(' ')));return bare(q).split(/\s+/).every(k=>t.includes(k));};
+const seek=(v,q)=>{const t=v._t||(v._t=bare([v.ar,v.en,v.pk,v.bn,v.ref,...v.topics,...v.moods].join(' ')));return bare(q).split(/\s+/).every(k=>t.includes(k));};
 const copyOf=(v,s)=>v.ar+'\n\n'+say(v,s).en+'\n\n'+v.ref+'. '+say(v,s).src+(v.gr?'. '+v.gr+' according to HadeethEnc.com':'')+(say(v,s).note?'\n\n'+say(v,s).note:'');
 /* on a day of the Islamic calendar the reflection is one that names the day */
 const today4=s=>{const o=facts().occ,l=o&&CD[o[0]];return l&&s.t.cal?l[o[1]%l.length]:RL_.filter(v=>v.topics.length)[dayNo()%RL_.filter(v=>v.topics.length).length];};

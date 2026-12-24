@@ -3,21 +3,27 @@
   {
    "k": "Ayah",
    "ar": "شَهْرُ رَمَضَانَ ٱلَّذِىٓ أُنزِلَ فِيهِ ٱلْقُرْءَانُ هُدًى لِّلنَّاسِ وَبَيِّنَـٰتٍ مِّنَ ٱلْهُدَىٰ وَٱلْفُرْقَانِ",
-   "en": "The month of Ramadan in which was revealed the Qur’an, a guidance for mankind, and clear proofs of the guidance, and the Criterion (of right and wrong).",
+   "en": "Ramadān is the month in which the Qur’an was sent down[1] as a guidance for mankind and as clear signs that show the right way and distinguish between right and wrong.",
+   "pk": "The month of Ramadan in which was revealed the Qur’an, a guidance for mankind, and clear proofs of the guidance, and the Criterion (of right and wrong).",
    "bn": "রামাদান মাস, যাতে কুরআন নাযিল করা হয়েছে, যা মানবজাতির জন্য হিদায়াত এবং হিদায়াতের সুস্পষ্ট নিদর্শন ও সত্য-মিথ্যার পার্থক্যকারীরূপে।",
    "ref": "Al-Baqarah 2:185",
-   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com, part of the ayah",
+   "srcp": "Translation of the meanings by Pickthall, part of the ayah",
    "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "ne": "[1] This either means that the Qur’an was sent down from the Preserved Tablet to the Lowest Heaven on the Night of Decree during the month of Ramadān, or that it was the start of the revelation to Prophet Muhammad (ﷺ).",
    "p": "part of the ayah"
   },
   {
    "k": "Ayah",
    "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ كَمَا كُتِبَ عَلَى ٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
-   "en": "O ye who believe! Fasting is prescribed for you, even as it was prescribed for those before you, that ye may ward off (evil).",
+   "en": "O you who believe, fasting[1] is prescribed for you as it was prescribed for those who were before you, so that you may become righteous.",
+   "pk": "O ye who believe! Fasting is prescribed for you, even as it was prescribed for those before you, that ye may ward off (evil).",
    "bn": "হে মুমিনগণ! তোমাদের উপর সিয়াম ফরয করা হলো, যেমন ফরয করা হয়েছিলো তোমাদের পূর্ববর্তীদের উপর, যাতে তোমরা তাকওয়া অবলম্বন করতে পার।",
    "ref": "Al-Baqarah 2:183",
-   "src": "Translation of the meanings by Pickthall",
-   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com",
+   "srcp": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
+   "ne": "[1] To abstain from food, drink, and sexual relations from dawn to sunset."
   },
   {
    "k": "Hadith",
@@ -33,10 +39,12 @@
   {
    "k": "Ayah",
    "ar": "لَيْلَةُ ٱلْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ",
-   "en": "The Night of Power is better than a thousand months.",
+   "en": "The Night of Decree is better than a thousand months.",
+   "pk": "The Night of Power is better than a thousand months.",
    "bn": "‘লাইলাতুল কদর’ হাজার মাস অপেক্ষা উত্তম।",
    "ref": "Al-Qadr 97:3",
-   "src": "Translation of the meanings by Pickthall",
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com",
+   "srcp": "Translation of the meanings by Pickthall",
    "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
@@ -64,10 +72,12 @@
   {
    "k": "Ayah",
    "ar": "وَأَذِّن فِى ٱلنَّاسِ بِٱلْحَجِّ يَأْتُوكَ رِجَالًا وَعَلَىٰ كُلِّ ضَامِرٍ يَأْتِينَ مِن كُلِّ فَجٍّ عَمِيقٍ",
-   "en": "And proclaim unto mankind the pilgrimage. They will come unto thee on foot and on every lean camel; they will come from every deep ravine.",
+   "en": "And proclaim the pilgrimage to all people; they will come to you on foot and on every lean camel from every distant pathway,",
+   "pk": "And proclaim unto mankind the pilgrimage. They will come unto thee on foot and on every lean camel; they will come from every deep ravine.",
    "bn": "আর তুমি মানুষের মাঝে হজ্জের ঘোষণা দাও; তারা তোমার কাছে আসবে পায়ে হেঁটে এবং সব ধরনের কৃশকায় উটের পিঠে করে[১], তারা আসবে দূর-দূরান্তের পথ অতিক্রম করে।",
    "ref": "Al-Hajj 22:27",
-   "src": "Translation of the meanings by Pickthall",
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com",
+   "srcp": "Translation of the meanings by Pickthall",
    "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
    "nb": "[১] অর্থাৎ দীর্ঘ সফরের ক্লান্তিজনিত দুর্বল, ক্ষীণকায় এমন প্রত্যেক উটের পিঠে চড়ে আসবে।"
   }
@@ -76,10 +86,12 @@
   {
    "k": "Ayah",
    "ar": "ٱلْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِى وَرَضِيتُ لَكُمُ ٱلْإِسْلَـٰمَ دِينًا",
-   "en": "This day have I perfected your religion for you and completed My favour unto you, and have chosen for you as religion al-Islam.",
+   "en": "Today I have perfected your religion for you, completed My favor upon you, and have approved Islam for you as your religion.",
+   "pk": "This day have I perfected your religion for you and completed My favour unto you, and have chosen for you as religion al-Islam.",
    "bn": "আজ আমি তোমাদের জন্য তোমাদের দীনকে পরিপূর্ণ করলাম এবং তোমাদের ওপর আমার নি‘আমত (আল-কুরআন) সম্পূর্ণ করলাম এবং তোমাদের জন্য দীন হিসেবে ইসলামকে পছন্দ করলাম।",
    "ref": "Al-Ma’idah 5:3",
-   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com, part of the ayah",
+   "srcp": "Translation of the meanings by Pickthall, part of the ayah",
    "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
    "p": "part of the ayah"
   },
@@ -97,10 +109,12 @@
   {
    "k": "Ayah",
    "ar": "كَذَٰلِكَ سَخَّرَهَا لَكُمْ لِتُكَبِّرُوا۟ ٱللَّهَ عَلَىٰ مَا هَدَىٰكُمْ",
-   "en": "Thus have We made them subject unto you that ye may magnify Allah that He hath guided you.",
+   "en": "This is how He has subjected them to you, so that you may proclaim Allah’s greatness for having guided you.",
+   "pk": "Thus have We made them subject unto you that ye may magnify Allah that He hath guided you.",
    "bn": "এভাবেই তিনি সেগুলোকে তোমাদের অধীন করে দিয়েছেন, যাতে তোমরা আল্লাহর তাকবীর পাঠ করতে পারো, এজন্য যে, তিনি তোমাদেরকে হিদায়াত দান করেছেন।",
    "ref": "Al-Hajj 22:37",
-   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com, part of the ayah",
+   "srcp": "Translation of the meanings by Pickthall, part of the ayah",
    "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
    "p": "part of the ayah"
   }
@@ -132,19 +146,23 @@
   {
    "k": "Ayah",
    "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ",
-   "en": "O ye who believe! When the call is heard for the prayer of the day of congregation, haste unto remembrance of Allah and leave your trading. That is better for you if ye did but know.",
+   "en": "O you who believe, when the call for prayer is made on Friday, then hasten to the remembrance of Allah and leave off trading. That is better for you, if only you knew.",
+   "pk": "O ye who believe! When the call is heard for the prayer of the day of congregation, haste unto remembrance of Allah and leave your trading. That is better for you if ye did but know.",
    "bn": "হে মুমিনগণ! যখন জুমু‘আর দিনে সালাতের জন্য আহ্বান করা হয়, তখন তোমরা আল্লাহর স্মরণের (সালাতের) দিকে ধাবিত হও। আর বেচা-কেনা বর্জন কর। এটাই তোমাদের জন্য সর্বোত্তম, যদি তোমরা জানতে।",
    "ref": "Al-Jumu‘ah 62:9",
-   "src": "Translation of the meanings by Pickthall",
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com",
+   "srcp": "Translation of the meanings by Pickthall",
    "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
    "ar": "فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ",
-   "en": "And when the prayer is ended, then disperse in the land and seek of Allah’s bounty, and remember Allah much, that ye may be successful.",
+   "en": "When the prayer is over, disperse in the land and seek from the bounty of Allah, and remember Allah much so that you may be successful.",
+   "pk": "And when the prayer is ended, then disperse in the land and seek of Allah’s bounty, and remember Allah much, that ye may be successful.",
    "bn": "অতঃপর যখন (জুমু‘আর) সালাত সম্পন্ন হবে তখন তোমরা[১] পৃথিবীতে ছড়িয়ে পড়ো এবং (হালাল উপার্জনের মাধ্যমে) আল্লাহর অনুগ্রহ অন্বেষণ করো। আর আল্লাহকে বেশি বেশি স্মরণ করো, যাতে তোমরা সফলকাম হতে পারো।",
    "ref": "Al-Jumu‘ah 62:10",
-   "src": "Translation of the meanings by Pickthall",
+   "src": "Translation of the meanings by Rowwad Translation Center 1.0.22, QuranEnc.com",
+   "srcp": "Translation of the meanings by Pickthall",
    "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
    "nb": "[১] জীবিকা ও প্রয়োজন পূরণের জন্যে।"
   },

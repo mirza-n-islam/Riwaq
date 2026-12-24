@@ -145,6 +145,8 @@ pub struct State {
     pub translation: bool,
     /// Shows the Bangla translation instead of the English one.
     pub bangla: bool,
+    /// Shows Pickthall's older English for ayat instead of Rowwad's.
+    pub pickthall: bool,
     pub widgets: Vec<Item>,
     pub verse: Verse,
     pub note: String,
@@ -171,6 +173,7 @@ impl Default for State {
             widgets_on: false,
             translation: true,
             bangla: false,
+            pickthall: false,
             widgets: vec![],
             verse: Verse::default(),
             note: String::new(),

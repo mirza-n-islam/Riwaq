@@ -34,7 +34,7 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 - **Reflection Library.** Every text in the app by topic, with search, its source and, for hadith, its grade.
 - **Wallpapers that follow you.** Take turns through a group, follow the light from Fajr to night, or choose pictures for Ramadan, Eid and other days of the Islamic calendar.
 - **Download and preview.** See a wallpaper full screen before you use it, and save it with or without an ayah or hadith on it.
-- **Bangla and English.** Choose the language of the translations. Bangla is set in Tiro Bangla.
+- **Bangla and English.** Choose the language of the translations. For ayat there is a modern English by Rowwad Translation Center and the older one by Pickthall. Bangla is set in Tiro Bangla.
 - **Your own pictures.** Add them, and they stay on your device.
 - **Light.** On a computer the window closes completely, and only a small service that uses under 20 MB (measured on Linux) stays asleep behind it. On Android nothing stays running.
 
@@ -92,7 +92,8 @@ The words are copied by `tools/texts.py` from the pinned files in `content/sourc
 | Text | Source |
 | --- | --- |
 | Qur’an, Arabic | [Tanzil Project](https://tanzil.net), Uthmani text 1.1, verbatim, CC BY 3.0 |
-| Translation of the meanings of the Qur’an, English | Marmaduke Pickthall, public domain |
+| Translation of the meanings of the Qur’an, English | Rowwad Translation Center, version 1.0.22, from [QuranEnc.com](https://quranenc.com) |
+| Translation of the meanings of the Qur’an, older English, by choice | Marmaduke Pickthall, public domain |
 | Translation of the meanings of the Qur’an, Bangla | Rowwad Translation Center, version 1.1.4, from [QuranEnc.com](https://quranenc.com) |
 | Hadith, Arabic, English and Bangla | [HadeethEnc.com](https://hadeethenc.com), which grades each hadith. The app shows the grade, sahih or hasan |
 
