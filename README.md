@@ -107,11 +107,21 @@ The words are copied by `tools/texts.py` from the pinned files in `content/sourc
 
 Which text is shown for which feeling is an editorial suggestion by the makers of the app. It is not religious guidance, and no scholar has reviewed it yet. If you can review it, or you find a mistake, please open an issue and name the source. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Contributors
+
+1. [Nayeem Mirza](https://github.com/mirza-n-islam): idea, direction, design decisions and testing
+2. [Claude](https://claude.ai) by Anthropic: code and artwork, under that direction
+
+Want to help? Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). For a security problem, see [SECURITY.md](SECURITY.md).
+
 ## Licence
 
-- Code: [MIT](LICENSE).
-- Artwork and photographs: CC0 1.0.
-- Fonts: SIL Open Font License 1.1.
-- Religious texts keep the terms of their own sources. They are **not** covered by the MIT licence.
+An open-source project by Nayeem Mirza.
 
-Details are in [CREDITS.md](CREDITS.md).
+Copyright © 2026 Nayeem Mirza.
+
+Licensed under the MIT License.
+
+Official website: [nayeemmirza.com](https://nayeemmirza.com)
+
+Code: [MIT](LICENSE). The Riwaq name and logo are not part of that licence. Wallpaper artwork and photographs: CC0 1.0. Fonts: SIL Open Font License 1.1. Religious texts are **not** covered by the MIT licence: they keep the terms of their own sources, [Tanzil](https://tanzil.net), [QuranEnc.com](https://quranenc.com) and [HadeethEnc.com](https://hadeethenc.com). Details are in [CREDITS.md](CREDITS.md).
