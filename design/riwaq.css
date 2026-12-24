@@ -98,7 +98,7 @@
 .toast .th{width:64px;height:40px;border-radius:7px;overflow:hidden;flex:none}.toast button{font-weight:600;padding:8px 12px;border-radius:8px}.toast button:hover{background:#E3DACA}
 @keyframes toast{from{opacity:0;transform:translate(-50%,18px)}}
 /* appearance */
-.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:14px}
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px}
 .thm{display:flex;flex-direction:column;gap:9px;font-weight:500}
 .thm .pv{display:flex;height:98px;border-radius:var(--r);overflow:hidden;border:2px solid var(--ln);transition:border-color .18s}.thm:hover .pv{border-color:var(--mu)}
 .thm[aria-pressed=true] .pv{border-color:var(--ac)}
