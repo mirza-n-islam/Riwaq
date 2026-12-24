@@ -1,4 +1,7 @@
-"""Turns the design canvas source into the window's index.html, app.js and riwaq.css.
+"""Turns the design canvas source into the window's index.html, riwaq.css and the files in modules/.
+
+A line such as `//== themes` in the script starts a new module. The desktop and the phone share the first four:
+library (the wallpapers), themes (colors and tokens), texts (ayat and hadith) and choices (what suits what).
 
 Usage: python3 tools/ui.py <design folder that holds Main.dc.html, Android.dc.html and riwaq.css>
 """
@@ -31,7 +34,10 @@ def make(page, ui, extra):
     script = re.search(r"data-dc-script[^>]*>(.*?)</script>", page, re.S)[1]
     script = re.sub(r"\\u([0-9a-f]{4})", lambda m: chr(int(m[1], 16)) if int(m[1], 16) > 0x7F and not 0xD800 <= int(m[1], 16) < 0xE000 else m[0], script)
     assert "./img/" in script and "_blob" not in script, "build the design with LOCAL=1 first"
-    (ui / "app.js").write_text("/* The interface itself. */\n" + script.strip() + "\n")
+    names, bodies = zip(*re.findall(r"^//== (\w+)\n(.*?)(?=^//== |\Z)", script.strip() + "\n", re.S | re.M))
+    (ui / "modules").mkdir(exist_ok=True)
+    for name, body in zip(names, bodies):
+        (ui / "modules" / f"{name}.js").write_text("'use strict';\n" + body)
     (ui / "index.html").write_text(f"""<!doctype html>
 <html lang="en">
 <head>
@@ -41,7 +47,7 @@ def make(page, ui, extra):
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="riwaq.css">
 </head>
-<body>
+<body data-modules="{" ".join(f"modules/{n}.js" for n in names)}">
 <div id="root"></div>
 <template id="view">{view}</template>
 <script src="host.js"></script>

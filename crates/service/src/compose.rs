@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use cosmic_text::{fontdb, Align, Attrs, Buffer, Color, Family, FontSystem, Metrics, Shaping, SwashCache, Weight, Wrap};
 use fast_image_resize::{images::Image as Fir, PixelType, ResizeAlg, ResizeOptions, Resizer};
 use image::{codecs::jpeg::JpegEncoder, ImageReader, RgbImage};
-use riwaq_core::state::{Fit, Place};
+use riwaq_core::state::{Align as Side, Fit, Font};
 use std::{fs, io::BufWriter, path::Path, sync::Arc};
 
 #[derive(Clone, Copy, Debug, Hash, PartialEq)]
@@ -30,24 +30,36 @@ pub struct Line {
 
 #[derive(Clone, Debug, Hash, PartialEq)]
 pub struct Block {
-    pub place: Place,
-    pub panel: bool,
+    /// Thousandths of the free space to the left and above.
+    pub x: u16,
+    pub y: u16,
+    pub align: Side,
+    /// How solid the panel is, 0 to 100.
+    pub panel: u8,
     /// Hundredths.
     pub scale: u32,
+    pub font: Font,
     pub lines: Vec<Line>,
 }
 
 const LIGHT: [u8; 3] = [248, 243, 233];
 const QUIET: [u8; 3] = [227, 220, 203];
 
-pub fn compose(src: &Path, out: &Path, w: u32, h: u32, fit: Fit, blocks: &[Block]) -> Result<()> {
+/// Where one display sits among all of them, as parts of the whole: left, top, width and height, and the shape of the whole.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Share {
+    pub part: [f64; 4],
+    pub ratio: f64,
+}
+
+pub fn compose(src: &Path, out: &Path, w: u32, h: u32, fit: Fit, share: Option<Share>, blocks: &[Block]) -> Result<()> {
     let img = ImageReader::open(src)
         .with_context(|| format!("{} is missing", src.display()))?
         .with_guessed_format()?
         .decode()
         .with_context(|| format!("{} is not a picture Riwaq can read", src.display()))?
         .into_rgb8();
-    let mut px = place(img, w, h, fit)?;
+    let mut px = place(img, w, h, fit, share)?;
     if !blocks.is_empty() {
         for v in px.iter_mut() {
             *v = (*v as u16 * 158 / 255) as u8; // the same 38% veil the design uses
@@ -61,34 +73,49 @@ pub fn compose(src: &Path, out: &Path, w: u32, h: u32, fit: Fit, blocks: &[Block
     Ok(())
 }
 
-fn place(img: RgbImage, w: u32, h: u32, fit: Fit) -> Result<RgbImage> {
+fn place(img: RgbImage, w: u32, h: u32, fit: Fit, share: Option<Share>) -> Result<RgbImage> {
     let (iw, ih) = img.dimensions();
+    if let Some(s) = share.filter(|_| fit == Fit::Span) {
+        // the largest part of the picture with the shape of all displays together, then this display's piece of it
+        let (vw, vh) = ((ih as f64 * s.ratio).min(iw as f64), (iw as f64 / s.ratio).min(ih as f64));
+        let [x, y, pw, ph] = s.part;
+        return resize(img, ((iw as f64 - vw) / 2.0 + x * vw, (ih as f64 - vh) / 2.0 + y * vh, pw * vw, ph * vh), w, h);
+    }
     if (iw, ih) == (w, h) {
         return Ok(img);
     }
+    if fit == Fit::Stretch {
+        return resize(img, (0.0, 0.0, iw as f64, ih as f64), w, h);
+    }
     let (kw, kh) = (w as f64 / iw as f64, h as f64 / ih as f64);
     let k = match fit {
-        Fit::Fill => kw.max(kh),
         Fit::Fit => kw.min(kh),
         Fit::Center => 1.0,
+        _ => kw.max(kh),
     };
     // the part of the picture that shows, and where it lands on the screen
     let (vw, vh) = ((w as f64 / k).min(iw as f64), (h as f64 / k).min(ih as f64));
     let (tw, th) = (((vw * k).round() as u32).clamp(1, w), ((vh * k).round() as u32).clamp(1, h));
-    let s = Fir::from_vec_u8(iw, ih, img.into_raw(), PixelType::U8x3)?;
-    let mut d = Fir::new(tw, th, PixelType::U8x3);
-    let o = ResizeOptions::new()
-        .resize_alg(ResizeAlg::Convolution(fast_image_resize::FilterType::Lanczos3))
-        .crop((iw as f64 - vw) / 2.0, (ih as f64 - vh) / 2.0, vw, vh);
-    Resizer::new().resize(&s, &mut d, &o)?;
-    drop(s);
-    let d = RgbImage::from_raw(tw, th, d.into_vec()).context("resize")?;
+    let d = resize(img, ((iw as f64 - vw) / 2.0, (ih as f64 - vh) / 2.0, vw, vh), tw, th)?;
     if (tw, th) == (w, h) {
         return Ok(d);
     }
     let mut back = RgbImage::from_pixel(w, h, image::Rgb([8, 20, 17]));
     image::imageops::replace(&mut back, &d, ((w - tw) / 2) as i64, ((h - th) / 2) as i64);
     Ok(back)
+}
+
+/// Scales one part of the picture, given as left, top, width and height, to `w` by `h`.
+fn resize(img: RgbImage, part: (f64, f64, f64, f64), w: u32, h: u32) -> Result<RgbImage> {
+    let (iw, ih) = img.dimensions();
+    let s = Fir::from_vec_u8(iw, ih, img.into_raw(), PixelType::U8x3)?;
+    let mut d = Fir::new(w, h, PixelType::U8x3);
+    // rounding may put the far edge a hair outside the picture
+    let (x, y) = (part.0.max(0.0), part.1.max(0.0));
+    let (vw, vh) = (part.2.min(iw as f64 - x), part.3.min(ih as f64 - y));
+    let o = ResizeOptions::new().resize_alg(ResizeAlg::Convolution(fast_image_resize::FilterType::Lanczos3)).crop(x, y, vw, vh);
+    Resizer::new().resize(&s, &mut d, &o)?;
+    RgbImage::from_raw(w, h, d.into_vec()).context("resize")
 }
 
 fn fonts() -> FontSystem {
@@ -115,59 +142,34 @@ fn write_blocks(px: &mut RgbImage, blocks: &[Block]) {
     let mut fs = fonts();
     let mut cache = SwashCache::new();
     let edge = w * 0.03;
-    for place in ALL {
-        // widgets that share a corner are stacked
-        let mut here: Vec<(&Block, Vec<Laid>, f32, f32)> = vec![];
-        for b in blocks.iter().filter(|b| b.place == place) {
-            let laid: Vec<Laid> = b.lines.iter().map(|l| lay(&mut fs, l, b, w)).collect();
-            let gap = 0.005 * w * b.scale as f32 / 100.0;
-            let bw = laid.iter().map(|l| l.w).fold(0.0, f32::max);
-            let bh = laid.iter().map(|l| l.h).sum::<f32>() + gap * (laid.len().saturating_sub(1)) as f32;
-            here.push((b, laid, bw, bh));
+    for b in blocks {
+        let k = b.scale as f32 / 100.0;
+        let laid: Vec<Laid> = b.lines.iter().map(|l| lay(&mut fs, l, b, w)).collect();
+        let (gap, pad_x, pad_y) = (0.005 * w * k, 0.014 * w * k, 0.010 * w * k);
+        let bw = laid.iter().map(|l| l.w).fold(0.0, f32::max);
+        let bh = laid.iter().map(|l| l.h).sum::<f32>() + gap * laid.len().saturating_sub(1) as f32;
+        let (fw, fh) = (bw + 2.0 * pad_x, bh + 2.0 * pad_y);
+        // the place is a share of the space that is left, so a widget can touch an edge but never cross it
+        let x = edge + (w - 2.0 * edge - fw).max(0.0) * b.x as f32 / 1000.0;
+        let y = edge + (h - 2.0 * edge - fh).max(0.0) * b.y as f32 / 1000.0;
+        if b.panel > 0 {
+            panel(px, x, y, fw, fh, 0.012 * w, b.panel as f32 / 100.0);
         }
-        if here.is_empty() {
-            continue;
-        }
-        let pad = |b: &Block| (0.014 * w * b.scale as f32 / 100.0, 0.010 * w * b.scale as f32 / 100.0);
-        let gap = 0.012 * w;
-        let total: f32 = here.iter().map(|x| x.3 + 2.0 * pad(x.0).1).sum::<f32>() + gap * (here.len() - 1) as f32;
-        let (col, row) = cell(place);
-        let mut y = match row {
-            0 => edge,
-            1 => (h - total) / 2.0,
-            _ => h - edge - total,
-        };
-        for (b, laid, bw, bh) in here {
-            let (px_, py) = pad(b);
-            let x = match col {
-                0 => edge,
-                1 => (w - bw) / 2.0 - px_,
-                _ => w - edge - bw - 2.0 * px_,
-            };
-            if b.panel {
-                panel(px, x, y, bw + 2.0 * px_, bh + 2.0 * py, 0.012 * w);
-            }
-            let mut ly = y + py;
-            for l in laid {
-                let lx = x + px_ + match col { 0 => 0.0, 1 => (bw - l.w) / 2.0, _ => bw - l.w };
-                draw(px, &mut fs, &mut cache, &l, lx, ly, !b.panel);
-                ly += l.h + 0.005 * w * b.scale as f32 / 100.0;
-            }
-            y += bh + 2.0 * py + gap;
+        let mut ly = y + pad_y;
+        for l in laid {
+            let lx = x + pad_x + match b.align { Side::Left => 0.0, Side::Center => (bw - l.w) / 2.0, Side::Right => bw - l.w };
+            draw(px, &mut fs, &mut cache, &l, lx, ly, b.panel < 40);
+            ly += l.h + gap;
         }
     }
-}
-
-const ALL: [Place; 9] = [Place::Tl, Place::Tc, Place::Tr, Place::Ml, Place::Mc, Place::Mr, Place::Bl, Place::Bc, Place::Br];
-fn cell(p: Place) -> (u8, u8) {
-    let i = ALL.iter().position(|x| *x == p).unwrap_or(4) as u8;
-    (i % 3, i / 3)
 }
 
 fn lay(fs: &mut FontSystem, l: &Line, b: &Block, w: f32) -> Laid {
     let size = w * l.size as f32 / 1000.0 * b.scale as f32 / 100.0;
     let line = size * l.leading as f32 / 100.0;
     let (fam, wt) = match l.face {
+        Face::Display | Face::Text | Face::Strong if b.font == Font::Serif => ("Playfair Display", 400),
+        Face::Display if b.font == Font::Sans => ("Inter", 600),
         Face::Quran => ("Amiri Quran", 400),
         Face::Arabic => ("Noto Sans Arabic", 400),
         Face::Display => ("Playfair Display", 400),
@@ -198,7 +200,7 @@ fn lay(fs: &mut FontSystem, l: &Line, b: &Block, w: f32) -> Laid {
             let mid = (lo + hi) / 2.0;
             if measure(&mut buf, mid, None).1 <= n { hi = mid } else { lo = mid }
         }
-        let al = match cell(b.place).0 { 0 => Align::Left, 1 => Align::Center, _ => Align::Right };
+        let al = match b.align { Side::Left => Align::Left, Side::Center => Align::Center, Side::Right => Align::Right };
         measure(&mut buf, hi.ceil(), Some(al));
         lw = hi.ceil();
     } else {
@@ -240,7 +242,7 @@ fn blend(px: &mut RgbImage, x: u32, y: u32, c: [u8; 3], a: f32) {
     }
 }
 
-fn panel(px: &mut RgbImage, x: f32, y: f32, w: f32, h: f32, r: f32) {
+fn panel(px: &mut RgbImage, x: f32, y: f32, w: f32, h: f32, r: f32, solid: f32) {
     let (x1, y1) = (x + w, y + h);
     for yy in y.max(0.0) as u32..(y1.ceil() as u32).min(px.height()) {
         for xx in x.max(0.0) as u32..(x1.ceil() as u32).min(px.width()) {
@@ -249,7 +251,7 @@ fn panel(px: &mut RgbImage, x: f32, y: f32, w: f32, h: f32, r: f32) {
             let dy = (y + r - fy).max(fy - (y1 - r)).max(0.0);
             let a = (r - (dx * dx + dy * dy).sqrt() + 0.5).clamp(0.0, 1.0);
             if a > 0.0 {
-                blend(px, xx, yy, [6, 18, 15], a * 0.74);
+                blend(px, xx, yy, [6, 18, 15], a * solid);
             }
         }
     }

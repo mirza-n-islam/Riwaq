@@ -1,5 +1,6 @@
-use crate::paths;
+use crate::{dates, paths, prayer};
 use anyhow::{Context, Result};
+use chrono::{Datelike, NaiveDateTime, Timelike};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, io::Write, path::Path, path::PathBuf};
 
@@ -9,7 +10,10 @@ pub enum Fit {
     #[default]
     Fill,
     Fit,
+    Stretch,
     Center,
+    /// One picture across every display.
+    Span,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -49,6 +53,41 @@ pub struct Item {
     pub size: u8,
     #[serde(default)]
     pub panel: bool,
+    /// Thousandths of the free space to the left and above. Without them the widget sits at `place`.
+    #[serde(default)]
+    pub x: Option<u16>,
+    #[serde(default)]
+    pub y: Option<u16>,
+    #[serde(default)]
+    pub align: Option<Align>,
+    /// Hundredths. Wins over `size`.
+    #[serde(default)]
+    pub scale: Option<u16>,
+    /// How solid the panel behind the words is, 0 to 100. Wins over `panel`.
+    #[serde(default)]
+    pub opacity: Option<u8>,
+    #[serde(default)]
+    pub font: Font,
+    /// The only display that shows it, or every display.
+    #[serde(default)]
+    pub display: Option<String>,
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Align {
+    Left,
+    #[default]
+    Center,
+    Right,
+}
+/// Which letters the Latin and Bangla words use. Arabic always keeps its own.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Font {
+    #[default]
+    Classic,
+    Serif,
+    Sans,
 }
 fn two() -> u8 {
     2
@@ -86,6 +125,14 @@ pub struct Slot {
     pub path: PathBuf,
 }
 
+/// Wallpapers that take turns, a new one every `every` minutes.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Shuffle {
+    pub every: u32,
+    pub pictures: Vec<PathBuf>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct State {
@@ -106,6 +153,13 @@ pub struct State {
     pub city: City,
     /// Follows the day on display 1 when not empty.
     pub slots: Vec<Slot>,
+    pub shuffle: Shuffle,
+    /// Pictures for the parts of the day, by the names in `prayer::moments`. Each list takes turns from day to day.
+    pub moments: BTreeMap<String, Vec<PathBuf>>,
+    /// Pictures for the days of the Islamic calendar, by the names in `dates::occasion`. Empty when that is off.
+    pub seasons: BTreeMap<String, Vec<PathBuf>>,
+    /// On those days the ayah or hadith is one that names the day.
+    pub season_text: bool,
 }
 impl Default for State {
     fn default() -> Self {
@@ -124,6 +178,10 @@ impl Default for State {
             hijri_adjust: 0,
             city: City::default(),
             slots: vec![],
+            shuffle: Shuffle::default(),
+            moments: BTreeMap::new(),
+            seasons: BTreeMap::new(),
+            season_text: false,
         }
     }
 }
@@ -135,8 +193,35 @@ impl State {
     pub fn save(&self) -> Result<()> {
         write_json(&paths::state_file(), self)
     }
-    /// The picture for a display, given the minute of the day.
-    pub fn picture(&self, display: &str, minute: u16) -> Option<&PathBuf> {
+    /// Whether a picture is on the desktop now or will be in its turn.
+    pub fn uses(&self, p: &Path) -> bool {
+        self.displays.values().chain(self.slots.iter().map(|s| &s.path)).chain(&self.shuffle.pictures).chain(self.moments.values().chain(self.seasons.values()).flatten()).any(|x| x == p)
+    }
+    /// The picture for a display at a moment, `off` minutes ahead of UTC. The calendar comes first, then shuffle, then the parts of the day.
+    pub fn picture(&self, display: &str, now: &NaiveDateTime, off: i32) -> Option<&PathBuf> {
+        let nth = if self.mirror { 0 } else { display.parse::<i64>().unwrap_or(1) - 1 };
+        let turn = |v: &[PathBuf], n: i64| (n + nth).rem_euclid(v.len().max(1) as i64) as usize;
+        if let Some((v, day)) = dates::occasion(now.date(), self.hijri_adjust).and_then(|(k, n)| Some((self.seasons.get(k)?, n))) {
+            if let Some(p) = v.get(turn(v, day as i64)) {
+                return Some(p);
+            }
+        }
+        if self.shuffle.every > 0 {
+            let v = &self.shuffle.pictures;
+            if let Some(p) = v.get(turn(v, now.and_utc().timestamp() / 60 / self.shuffle.every as i64)) {
+                return Some(p);
+            }
+        }
+        let minute = (now.hour() * 60 + now.minute()) as u16;
+        if !self.moments.is_empty() {
+            let v = prayer::moments(now.date(), self.city.lat, self.city.lon, off);
+            let (part, _) = v.iter().rev().find(|m| m.1 <= minute).unwrap_or(&v[3]);
+            if let Some(v) = self.moments.get(*part) {
+                if let Some(p) = v.get(turn(v, now.date().num_days_from_ce() as i64)) {
+                    return Some(p);
+                }
+            }
+        }
         if display == "1" || self.mirror {
             if let Some(s) = current_slot(&self.slots, minute) {
                 return Some(&s.path);
@@ -208,11 +293,31 @@ mod tests {
         assert_eq!(at(1439), "night");
     }
     #[test]
+    fn the_calendar_beats_shuffle_and_shuffle_beats_the_day() {
+        let at = |d, h| chrono::NaiveDate::from_ymd_opt(2025, 3, d).unwrap().and_hms_opt(h, 0, 0).unwrap();
+        let mut s = State { slots: vec![Slot { from: 0, path: "slot".into() }], ..State::default() };
+        s.shuffle = Shuffle { every: 60, pictures: vec!["a".into(), "b".into()] };
+        let got = |s: &State, k: &str, t| s.picture(k, &t, 360).unwrap().to_str().unwrap().to_string();
+        assert_ne!(got(&s, "1", at(3, 9)), got(&s, "1", at(3, 10)));
+        assert_ne!(got(&s, "1", at(3, 9)), got(&s, "2", at(3, 9)));
+        s.seasons.insert("ramadan".into(), vec!["moon".into()]);
+        assert_eq!(got(&s, "2", at(3, 9)), "moon");
+        s.seasons.clear();
+        s.shuffle.every = 0;
+        assert_eq!(got(&s, "1", at(3, 9)), "slot");
+        s.moments.insert("morning".into(), vec!["sun".into()]);
+        s.moments.insert("night".into(), vec!["stars".into()]);
+        assert_eq!(got(&s, "1", at(3, 9)), "sun");
+        assert_eq!(got(&s, "1", at(3, 23)), "stars");
+        assert_eq!(got(&s, "1", at(3, 1)), "stars");
+    }
+    #[test]
     fn unlisted_display_falls_back_to_the_first() {
+        let t = NaiveDateTime::default();
         let mut s = State::default();
-        assert!(s.picture("1", 0).is_none());
+        assert!(s.picture("1", &t, 0).is_none());
         s.displays.insert("1".into(), "a".into());
-        assert_eq!(s.picture("2", 0).unwrap().to_str(), Some("a"));
+        assert_eq!(s.picture("2", &t, 0).unwrap().to_str(), Some("a"));
     }
     #[test]
     fn old_or_partial_files_still_load() {

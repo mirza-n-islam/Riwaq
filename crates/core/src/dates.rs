@@ -1,4 +1,4 @@
-use chrono::{Datelike, Duration, NaiveDate};
+use chrono::{Datelike, Duration, NaiveDate, Weekday};
 use icu_calendar::{cal::Hijri, Date, Gregorian};
 
 const MONTHS: [&str; 12] = [
@@ -30,6 +30,24 @@ pub fn days_to_ramadan(date: NaiveDate, adjust: i8) -> (u32, i32) {
     (0, 0)
 }
 
+/// The day's place in the Islamic calendar, if it has one: a name and how many days (or Fridays) into it we are.
+pub fn occasion(date: NaiveDate, adjust: i8) -> Option<(&'static str, u32)> {
+    let (d, m, _) = hijri(date, adjust);
+    let d = d as u32;
+    Some(match (m, d) {
+        (9, 1..=20) => ("ramadan", d - 1),
+        (9, _) => ("lastten", d - 21),
+        (10, 1..=3) => ("eidfitr", d - 1),
+        (12, 1..=8) => ("dhulhijja", d - 1),
+        (12, 9) => ("arafah", 0),
+        (12, 10..=13) => ("eidadha", d - 10),
+        (1, 9..=10) => ("ashura", d - 9),
+        _ if date.weekday() == Weekday::Fri => ("jumuah", date.iso_week().week()),
+        (_, 13 | 14 | 15) => ("white", d - 13),
+        _ => return None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -42,6 +60,18 @@ mod tests {
         assert_eq!(hijri(d(2025, 3, 1), 0), (1, 9, 1446));
         assert_eq!(hijri(d(2024, 4, 10), 0), (1, 10, 1445));
         assert_eq!(hijri(d(2025, 3, 1), -1).1, 8);
+    }
+    #[test]
+    fn names_the_days_of_the_year() {
+        let k = |y, m, x| occasion(d(y, m, x), 0).map(|o| o.0);
+        assert_eq!(occasion(d(2025, 3, 7), 0), Some(("ramadan", 6)), "a Friday in Ramadan is Ramadan");
+        assert_eq!(k(2025, 3, 21), Some("lastten"));
+        assert_eq!(k(2024, 4, 10), Some("eidfitr"));
+        assert_eq!(k(2025, 6, 5), Some("arafah"));
+        assert_eq!(k(2025, 6, 6), Some("eidadha"));
+        assert_eq!(k(2026, 12, 25), Some("jumuah"));
+        assert_eq!(k(2026, 12, 23), Some("white"));
+        assert_eq!(k(2026, 12, 28), None);
     }
     #[test]
     fn counts_down_to_ramadan() {

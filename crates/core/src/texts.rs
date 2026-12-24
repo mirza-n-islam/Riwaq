@@ -22,19 +22,46 @@ pub fn all() -> BTreeMap<String, Vec<Text>> {
     serde_json::from_str(include_str!("../../../content/texts.json")).expect("built-in texts")
 }
 
-pub fn find(mood: &str, reference: &str) -> Option<Text> {
-    let mut m = all();
-    let v = m.remove(mood)?;
+/// Texts that name a day of the Islamic calendar, by the names in `dates::occasion`.
+pub fn calendar() -> BTreeMap<String, Vec<Text>> {
+    serde_json::from_str(include_str!("../../../content/calendar.json")).expect("built-in texts")
+}
+
+pub fn for_day(occasion: &str, n: u32) -> Option<Text> {
+    let v = calendar().remove(occasion)?;
+    let i = n as usize % v.len().max(1);
+    v.into_iter().nth(i)
+}
+
+/// The Reflection Library, by topic.
+pub fn library() -> BTreeMap<String, Vec<Text>> {
+    serde_json::from_str(include_str!("../../../content/library.json")).expect("built-in texts")
+}
+
+/// `group` is a mood, a topic of the Reflection Library or an occasion. An unknown reference gives the first text of the group.
+pub fn find(group: &str, reference: &str) -> Option<Text> {
+    let v = [all, library, calendar].iter().find_map(|m| m().remove(group))?;
     v.iter().find(|t| t.reference == reference).or(v.first()).cloned()
 }
 
 #[cfg(test)]
 mod tests {
     #[test]
+    fn every_occasion_has_a_text() {
+        for k in ["ramadan", "lastten", "eidfitr", "dhulhijja", "arafah", "eidadha", "ashura", "white", "jumuah"] {
+            assert!(super::for_day(k, 51).is_some(), "{k}");
+        }
+    }
+    #[test]
+    fn topics_and_moods_are_both_found() {
+        assert_eq!(super::find("Gratitude", "Ibrahim 14:7").unwrap().reference, "Ibrahim 14:7");
+        assert!(super::find("Anxious", "?").is_some() && super::find("nothing", "?").is_none());
+    }
+    #[test]
     fn every_text_has_words_and_a_reference() {
         let m = super::all();
         assert_eq!(m.len(), 10);
-        for t in m.values().flatten() {
+        for t in m.values().chain(super::calendar().values()).chain(super::library().values()).flatten() {
             assert!(!t.arabic.trim().is_empty());
             assert!(!t.english.trim().is_empty() && t.bangla.chars().any(|c| ('ঀ'..='৿').contains(&c)), "{}", t.reference);
             assert!(t.reference.chars().any(|c| c.is_ascii_digit()), "{}", t.reference);

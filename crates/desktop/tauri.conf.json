@@ -15,7 +15,8 @@
         "minHeight": 560,
         "center": true,
         "dragDropEnabled": false,
-        "backgroundColor": "#0B2520"
+        "backgroundColor": "#0B2520",
+        "titleBarStyle": "Transparent"
       }
     ],
     "security": {
@@ -34,7 +35,7 @@
       "dmg"
     ],
     "category": "Utility",
-    "shortDescription": "A quieter space for your digital life",
+    "shortDescription": "A quieter place for your digital life",
     "longDescription": "Islamic wallpapers, sourced ayat and hadith, and quiet widgets for your desktop.",
     "license": "MIT",
     "icon": [
@@ -66,6 +67,7 @@
       },
       "nsis": {
         "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
         "installerHooks": "installer.nsh"
       }
     }

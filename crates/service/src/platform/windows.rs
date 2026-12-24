@@ -46,7 +46,8 @@ pub fn screens() -> Result<Vec<Screen>> {
     Ok(found
         .into_iter()
         .enumerate()
-        .map(|(i, (_, id, width, height))| Screen {
+        .map(|(i, ((_, x, y), id, width, height))| Screen {
+            rect: [x as f64, y as f64, width as f64, height as f64],
             display: Display { key: (i + 1).to_string(), name: format!("Display {}", i + 1), width, height },
             id,
         })
