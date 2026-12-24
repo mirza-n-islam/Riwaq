@@ -54,7 +54,7 @@ def make(page, ui, extra):
 </body>
 </html>
 """)
-    (ui / "riwaq.css").write_text("body{margin:0;background:#0b2520}\n" + (src / "riwaq.css").read_text() + extra)
+    (ui / "riwaq.css").write_text("body{margin:0;background:#0b1630}\n" + (src / "riwaq.css").read_text() + extra)
 
 
 make("Main.dc.html", root / "crates/desktop/ui", "")

@@ -53,10 +53,49 @@ pub fn icon(w: &WebviewWindow, rgba: Vec<u8>) -> Result<()> {
     #[cfg(not(target_os = "macos"))]
     {
         use tauri::{image::Image, Manager};
+        #[cfg(windows)]
+        taskbar_icon(w, &rgba, SIDE)?;
         let im = if rgba.is_empty() { w.app_handle().default_window_icon().cloned() } else { Some(Image::new_owned(rgba, SIDE, SIDE)) };
         if let Some(im) = im {
             w.set_icon(im)?;
         }
+    }
+    Ok(())
+}
+
+/// Tauri sets only the small icon of the title bar. Without a big one the taskbar shows whatever Windows remembers,
+/// which can be the icon of an older version.
+#[cfg(windows)]
+fn taskbar_icon(w: &WebviewWindow, rgba: &[u8], side: u32) -> Result<()> {
+    use std::sync::atomic::{AtomicIsize, Ordering};
+    use windows::{
+        core::PCWSTR,
+        Win32::{
+            Foundation::{HWND, LPARAM, WPARAM},
+            System::LibraryLoader::GetModuleHandleW,
+            UI::WindowsAndMessaging::{
+                CreateIcon, DestroyIcon, GetSystemMetrics, LoadImageW, SendMessageW, HICON, ICON_BIG, IMAGE_ICON, LR_DEFAULTCOLOR, SM_CXICON, SM_CYICON, WM_SETICON,
+            },
+        },
+    };
+    // the number tauri-build gives the icon inside the program
+    const OWN: usize = 32512;
+    static LAST: AtomicIsize = AtomicIsize::new(0);
+    let h = HWND(w.hwnd()?.0);
+    let new = unsafe {
+        let program = GetModuleHandleW(None)?;
+        if rgba.is_empty() {
+            HICON(LoadImageW(Some(program.into()), PCWSTR(OWN as *const u16), IMAGE_ICON, GetSystemMetrics(SM_CXICON), GetSystemMetrics(SM_CYICON), LR_DEFAULTCOLOR)?.0)
+        } else {
+            let bgra: Vec<u8> = rgba.chunks_exact(4).flat_map(|p| [p[2], p[1], p[0], p[3]]).collect();
+            let mask: Vec<u8> = rgba.chunks_exact(32).map(|p| p.chunks_exact(4).fold(0, |m, q| m << 1 | u8::from(q[3] == 0))).collect();
+            CreateIcon(Some(program.into()), side as i32, side as i32, 1, 32, mask.as_ptr(), bgra.as_ptr())?
+        }
+    };
+    unsafe { SendMessageW(h, WM_SETICON, Some(WPARAM(ICON_BIG as usize)), Some(LPARAM(new.0 as isize))) };
+    let old = LAST.swap(new.0 as isize, Ordering::SeqCst);
+    if old != 0 {
+        let _ = unsafe { DestroyIcon(HICON(old as *mut _)) };
     }
     Ok(())
 }
