@@ -8,7 +8,7 @@ Riwaq should be peaceful even while you are using the app itself. It sends no no
 
 ![The Discover page with a starry sky and the categories](docs/discover.jpg)
 
-[Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4), made from real screens of the app.
+[Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) or its [phone version](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video-phone.mp4), animated from the app's own design. It was made before the library was tidied, so it still says 300 wallpapers.
 
 ## Download
 
@@ -18,6 +18,7 @@ Riwaq should be peaceful even while you are using the app itself. It sends no no
 | macOS | [Riwaq-Mac.dmg](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Mac.dmg) | Apple and Intel Macs |
 | Android 8 and newer | [Riwaq-Android.apk](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Android.apk) | Phones and tablets |
 | Debian and Ubuntu | [Riwaq-Linux.deb](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Linux.deb) | 64-bit |
+| Other Linux | [Riwaq-Linux.AppImage](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Linux.AppImage) | 64-bit |
 
 Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, so your system asks once before it opens. Only do this with a file you downloaded from this page. [The release page](https://github.com/mirza-n-islam/riwaq/releases/latest) shows the SHA-256 of every file if you want to check it.
 
@@ -27,7 +28,7 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 
 ## What it does
 
-- **238 wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has 363 of them, cut for a phone screen.
+- **238 wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has 233 of them, cut for a phone screen.
 - **Painted Light.** 75 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
 - **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only.
 - **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
