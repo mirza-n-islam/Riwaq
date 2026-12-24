@@ -96,6 +96,8 @@ pub struct State {
     pub fit: Fit,
     pub widgets_on: bool,
     pub translation: bool,
+    /// Shows the Bangla translation instead of the English one.
+    pub bangla: bool,
     pub widgets: Vec<Item>,
     pub verse: Verse,
     pub note: String,
@@ -114,6 +116,7 @@ impl Default for State {
             fit: Fit::Fill,
             widgets_on: false,
             translation: true,
+            bangla: false,
             widgets: vec![],
             verse: Verse::default(),
             note: String::new(),

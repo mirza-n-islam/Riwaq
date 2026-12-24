@@ -13,6 +13,7 @@ pub enum Face {
     Arabic,
     Display,
     Text,
+    Bangla,
     Strong,
 }
 
@@ -96,6 +97,7 @@ fn fonts() -> FontSystem {
     db.load_font_source(f(include_bytes!("../../../content/fonts/AmiriQuran-Regular.ttf")));
     db.load_font_source(f(include_bytes!("../../../content/fonts/NotoSansArabic-Regular.ttf")));
     db.load_font_source(f(include_bytes!("../../../content/fonts/PlayfairDisplay-Regular.ttf")));
+    db.load_font_source(f(include_bytes!("../../../content/fonts/TiroBangla-Regular.ttf")));
     db.load_font_source(f(include_bytes!("../../../content/fonts/Inter-Regular.ttf")));
     db.load_font_source(f(include_bytes!("../../../content/fonts/Inter-SemiBold.ttf")));
     FontSystem::new_with_locale_and_db("en-US".into(), db)
@@ -169,6 +171,7 @@ fn lay(fs: &mut FontSystem, l: &Line, b: &Block, w: f32) -> Laid {
         Face::Quran => ("Amiri Quran", 400),
         Face::Arabic => ("Noto Sans Arabic", 400),
         Face::Display => ("Playfair Display", 400),
+        Face::Bangla => ("Tiro Bangla", 400),
         Face::Text => ("Inter", 400),
         Face::Strong => ("Inter", 600),
     };

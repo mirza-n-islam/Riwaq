@@ -1,7 +1,7 @@
 /* Connects the interface to the phone: saved settings, real dates, own pictures, the wallpaper and the home screen widget. */
 'use strict';
 (async () => {
-  const KEEP = ['theme', 'cu', 'accent', 'corners', 'density', 'heads', 'body', 'fav', 'on', 'target', 't', 'adj', 'mood', 'hue', 'vi', 'vk', 'mine', 'note', 'dk', 'wg', 'wz', 'cols', 'city'];
+  const KEEP = ['theme', 'cu', 'accent', 'corners', 'density', 'heads', 'body', 'fav', 'on', 'target', 't', 'adj', 'mood', 'hue', 'vi', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wz', 'cols', 'city'];
   const base = 'https://riwaq.local/lib/';
   const own = o => ({ id: o.id, title: o.title, cat: 'Your wallpapers', by: 'You', res: o.width + ' × ' + o.height, tags: 'yours', desc: 'A picture you added. It stays on this phone.', t: base + o.id + '-t.jpg', f: base + o.id + '-p.jpg', p: base + o.id + '-p.jpg', co: {}, pal: [160, 40, 38, 40], own: true });
   const b = JSON.parse(Phone.boot());
