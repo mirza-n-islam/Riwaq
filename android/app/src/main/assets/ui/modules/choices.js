@@ -50,7 +50,10 @@ return s.t.mirror?s.on[1]:s.on[n||1]||s.on[1];};
 const spot=p=>({x:{l:0,c:500,r:1000}[p[1]],y:{t:0,m:500,b:1000}[p[0]],al:{l:'left',c:'center',r:'right'}[p[1]]});
 const wNew=(p,o)=>({on:1,...spot(p),sc:100,op:0,font:'classic',...o});
 const wGrow=g=>{const n={};return Object.fromEntries(Object.entries(g).map(([k,z])=>{if(z.x!==undefined)return[k,z];const p=z.p||'mc',i=n[p]=(n[p]??-1)+1,q=spot(p);return[k,{on:z.on?1:0,...q,y:q.y===1000?q.y-i*170:q.y+i*170,sc:z.sz===1?80:z.sz===3?122:100,op:z.st==='panel'?74:0,font:'classic'}];}));};
-const grow=u=>{const o={...u};if(u.wg)o.wg=wGrow(u.wg);if(!u.way&&u.slots){const z=u.slots.map(x=>x[0]);if(u.t&&u.t.day){o.way='day';o.mom={fajr:z[1],morning:z[2],maghrib:z[4],night:z[5]};}else if(u.rot&&u.rot.length){const i=(u.cols||[]).findIndex(c=>c.ids.join()===u.rot.join());o.way='list';o.src=i<0?'fav':'col:'+i;o.every=60;}}delete o.slots;delete o.rot;return o;};
+/* a wallpaper that left the library also leaves the saved lists, and one that was showing gives way to the first of the shelf */
+const here=i=>/^own\d/.test(i)||W.some(w=>w.id===i);
+const tidy=o=>{const put=m=>Object.fromEntries(Object.entries(m).map(([k,v])=>[k,typeof v==='string'&&v&&!here(v)?W[0].id:v]));if(o.on&&typeof o.on==='object')o.on=put(o.on);if(o.mom)o.mom=put(o.mom);if(o.fav)o.fav=Object.fromEntries(Object.entries(o.fav).filter(([k])=>here(k)));if(o.cols)o.cols=o.cols.map(c=>({...c,ids:c.ids.filter(here)}));if(o.id&&!here(o.id))o.id=W[0].id;return o;};
+const grow=u=>{const o={...u};if(u.wg)o.wg=wGrow(u.wg);if(!u.way&&u.slots){const z=u.slots.map(x=>x[0]);if(u.t&&u.t.day){o.way='day';o.mom={fajr:z[1],morning:z[2],maghrib:z[4],night:z[5]};}else if(u.rot&&u.rot.length){const i=(u.cols||[]).findIndex(c=>c.ids.join()===u.rot.join());o.way='list';o.src=i<0?'fav':'col:'+i;o.every=60;}}delete o.slots;delete o.rot;return tidy(o);};
 /* every sourced text once, with the topics and moods it belongs to */
 const RL_=(()=>{const m=new Map();const add=(g,l,kind)=>l.forEach(v=>{const id=v.ref;if(!m.has(id))m.set(id,{...v,id,topics:[],moods:[],days:[],mood:g});m.get(id)[kind].push(g);});Object.entries(LB).forEach(([g,l])=>add(g,l,'topics'));Object.entries(MD).forEach(([g,l])=>add(g,l,'moods'));Object.entries(CD).forEach(([g,l])=>add(g,l,'days'));return[...m.values()];})();
 const TOP=Object.keys(LB);
