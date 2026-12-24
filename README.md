@@ -1,10 +1,12 @@
-# Riwaq رواق
+# Riwaq
 
-A quieter space for your digital life: Islamic wallpapers, sourced ayat and hadith, and small widgets, for desktop and Android.
+**A quieter place for your digital life.** Islamic wallpapers, sourced ayat and hadith, and small widgets, for desktop and Android.
+
+Riwaq should be peaceful even while you are using the app itself. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account.
 
 ![The Discover page, with a mosque reflected in a lake](docs/discover.jpg)
 
-[Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) (42 seconds, real screens from the app).
+[Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4), made from real screens of the app.
 
 ## Download
 
@@ -24,11 +26,14 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 ## What it does
 
 - **300 wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has 288 of them, cut for a phone screen.
-- **Moodboard.** Pick a color and a feeling. You get wallpapers in that color with an ayah or hadith for that feeling.
+- **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only.
+- **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
+- **Appearance Studio.** Twenty themes, your own colors, card styles, corners, fonts and seven app icons. A theme changes Riwaq and never your wallpaper.
+- **Reflection Library.** Every text in the app by topic, with search, its source and, for hadith, its grade.
+- **Wallpapers that follow you.** Take turns through a group, follow the light from Fajr to night, or choose pictures for Ramadan, Eid and other days of the Islamic calendar.
+- **Download and preview.** See a wallpaper full screen before you use it, and save it with or without an ayah or hadith on it.
 - **Bangla and English.** Choose the language of the translations. Bangla is set in Tiro Bangla.
 - **Your own pictures.** Add them, and they stay on your device.
-- **Widgets.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. Turn each one on or off.
-- **Themes.** Fourteen to start with, or make your own on the desktop and share it as a small file.
 - **Light.** On a computer the window closes completely, and only a small service that uses under 20 MB (measured on Linux) stays asleep behind it. On Android nothing stays running.
 
 No account and no tracking. The Android app does not even ask for internet access.
@@ -37,13 +42,13 @@ No account and no tracking. The Android app does not even ask for internet acces
 | --- | --- |
 | ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date and an ayah on a wallpaper](docs/widgets.jpg) |
 | **Library** | **Themes** |
-| ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with fourteen themes](docs/appearance.jpg) |
+| ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with its themes](docs/appearance.jpg) |
 
-![Riwaq on Android: Discover, Moodboard and Widgets](docs/phone.jpg)
+![Riwaq on Android: Discover, Moodboard and Reflections](docs/phone.jpg)
 
 ## Status
 
-Version 1.0. It runs on Windows, macOS, Linux and Android. The Android app is tested automatically and needs trying on more phones, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues) if something looks wrong on yours. Live wallpapers are planned.
+Version 1.1. It runs on Windows, macOS, Linux and Android. The Android app is tested automatically and needs trying on more phones, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues) if something looks wrong on yours. Next are a wallpaper creator, controls in the tray and menu bar, and later live wallpapers.
 
 ## How it is built
 
@@ -52,9 +57,10 @@ Version 1.0. It runs on Windows, macOS, Linux and Android. The Android app is te
 | `crates/service` | Sets the wallpaper and draws the widgets on it, then sleeps. The only part that stays running. |
 | `crates/desktop` | The window, made with Tauri 2. It edits the settings and quits when you close it. |
 | `crates/core` | Settings, sourced texts, Hijri dates and prayer times for the desktop. |
-| `android` | The Android app, in Kotlin with no added libraries: wallpaper, home screen widget and daily change. |
+| `android` | The Android app, in Kotlin with no added libraries: wallpaper, home screen widget and wallpapers that change. |
 | `content` | Texts, fonts and wallpapers. `wallpapers` is for computers, `phone` is for phones. |
-| `design` | The interface as it was designed. `tools/ui.py` turns it into the pages both apps show. |
+| `themes` | Themes made by the community. |
+| `design` | The interface as it was designed. `tools/ui.py` turns it into the pages both apps show: one small file of plain JavaScript for each part, and one shared style sheet. |
 
 ## Build it
 
@@ -84,9 +90,9 @@ The words live in `content/texts.json`. They were copied from published sources,
 | Qur’an, Arabic | [quran-json](https://github.com/risan/quran-json) |
 | Qur’an, English | Marmaduke Pickthall, public domain |
 | Qur’an, Bangla | Rowwad Translation Center, version 1.1.4, from [QuranEnc.com](https://quranenc.com) |
-| Hadith, Arabic, English and Bangla | [HadeethEnc.com](https://hadeethenc.com), which grades each of the hadith used here as sahih |
+| Hadith, Arabic, English and Bangla | [HadeethEnc.com](https://hadeethenc.com), which grades each hadith. The app shows the grade, sahih or hasan |
 
-Which text is shown for which feeling was chosen by the makers of the app and has not been reviewed by a scholar yet. If you can review it, or you find a mistake, please open an issue and name the source. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Which text is shown for which feeling is an editorial suggestion by the makers of the app. It is not religious guidance, and no scholar has reviewed it yet. If you can review it, or you find a mistake, please open an issue and name the source. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 
