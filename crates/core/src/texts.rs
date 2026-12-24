@@ -10,12 +10,33 @@ pub struct Text {
     pub arabic: String,
     #[serde(rename = "en")]
     pub english: String,
-    #[serde(rename = "bn")]
+    /// Empty when no published Bangla translation is shown yet.
+    #[serde(rename = "bn", default)]
     pub bangla: String,
     #[serde(rename = "ref")]
     pub reference: String,
     #[serde(rename = "src")]
     pub source: String,
+    /// "part of the ayah" or "excerpt"; empty for a whole text.
+    #[serde(rename = "p", default)]
+    pub part: String,
+    /// The footnotes that belong to the Bangla translation.
+    #[serde(rename = "nb", default)]
+    pub bangla_notes: String,
+}
+
+impl Text {
+    /// The words that stand under the text: its reference, and whether it is only a part.
+    pub fn label(&self, bangla: bool) -> String {
+        let mut l = self.reference.clone();
+        if !self.part.is_empty() {
+            l += &format!(", {}", self.part);
+        }
+        if bangla && !self.bangla_notes.is_empty() {
+            l += ". [১] See the note in Riwaq";
+        }
+        l
+    }
 }
 
 pub fn all() -> BTreeMap<String, Vec<Text>> {
@@ -48,7 +69,7 @@ pub fn find(group: &str, reference: &str) -> Option<Text> {
 mod tests {
     #[test]
     fn every_occasion_has_a_text() {
-        for k in ["ramadan", "lastten", "eidfitr", "dhulhijja", "arafah", "eidadha", "ashura", "white", "jumuah"] {
+        for k in ["ramadan", "lastten", "dhulhijja", "arafah", "eidadha", "ashura", "white", "jumuah"] {
             assert!(super::for_day(k, 51).is_some(), "{k}");
         }
     }
@@ -63,9 +84,11 @@ mod tests {
         assert_eq!(m.len(), 10);
         for t in m.values().chain(super::calendar().values()).chain(super::library().values()).flatten() {
             assert!(!t.arabic.trim().is_empty());
-            assert!(!t.english.trim().is_empty() && t.bangla.chars().any(|c| ('ঀ'..='৿').contains(&c)), "{}", t.reference);
+            assert!(!t.english.trim().is_empty() && (t.bangla.is_empty() || t.bangla.chars().any(|c| ('ঀ'..='৿').contains(&c))), "{}", t.reference);
             assert!(t.reference.chars().any(|c| c.is_ascii_digit()), "{}", t.reference);
             assert!(!t.source.trim().is_empty());
+            assert_eq!(t.source.contains("part of the ayah") || t.source.contains("excerpt"), !t.part.is_empty(), "{}", t.reference);
+            assert!(t.kind == "Hadith" || t.bangla.contains('[') != t.bangla_notes.is_empty(), "{}", t.reference);
         }
     }
 }

@@ -1,3 +1,5 @@
+<img src="docs/logo.png" width="96" alt="">
+
 # Riwaq
 
 **A quieter place for your digital life.** Islamic wallpapers, sourced ayat and hadith, and small widgets, for desktop and Android.
@@ -83,13 +85,15 @@ Run the tests with `cargo test` and `gradle testDebugUnitTest`.
 
 ## Religious texts
 
-The words live in `content/texts.json`. They were copied from published sources, not typed or generated, and every one carries its reference.
+Every text has a source. Every translation has a translator. Every narration has a reference.
+
+The words are copied by `tools/texts.py` from the pinned files in `content/sources`, never typed or generated, and each build checks that every character still matches.
 
 | Text | Source |
 | --- | --- |
-| Qur’an, Arabic | [quran-json](https://github.com/risan/quran-json) |
-| Qur’an, English | Marmaduke Pickthall, public domain |
-| Qur’an, Bangla | Rowwad Translation Center, version 1.1.4, from [QuranEnc.com](https://quranenc.com) |
+| Qur’an, Arabic | [Tanzil Project](https://tanzil.net), Uthmani text 1.1, verbatim, CC BY 3.0 |
+| Translation of the meanings of the Qur’an, English | Marmaduke Pickthall, public domain |
+| Translation of the meanings of the Qur’an, Bangla | Rowwad Translation Center, version 1.1.4, from [QuranEnc.com](https://quranenc.com) |
 | Hadith, Arabic, English and Bangla | [HadeethEnc.com](https://hadeethenc.com), which grades each hadith. The app shows the grade, sahih or hasan |
 
 Which text is shown for which feeling is an editorial suggestion by the makers of the app. It is not religious guidance, and no scholar has reviewed it yet. If you can review it, or you find a mistake, please open an issue and name the source. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -99,6 +103,6 @@ Which text is shown for which feeling is an editorial suggestion by the makers o
 - Code: [MIT](LICENSE).
 - Artwork and photographs: CC0 1.0.
 - Fonts: SIL Open Font License 1.1.
-- The Bangla translation of the Qur’an and the hadith texts belong to their publishers, who allow free use when the words stay unchanged and the source is named. They are **not** covered by the MIT licence.
+- Religious texts keep the terms of their own sources. They are **not** covered by the MIT licence.
 
 Details are in [CREDITS.md](CREDITS.md).

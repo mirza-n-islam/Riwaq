@@ -2,309 +2,282 @@
  "Gratitude": [
   {
    "k": "Ayah",
-   "ar": "لَئِن شَكَرۡتُمۡ لَأَزِيدَنَّكُمۡ",
+   "ar": "لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ",
    "en": "If ye give thanks, I will give you more.",
-   "bn": "যদি তোমরা (নি‘আমতসমূহের) শুকরিয়া আদায় করো, তবে আমি অবশ্যই তোমাদের (আরো নি‘আমত) বাড়িয়ে দিবো।",
+   "bn": "যদি তোমরা (নি‘আমতসমূহের) শুকরিয়া আদায় করো, তবে আমি অবশ্যই তোমাদের (আরো নি‘আমত) বাড়িয়ে দিবো",
    "ref": "Ibrahim 14:7",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "وَإِن تَعُدُّواْ نِعۡمَةَ ٱللَّهِ لَا تُحۡصُوهَآۗ إِنَّ ٱللَّهَ لَغَفُورࣱ رَّحِيمࣱ",
+   "ar": "وَإِن تَعُدُّوا۟ نِعْمَةَ ٱللَّهِ لَا تُحْصُوهَآ ۗ إِنَّ ٱللَّهَ لَغَفُورٌ رَّحِيمٌ",
    "en": "And if ye would count the favour of Allah ye cannot reckon it. Lo! Allah is indeed Forgiving, Merciful.",
-   "bn": "আর (হে মানুষ!) তোমরা যদি (তোমাদের ওপর) আল্লাহর নি‘আমত গণনা করো, তবে (আধিক্য ও বৈচিত্র্যের কারণে) তার সংখ্যা কখনোই নির্ণয় করতে পারবে না। নিশ্চয় আল্লাহ বড়ই ক্ষমাশীল, পরম দয়ালু।",
+   "bn": "আর (হে মানুষ!) তোমরা যদি (তোমাদের ওপর) আল্লাহর নি‘আমত গণনা করো, তবে (আধিক্য ও বৈচিত্র্যের কারণে) তার সংখ্যা কখনোই নির্ণয় করতে পারবে না। নিশ্চয় আল্লাহ বড়ই ক্ষমাশীল, পরম দয়ালু।",
    "ref": "An-Nahl 16:18",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "فَٱذۡكُرُونِيٓ أَذۡكُرۡكُمۡ وَٱشۡكُرُواْ لِي وَلَا تَكۡفُرُونِ",
+   "ar": "فَٱذْكُرُونِىٓ أَذْكُرْكُمْ وَٱشْكُرُوا۟ لِى وَلَا تَكْفُرُونِ",
    "en": "Therefore remember Me, I will remember you. Give thanks to Me, and reject not Me.",
    "bn": "কাজেই (এসব অনুগ্রহের জন্য) তোমরা আমাকে স্মরণ করো, আমিও তোমাদেরকে স্মরণ করবো। আর আমার প্রতি কৃতজ্ঞ হও এবং অকৃতজ্ঞ হয়ো না।",
    "ref": "Al-Baqarah 2:152",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Hadith",
-   "ar": "عَجَبًا لِأَمْرِ الْمُؤْمِنِ، إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ، وَلَيْسَ ذَاكَ لِأَحَدٍ إِلَّا لِلْمُؤْمِنِ، إِنْ أَصَابَتْهُ سَرَّاءُ شَكَرَ، فَكَانَ خَيْرًا لَهُ، وَإِنْ أَصَابَتْهُ ضَرَّاءُ صَبَرَ، فَكَانَ خَيْرًا لَهُ",
+   "ar": "عَجَبًا لِأَمْرِ الْمُؤْمِنِ، إِنَّ أَمْرَهُ كُلَّهُ خَيْرٌ، وَلَيْسَ ذَاكَ لِأَحَدٍ إِلَّا لِلْمُؤْمِنِ، إِنْ أَصَابَتْهُ سَرَّاءُ شَكَرَ، فَكَانَ خَيْرًا لَهُ، وَإِنْ أَصَابَتْهُ ضَرَّاءُ صَبَرَ، فَكَانَ خَيْرًا لَهُ",
    "en": "“How astonishing the believer’s affair is! Indeed, all of his affairs are good, and this is for none but the believer. If something good happens to him, he is grateful, which is good for him; and if something bad happens to him, he shows patience, which is good for him.”",
-   "bn": "“মুমিনের ব্যাপার আশ্চর্যজনক। অবশ্যই তার সকল বিষয় তার জন্য কল্যাণময়। আর এটি মুমিন ছাড়া অন্য কারো জন্য হতে পারে না। যদি তার কোন আনন্দ আসে, তবে সে শুকরিয়া আদায় করে, যা তার জন্য কল্যাণময়। আর যদি তার উপরে কোন দুঃখজনক কিছু আপতিত হয়, তাহলে সে সবর করে, সেটাও তার জন্য কল্যাণকর হয়।”",
    "ref": "Sahih Muslim 2999",
    "src": "Narrated by Suhayb, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“মুমিনের ব্যাপার আশ্চর্যজনক। অবশ্যই তার সকল বিষয় তার জন্য কল্যাণময়। আর এটি মুমিন ছাড়া অন্য কারো জন্য হতে পারে না। যদি তার কোন আনন্দ আসে, তবে সে শুকরিয়া আদায় করে, যা তার জন্য কল্যাণময়। আর যদি তার উপরে কোন দুঃখজনক কিছু আপতিত হয়, তাহলে সে সবর করে, সেটাও তার জন্য কল্যাণকর হয়।”"
   },
   {
    "k": "Hadith",
-   "ar": "لَا يَشْكُرُ اللَّهَ مَنْ لَا يَشْكُرُ النَّاسَ",
+   "ar": "لَا يَشْكُرُ اللَّهَ مَنْ لَا يَشْكُرُ النَّاسَ",
    "en": "“He who does not thank people in fact does not thank Allah.”",
-   "bn": "“যে মানুষকে কৃতজ্ঞতা প্রকাশ করে না, সে আল্লাহকেও কৃতজ্ঞতা প্রকাশ করে না।”",
    "ref": "Sunan Abi Dawud 4811",
    "src": "Narrated by Abu Hurayrah, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“যে মানুষকে কৃতজ্ঞতা প্রকাশ করে না, সে আল্লাহকেও কৃতজ্ঞতা প্রকাশ করে না”"
   }
  ],
  "Patience": [
   {
    "k": "Ayah",
-   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱسۡتَعِينُواْ بِٱلصَّبۡرِ وَٱلصَّلَوٰةِۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ",
+   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ ٱسْتَعِينُوا۟ بِٱلصَّبْرِ وَٱلصَّلَوٰةِ ۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ",
    "en": "O ye who believe! Seek help in steadfastness and prayer. Lo! Allah is with the steadfast.",
-   "bn": "হে মুমিনগণ! তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য চাও। নিশ্চয় আল্লাহ ধৈর্যশীলদের সঙ্গেই আছেন।",
+   "bn": "হে মুমিনগণ! তোমরা ধৈর্য ও সালাতের মাধ্যমে সাহায্য চাও। নিশ্চয় আল্লাহ ধৈর্যশীলদের সঙ্গেই আছেন।",
    "ref": "Al-Baqarah 2:153",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "إِنَّمَا يُوَفَّى ٱلصَّـٰبِرُونَ أَجۡرَهُم بِغَيۡرِ حِسَابࣲ",
+   "ar": "إِنَّمَا يُوَفَّى ٱلصَّـٰبِرُونَ أَجْرَهُم بِغَيْرِ حِسَابٍ",
    "en": "Verily the steadfast will be paid their wages without stint.",
-   "bn": "নিশ্চয় ধৈর্যশীলদেরকে (পরকালে) বিনা হিসেবে পূর্ণরূপে তাদের প্রতিদান দেয়া হবে।",
+   "bn": "নিশ্চয় ধৈর্যশীলদেরকে (পরকালে) বিনা হিসেবে পূর্ণরূপে তাদের প্রতিদান দেয়া হবে।",
    "ref": "Az-Zumar 39:10",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ۝٥ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرࣰا ۝٦",
+   "ar": "فَإِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝٥ إِنَّ مَعَ ٱلْعُسْرِ يُسْرًا ۝٦",
    "en": "But lo! with hardship goeth ease. Lo! with hardship goeth ease.",
-   "bn": "সুতরাং কষ্টের সাথেই রয়েছে সহজতা ও প্রশস্ততা। নিশ্চয় কষ্টের সাথেই রয়েছে সহজতা ও প্রশস্ততা (স্বস্তি)।",
+   "bn": "সুতরাং কষ্টের সাথেই রয়েছে সহজতা ও প্রশস্ততা। নিশ্চয় কষ্টের সাথেই রয়েছে সহজতা ও প্রশস্ততা (স্বস্তি)।",
    "ref": "Ash-Sharh 94:5–6",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "قَالَ إِنَّمَآ أَشۡكُواْ بَثِّي وَحُزۡنِيٓ إِلَى ٱللَّهِ وَأَعۡلَمُ مِنَ ٱللَّهِ مَا لَا تَعۡلَمُونَ",
+   "ar": "قَالَ إِنَّمَآ أَشْكُوا۟ بَثِّى وَحُزْنِىٓ إِلَى ٱللَّهِ وَأَعْلَمُ مِنَ ٱللَّهِ مَا لَا تَعْلَمُونَ",
    "en": "He said: I expose my distress and anguish only unto Allah, and I know from Allah that which ye know not.",
    "bn": "সে (পিতা তাদেরকে উদ্দেশ্য করে) বললো: ‘আমি আমার দুঃখ বেদনার অভিযোগ আল্লাহর কাছেই নিবেদন করছি এবং আমি আল্লাহর পক্ষ থেকে তা জানি, যা তোমরা জানো না।’",
    "ref": "Yusuf 12:86",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Hadith",
-   "ar": "مَا يُصِيبُ الْمُسْلِمَ مِنْ نَصَبٍ وَلَا وَصَبٍ وَلَا هَمٍّ وَلَا حُزْنٍ وَلَا أَذًى وَلَا غَمٍّ حَتَّى الشَّوْكَةِ يُشَاكُهَا إِلَّا كَفَّرَ اللهُ بِهَا مِنْ خَطَايَاهُ",
+   "ar": "مَا يُصِيبُ الْمُسْلِمَ مِنْ نَصَبٍ وَلَا وَصَبٍ وَلَا هَمٍّ وَلَا حُزْنٍ وَلَا أَذًى وَلَا غَمٍّ حَتَّى الشَّوْكَةِ يُشَاكُهَا إِلَّا كَفَّرَ اللهُ بِهَا مِنْ خَطَايَاهُ",
    "en": "“No fatigue, disease, sorrow, sadness, harm, or distress befalls a Muslim, even if it were a prick of a thorn, but Allah will expiate some of his sins thereby.”",
-   "bn": "“মুসলিম ব্যক্তির ওপর যে সকল কষ্ট, রোগ-ব্যাধি, উদ্বেগ-উৎকন্ঠা, দুশ্চিন্তা, অনিষ্ট ও পেরেশানী আপতিত হয়, এমনকি যে কাঁটা তার দেহে বিদ্ধ হয়, এ সবের দ্বারা আল্লাহ তার গুনাহসমূহ থেকে ক্ষমা করেন।”",
    "ref": "Sahih al-Bukhari 5641",
    "src": "Narrated by Abu Sa‘id al-Khudri and Abu Hurayrah, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“মুসলিম ব্যক্তির ওপর যে সকল কষ্ট, রোগ-ব্যাধি, উদ্বেগ-উৎকন্ঠা, দুশ্চিন্তা, অনিষ্ট ও পেরেশানী আপতিত হয়, এমনকি যে কাঁটা তার দেহে বিদ্ধ হয়, এ সবের দ্বারা আল্লাহ তার গুনাহসমূহ থেকে ক্ষমা করেন।”"
   }
  ],
  "Hope": [
   {
    "k": "Ayah",
-   "ar": "وَلَا تَاْيۡـَٔسُواْ مِن رَّوۡحِ ٱللَّهِ",
-   "en": "Despair not of the Spirit of Allah.",
-   "bn": "তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না।",
-   "ref": "Yusuf 12:87",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
-  },
-  {
-   "k": "Ayah",
-   "ar": "وَلَلۡأٓخِرَةُ خَيۡرࣱ لَّكَ مِنَ ٱلۡأُولَىٰ ۝٤ وَلَسَوۡفَ يُعۡطِيكَ رَبُّكَ فَتَرۡضَىٰٓ ۝٥",
+   "ar": "وَلَلْـَٔاخِرَةُ خَيْرٌ لَّكَ مِنَ ٱلْأُولَىٰ ۝٤ وَلَسَوْفَ يُعْطِيكَ رَبُّكَ فَتَرْضَىٰٓ ۝٥",
    "en": "And verily the latter portion will be better for thee than the former. And verily thy Lord will give unto thee so that thou wilt be content.",
-   "bn": "আর অবশ্যই তোমার জন্য পরকাল ইহকাল অপেক্ষা উত্তম। আর অচিরেই তোমার রব তোমাকে (তাঁর অনুগ্রহ থেকে) দান করবেন, ফলে তুমি সন্তুষ্ট হবে।",
+   "bn": "আর অবশ্যই তোমার জন্য পরকাল ইহকাল অপেক্ষা উত্তম।[১] আর অচিরেই তোমার রব তোমাকে (তাঁর অনুগ্রহ থেকে) দান করবেন, ফলে তুমি সন্তুষ্ট হবে।",
    "ref": "Ad-Duhaa 93:4–5",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
+   "nb": "[১] এখানে الآخرة এবং الأولى এর অর্থ কয়েকটি হতে পারে: পরবর্তী সময় পূর্ববতী সময়, প্রথম অবস্থা থেকে পরবর্তী অবস্থা।"
   },
   {
    "k": "Ayah",
-   "ar": "لَا يُكَلِّفُ ٱللَّهُ نَفۡسًا إِلَّا وُسۡعَهَا",
+   "ar": "لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا وُسْعَهَا",
    "en": "Allah tasketh not a soul beyond its scope.",
-   "bn": "আল্লাহ কখনোই কাউকে তার সাধ্যাতীত কোনো দায়িত্ব চাপিয়ে দেন না।",
+   "bn": "আল্লাহ কখনোই কাউকে তার সাধ্যাতীত কোনো দায়িত্ব চাপিয়ে দেন না।",
    "ref": "Al-Baqarah 2:286",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌۖ أُجِيبُ دَعۡوَةَ ٱلدَّاعِ إِذَا دَعَانِ",
+   "ar": "وَإِذَا سَأَلَكَ عِبَادِى عَنِّى فَإِنِّى قَرِيبٌ ۖ أُجِيبُ دَعْوَةَ ٱلدَّاعِ إِذَا دَعَانِ",
    "en": "And when My servants question thee concerning Me, then surely I am nigh. I answer the prayer of the suppliant when he crieth unto Me.",
-   "bn": "আর যখন আমার বান্দাগণ আমার সম্পর্কে তোমাকে জিজ্ঞেস করে, নিশ্চয় আমি (তাদের) অতি নিকটে। আহ্বানকারী যখন আমাকে আহ্বান করে আমি তার আহ্বানে সাড়া দেই।",
+   "bn": "আর যখন আমার বান্দাগণ আমার সম্পর্কে তোমাকে জিজ্ঞেস করে, নিশ্চয় আমি (তাদের) অতি নিকটে।[১] আহ্বানকারী যখন আমাকে আহ্বান করে আমি তার আহ্বানে সাড়া দেই।",
    "ref": "Al-Baqarah 2:186",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
-  },
-  {
-   "k": "Hadith",
-   "ar": "أَنَا عِنْدَ ظَنِّ عَبْدِي، وَأَنَا مَعَهُ حِينَ يَذْكُرُنِي",
-   "en": "“I am as My slave thinks of Me and I am with him when he remembers Me.”",
-   "bn": "“আমি সে রকমই, যে রকম বান্দা আমার প্রতি ধারণা রাখে। আমি বান্দার সঙ্গে থাকি যখন সে আমাকে স্মরণ করে।”",
-   "ref": "Sahih al-Bukhari 7405",
-   "src": "Narrated by Abu Hurayrah (excerpt), HadeethEnc.com",
-   "gr": "Sahih"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "nb": "[১] অর্থাৎ তিনি ‘আরশে থেকেও তাদের অবস্থা সম্পর্কে জ্ঞাত ও তাদের দু‘আ শ্রবণকারী। তাই তাঁর কাছে চাইতে কাউকে মাধ্যম বানানোর প্রয়োজন নেই, এমনকি ধ্বনিও উঁচু করার দরকার নেই।",
+   "p": "part of the ayah"
   }
  ],
  "Forgiveness": [
   {
    "k": "Ayah",
-   "ar": "قُلۡ يَٰعِبَادِيَ ٱلَّذِينَ أَسۡرَفُواْ عَلَىٰٓ أَنفُسِهِمۡ لَا تَقۡنَطُواْ مِن رَّحۡمَةِ ٱللَّهِۚ إِنَّ ٱللَّهَ يَغۡفِرُ ٱلذُّنُوبَ جَمِيعًاۚ إِنَّهُۥ هُوَ ٱلۡغَفُورُ ٱلرَّحِيمُ",
+   "ar": "۞ قُلْ يَـٰعِبَادِىَ ٱلَّذِينَ أَسْرَفُوا۟ عَلَىٰٓ أَنفُسِهِمْ لَا تَقْنَطُوا۟ مِن رَّحْمَةِ ٱللَّهِ ۚ إِنَّ ٱللَّهَ يَغْفِرُ ٱلذُّنُوبَ جَمِيعًا ۚ إِنَّهُۥ هُوَ ٱلْغَفُورُ ٱلرَّحِيمُ",
    "en": "Say: O My slaves who have been prodigal to their own hurt! Despair not of the mercy of Allah, Who forgiveth all sins. Lo! He is the Forgiving, the Merciful.",
-   "bn": "হে রাসূল! আমার বান্দাহদেরকে বলো: ‘হে আমার বান্দাগণ! যারা নিজেদের ওপর অবিচার করেছ, তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না। অবশ্যই আল্লাহ সকল পাপ ক্ষমা করে দিবেন। নিশ্চয় তিনি অতি ক্ষমাশীল, পরম দয়ালু।’",
+   "bn": "হে রাসূল! আমার বান্দাহদেরকে বলো: ‘হে আমার বান্দাগণ! যারা নিজেদের ওপর অবিচার করেছ, তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না। অবশ্যই আল্লাহ সকল পাপ ক্ষমা করে দিবেন। নিশ্চয় তিনি অতি ক্ষমাশীল, পরম দয়ালু।’",
    "ref": "Az-Zumar 39:53",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "وَمَن يَعۡمَلۡ سُوٓءًا أَوۡ يَظۡلِمۡ نَفۡسَهُۥ ثُمَّ يَسۡتَغۡفِرِ ٱللَّهَ يَجِدِ ٱللَّهَ غَفُورࣰا رَّحِيمࣰا",
+   "ar": "وَمَن يَعْمَلْ سُوٓءًا أَوْ يَظْلِمْ نَفْسَهُۥ ثُمَّ يَسْتَغْفِرِ ٱللَّهَ يَجِدِ ٱللَّهَ غَفُورًا رَّحِيمًا",
    "en": "Yet whoso doeth evil or wrongeth his own soul, then seeketh pardon of Allah, will find Allah Forgiving, Merciful.",
-   "bn": "আর যে ব্যক্তি কোন মন্দ কাজ করে অথবা নিজের প্রতি যুলম করে, অতঃপর আল্লাহর কাছে ক্ষমা প্রার্থনা করলে আল্লাহকে সে অতি ক্ষমাশীল, পরম দয়ালু পাবে।",
+   "bn": "আর যে ব্যক্তি কোন মন্দ কাজ করে অথবা নিজের প্রতি যুলম করে, অতঃপর আল্লাহর কাছে ক্ষমা প্রার্থনা করলে আল্লাহকে সে অতি ক্ষমাশীল, পরম দয়ালু পাবে।",
    "ref": "An-Nisa 4:110",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "وَٱلَّذِينَ إِذَا فَعَلُواْ فَٰحِشَةً أَوۡ ظَلَمُوٓاْ أَنفُسَهُمۡ ذَكَرُواْ ٱللَّهَ فَٱسۡتَغۡفَرُواْ لِذُنُوبِهِمۡ وَمَن يَغۡفِرُ ٱلذُّنُوبَ إِلَّا ٱللَّهُ وَلَمۡ يُصِرُّواْ عَلَىٰ مَا فَعَلُواْ وَهُمۡ يَعۡلَمُونَ",
+   "ar": "وَٱلَّذِينَ إِذَا فَعَلُوا۟ فَـٰحِشَةً أَوْ ظَلَمُوٓا۟ أَنفُسَهُمْ ذَكَرُوا۟ ٱللَّهَ فَٱسْتَغْفَرُوا۟ لِذُنُوبِهِمْ وَمَن يَغْفِرُ ٱلذُّنُوبَ إِلَّا ٱللَّهُ وَلَمْ يُصِرُّوا۟ عَلَىٰ مَا فَعَلُوا۟ وَهُمْ يَعْلَمُونَ",
    "en": "And those who, when they do an evil thing or wrong themselves, remember Allah and implore forgiveness for their sins - Who forgiveth sins save Allah only? - and will not knowingly repeat (the wrong) they did.",
-   "bn": "আর যারা কোন অশ্লীল কাজ করে ফেললে কিংবা নিজেদের প্রতি যুলুম করলে আল্লাহকে স্মরণ করে এবং নিজেদের গুনাহের জন্য আল্লাহর কাছে ক্ষমা প্রার্থনা করে। আল্লাহ ছাড়া আর কে গুনাহ ক্ষমা করতে পারে? আর তারা যা করে ফেলে, জেনে-বুঝে তারা তা বারবার করে না।",
+   "bn": "আর যারা কোন অশ্লীল কাজ করে ফেললে কিংবা নিজেদের প্রতি যুলুম করলে[১] আল্লাহকে স্মরণ করে এবং নিজেদের গুনাহের জন্য আল্লাহর কাছে ক্ষমা প্রার্থনা করে। আল্লাহ ছাড়া আর কে গুনাহ ক্ষমা করতে পারে? আর তারা যা করে ফেলে, জেনে-বুঝে তারা তা বারবার করে না।",
    "ref": "Ali ‘Imran 3:135",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
+   "nb": "[১] গুনাহ করে নিজেদের অধিকার ক্ষুন্ন করলে।"
   },
   {
    "k": "Hadith",
-   "ar": "وَاللهِ إني لأَسْتَغْفِرُ اللهَ وأَتُوبُ إليهِ في اليومِ أَكْثَرَ من سَبْعِينَ مَرَّةً",
+   "ar": "وَاللهِ إني لأَسْتَغْفِرُ اللهَ وأَتُوبُ إليهِ في اليومِ أَكْثَرَ من سَبْعِينَ مَرَّةً",
    "en": "“By Allah! I ask Allah for forgiveness and repent to Him more than seventy times a day.”",
-   "bn": "“আল্লাহর শপথ! আমি প্রত্যহ আল্লাহর কাছে সত্তর বারেরও বেশি ইস্তিগফার [ক্ষমাপ্রার্থনা] ও তাওবা করে থাকি।”",
    "ref": "Sahih al-Bukhari 6307",
    "src": "Narrated by Abu Hurayrah, HadeethEnc.com",
-   "gr": "Sahih"
-  },
-  {
-   "k": "Hadith",
-   "ar": "كلُّ بني آدم خَطَّاءٌ، وخيرُ الخَطَّائِينَ التوابون",
-   "en": "“All human beings are sinners, and the best of the sinners are the frequent repenters.”",
-   "bn": "“প্রত্যেক আদম সন্তানই গুনাহগার। আর গুনাহগারদের মধ্যে তাওবাকারীগণ উত্তম।”",
-   "ref": "Jami‘ at-Tirmidhi 2499",
-   "src": "Narrated by Anas ibn Malik, HadeethEnc.com",
-   "gr": "Hasan"
+   "gr": "Sahih",
+   "bn": "“আল্লাহর শপথ! আমি প্রত্যহ আল্লাহর কাছে সত্তর বারেরও বেশি ইস্তিগফার [ক্ষমাপ্রার্থনা] ও তাওবা করে থাকি।”"
   }
  ],
  "Mercy": [
   {
    "k": "Ayah",
-   "ar": "وَرَحۡمَتِي وَسِعَتۡ كُلَّ شَيۡءࣲ",
-   "en": "My mercy embraceth all things.",
-   "bn": "আমার রহমত তো প্রত্যেক বস্তুকে ঘিরে আছেই।",
-   "ref": "Al-A‘raf 7:156",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
-  },
-  {
-   "k": "Ayah",
-   "ar": "وَمَآ أَرۡسَلۡنَٰكَ إِلَّا رَحۡمَةࣰ لِّلۡعَٰلَمِينَ",
+   "ar": "وَمَآ أَرْسَلْنَـٰكَ إِلَّا رَحْمَةً لِّلْعَـٰلَمِينَ",
    "en": "We sent thee not save as a mercy for the peoples.",
    "bn": "আর (হে রাসূল!) আমি তোমাকে বিশ্ববাসীর জন্য কেবল রহমতস্বরূপই প্রেরণ করেছি।",
    "ref": "Al-Anbiya 21:107",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Hadith",
    "ar": "لما خلق اللهُ الخَلْقَ كتب في كتاب، فهو عنده فوق العرش: إن رحمتي تَغْلِبُ غضبي",
    "en": "“When Allah created the creation, He wrote in a book, which is with Him over the Throne: Verily, My mercy predominates over My anger.”",
-   "bn": "“আল্লাহ যখন সৃষ্টিজগত তৈরি সম্পন্ন করলেন, তখন একটি কিতাবে লিখে রাখলেন, যা তাঁরই কাছে ‘আরশের উপর রয়েছে, “অবশ্যই আমার রহমত আমার গযবের জয়ী হবে।”",
    "ref": "Sahih Muslim 2751",
-   "src": "Narrated by Abu Hurayrah (excerpt), HadeethEnc.com",
-   "gr": "Sahih"
+   "src": "Narrated by Abu Hurayrah, excerpt, HadeethEnc.com",
+   "gr": "Sahih",
+   "bn": "‘আল্লাহ যখন সৃষ্টিজগত তৈরি সম্পন্ন করলেন, তখন একটি কিতাবে লিখে রাখলেন, যা তাঁরই কাছে ‘আরশের উপর রয়েছে, “অবশ্যই আমার রহমত আমার গযবের জয়ী হবে।”’",
+   "p": "excerpt"
   },
   {
    "k": "Hadith",
-   "ar": "مَنْ لَا يَرْحَمِ النَّاسَ لَا يَرْحَمْهُ اللهُ عَزَّ وَجَلَّ",
+   "ar": "مَنْ لَا يَرْحَمِ النَّاسَ لَا يَرْحَمْهُ اللهُ عَزَّ وَجَلَّ",
    "en": "“Whoever does not show mercy to people, Allah Almighty does not show mercy to him.”",
-   "bn": "“যে ব্যক্তি মানুষের প্রতি দয়া করে না, মহান আল্লাহও তার প্রতি দয়া করেন না।”",
    "ref": "Sahih Muslim 2319",
    "src": "Narrated by Jarir ibn ‘Abdullah, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“যে ব্যক্তি মানুষের প্রতি দয়া করে না, মহান আল্লাহও তার প্রতি দয়া করেন না।”"
   }
  ],
  "Trust in Allah": [
   {
    "k": "Ayah",
-   "ar": "وَمَن يَتَوَكَّلۡ عَلَى ٱللَّهِ فَهُوَ حَسۡبُهُۥٓ",
+   "ar": "وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ",
    "en": "Whosoever putteth his trust in Allah, He will suffice him.",
    "bn": "যে আল্লাহর ওপর তাওয়াক্কুল করে, তিনিই তার জন্য যথেষ্ট।",
    "ref": "At-Talaq 65:3",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "وَتَوَكَّلۡ عَلَى ٱللَّهِۚ وَكَفَىٰ بِٱللَّهِ وَكِيلࣰا",
+   "ar": "وَتَوَكَّلْ عَلَى ٱللَّهِ ۚ وَكَفَىٰ بِٱللَّهِ وَكِيلًا",
    "en": "And put thy trust in Allah, for Allah is sufficient as Trustee.",
-   "bn": "আর তুমি আল্লাহর ওপর তাওয়াক্কুল করো এবং কর্মবিধায়ক হিসেবে আল্লাহই (তোমার জন্য) যথেষ্ট।",
+   "bn": "আর তুমি আল্লাহর ওপর তাওয়াক্কুল করো এবং কর্মবিধায়ক হিসেবে আল্লাহই (তোমার জন্য) যথেষ্ট।",
    "ref": "Al-Ahzab 33:3",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "قُل لَّن يُصِيبَنَآ إِلَّا مَا كَتَبَ ٱللَّهُ لَنَا هُوَ مَوۡلَىٰنَاۚ وَعَلَى ٱللَّهِ فَلۡيَتَوَكَّلِ ٱلۡمُؤۡمِنُونَ",
+   "ar": "قُل لَّن يُصِيبَنَآ إِلَّا مَا كَتَبَ ٱللَّهُ لَنَا هُوَ مَوْلَىٰنَا ۚ وَعَلَى ٱللَّهِ فَلْيَتَوَكَّلِ ٱلْمُؤْمِنُونَ",
    "en": "Say: Naught befalleth us save that which Allah hath decreed for us. He is our Protecting Friend. In Allah let believers put their trust.",
-   "bn": "বলো: ‘আমাদের জন্য আল্লাহ যা লিখেছেন, তা ছাড়া আমাদের অন্য কিছু ঘটবে না। তিনি আমাদের অভিভাবক। আর আল্লাহর ওপরই মু’মিনদের তাওয়াক্কুল করা উচিত।’",
+   "bn": "বলো: ‘আমাদের জন্য আল্লাহ যা লিখেছেন, তা ছাড়া আমাদের অন্য কিছু ঘটবে না। তিনি আমাদের অভিভাবক। আর আল্লাহর ওপরই মু’মিনদের তাওয়াক্কুল করা উচিত।’",
    "ref": "At-Tawbah 9:51",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Hadith",
-   "ar": "لَو أَنَّكُمْ تَتَوَكَّلُونَ عَلَى اللهِ حَقَّ تَوَكُّلِهِ، لَرَزَقَكُمْ كَمَا يَرْزُقُ الطَّيْرَ، تَغْدُو خِمَاصًا وَتَرُوحُ بِطَانًا",
+   "ar": "لَو أَنَّكُمْ تَتَوَكَّلُونَ عَلَى اللهِ حَقَّ تَوَكُّلِهِ، لَرَزَقَكُمْ كَمَا يَرْزُقُ الطَّيْرَ، تَغْدُو خِمَاصًا وَتَرُوحُ بِطَانًا",
    "en": "“If only you rely upon Allah the way you should, He will provide for you as He provides for birds: They set out hungry in the morning and return with full bellies in the evening.”",
-   "bn": "“যদি তোমরা আল্লাহর প্রতি যথাযোগ্য তাওয়াক্কুল (ভরসা) রাখতে, তবে তিনি তোমাদেরকে রিজিক দান করতেন, যেমন পাখিকে তিনি রিযিক দান করে থাকেন। তারা সকালে ক্ষুধার্ত হয়ে (বাসা থেকে) বের হয় এবং সন্ধ্যায় উদর পূর্ণ করে (বাসায়) ফিরে।”",
    "ref": "Jami‘ at-Tirmidhi 2344",
    "src": "Narrated by ‘Umar ibn al-Khattab, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“যদি তোমরা আল্লাহর প্রতি যথাযোগ্য তাওয়াক্কুল (ভরসা) রাখতে, তবে তিনি তোমাদেরকে রিজিক দান করতেন, যেমন পাখিকে তিনি রিযিক দান করে থাকেন। তারা সকালে ক্ষুধার্ত হয়ে (বাসা থেকে) বের হয় এবং সন্ধ্যায় উদর পূর্ণ করে (বাসায়) ফিরে।”"
   }
  ],
  "Peace": [
   {
    "k": "Ayah",
-   "ar": "ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ",
+   "ar": "ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ",
    "en": "Who have believed and whose hearts have rest in the remembrance of Allah. Verily in the remembrance of Allah do hearts find rest.",
-   "bn": "‘যারা ঈমান আনে এবং আল্লাহর স্মরণে যাদের অন্তর প্রশান্ত হয়। জেনে রাখো, আল্লাহর স্মরণ দ্বারাই অন্তরসমূহ প্রশান্ত হয়।’",
+   "bn": "‘যারা ঈমান আনে এবং আল্লাহর স্মরণে যাদের অন্তর প্রশান্ত হয়। জেনে রাখো, আল্লাহর স্মরণ দ্বারাই অন্তরসমূহ প্রশান্ত হয়।’",
    "ref": "Ar-Ra’d 13:28",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "أَلَآ إِنَّ أَوۡلِيَآءَ ٱللَّهِ لَا خَوۡفٌ عَلَيۡهِمۡ وَلَا هُمۡ يَحۡزَنُونَ",
+   "ar": "أَلَآ إِنَّ أَوْلِيَآءَ ٱللَّهِ لَا خَوْفٌ عَلَيْهِمْ وَلَا هُمْ يَحْزَنُونَ",
    "en": "Lo! verily the friends of Allah are (those) on whom fear (cometh) not, nor do they grieve.",
-   "bn": "জেনে রেখো, নিশ্চয় আল্লাহর বন্ধুদের (কিয়ামতের ভয়াবহতা নিয়ে) কোনো ভয় নেই, আর তারা (দুনিয়ার কোন সুবিধা হারিয়ে) চিন্তিতও হবে না।",
+   "bn": "জেনে রেখো, নিশ্চয় আল্লাহর বন্ধুদের (কিয়ামতের ভয়াবহতা নিয়ে) কোনো ভয় নেই, আর তারা (দুনিয়ার কোন সুবিধা হারিয়ে) চিন্তিতও হবে না।",
    "ref": "Yunus 10:62",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "يَـٰٓأَيَّتُهَا ٱلنَّفۡسُ ٱلۡمُطۡمَئِنَّةُ ۝٢٧ ٱرۡجِعِيٓ إِلَىٰ رَبِّكِ رَاضِيَةࣰ مَّرۡضِيَّةࣰ ۝٢٨",
+   "ar": "يَـٰٓأَيَّتُهَا ٱلنَّفْسُ ٱلْمُطْمَئِنَّةُ ۝٢٧ ٱرْجِعِىٓ إِلَىٰ رَبِّكِ رَاضِيَةً مَّرْضِيَّةً ۝٢٨",
    "en": "But ah! thou soul at peace. Return unto thy Lord, content in His good pleasure.",
-   "bn": "(মুমিনদেরকে বলা হবে,) হে প্রশান্ত আত্মা! তুমি (প্রাপ্ত মহা প্রতিদান নিয়ে) তোমার রবের প্রতি সন্তুষ্টচিত্তে ফিরে এসো, তাঁর প্রিয়ভাজন হয়ে।",
+   "bn": "(মুমিনদেরকে বলা হবে,) হে প্রশান্ত আত্মা! তুমি (প্রাপ্ত মহা প্রতিদান নিয়ে) তোমার রবের প্রতি সন্তুষ্টচিত্তে ফিরে এসো, তাঁর প্রিয়ভাজন হয়ে।",
    "ref": "Al-Fajr 89:27–28",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "وَعِبَادُ ٱلرَّحۡمَٰنِ ٱلَّذِينَ يَمۡشُونَ عَلَى ٱلۡأَرۡضِ هَوۡنࣰا وَإِذَا خَاطَبَهُمُ ٱلۡجَٰهِلُونَ قَالُواْ سَلَٰمࣰا",
+   "ar": "وَعِبَادُ ٱلرَّحْمَـٰنِ ٱلَّذِينَ يَمْشُونَ عَلَى ٱلْأَرْضِ هَوْنًا وَإِذَا خَاطَبَهُمُ ٱلْجَـٰهِلُونَ قَالُوا۟ سَلَـٰمًا",
    "en": "The (faithful) slaves of the Beneficent are they who walk upon the earth modestly, and when the foolish ones address them answer: Peace.",
-   "bn": "আর রাহমানের প্রকৃত বান্দা তারাই, যারা পৃথিবীতে নম্রভাবে চলাফেরা করে। আর অজ্ঞ লোকেরা যখন তাদেরকে (অশালীন ভাষায়) সম্বোধন করে তখন তারা (সমপর্যায়ের মোকাবেলা না করে) বলে ‘সালাম’।",
+   "bn": "আর রাহমানের প্রকৃত বান্দা তারাই, যারা পৃথিবীতে নম্রভাবে চলাফেরা করে। আর অজ্ঞ লোকেরা যখন তাদেরকে (অশালীন ভাষায়) সম্বোধন করে তখন তারা (সমপর্যায়ের মোকাবেলা না করে) বলে ‘সালাম’।[১]",
    "ref": "Al-Furqan 25:63",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
+   "nb": "[১] বাক বিতাণ্ড না করে সংগোপণন তাদের থেকে কেটে পড়ে।"
   },
   {
    "k": "Hadith",
-   "ar": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللهِ الْعَظِيمِ، سُبْحَانَ اللهِ وَبِحَمْدِهِ",
+   "ar": "كَلِمَتَانِ خَفِيفَتَانِ عَلَى اللِّسَانِ، ثَقِيلَتَانِ فِي الْمِيزَانِ، حَبِيبَتَانِ إِلَى الرَّحْمَنِ: سُبْحَانَ اللهِ الْعَظِيمِ، سُبْحَانَ اللهِ وَبِحَمْدِهِ",
    "en": "“There are two words that are light on the tongue, heavy on the scale, and dear to the Most Merciful: subhān Allah al-‘azhīm (glory be to Allah, the Majestic), subhān Allah wa bihamdih (glory and praise be to Allah).”",
-   "bn": "“দুটি কালেমা জিহ্বার উপর (উচ্চারণে) খুবই হালকা, মীযানের পাল্লায় অত্যন্ত ভারী, রাহমান (পরম দয়ালু আল্লাহ) এর কাছে খুবই প্রিয়। তা হলো: سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ (আমি আল্লাহ তা‘আলার জন্য প্রশংসা সহ তাঁর(সকল ত্রুটি থেকে) পবিত্রতা ঘোষণা করছি, আমি ঘোষণা করছি মহান আল্লাহ(সকল দোষ থেকে) পূত-পবিত্র।”",
    "ref": "Sahih al-Bukhari 6406",
    "src": "Narrated by Abu Hurayrah, HadeethEnc.com",
    "gr": "Sahih"
@@ -313,48 +286,52 @@
  "Knowledge": [
   {
    "k": "Ayah",
-   "ar": "وَقُل رَّبِّ زِدۡنِي عِلۡمࣰا",
+   "ar": "وَقُل رَّبِّ زِدْنِى عِلْمًا",
    "en": "Say: My Lord! Increase me in knowledge.",
    "bn": "বলো, ‘হে আমার রব! আমার ইলম বৃদ্ধি করে দিন।’",
    "ref": "Taha 20:114",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "هَلۡ يَسۡتَوِي ٱلَّذِينَ يَعۡلَمُونَ وَٱلَّذِينَ لَا يَعۡلَمُونَ",
+   "ar": "هَلْ يَسْتَوِى ٱلَّذِينَ يَعْلَمُونَ وَٱلَّذِينَ لَا يَعْلَمُونَ",
    "en": "Are those who know equal with those who know not?",
    "bn": "যারা জানে আর যারা জানে না, তারা কি সমান?",
    "ref": "Az-Zumar 39:9",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "يَرۡفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُواْ مِنكُمۡ وَٱلَّذِينَ أُوتُواْ ٱلۡعِلۡمَ دَرَجَٰتࣲ",
+   "ar": "يَرْفَعِ ٱللَّهُ ٱلَّذِينَ ءَامَنُوا۟ مِنكُمْ وَٱلَّذِينَ أُوتُوا۟ ٱلْعِلْمَ دَرَجَـٰتٍ",
    "en": "Allah will exalt those who believe among you, and those who have knowledge, to high ranks.",
    "bn": "আল্লাহ তোমাদের মধ্যে যারা ঈমান এনেছে এবং যাদেরকে জ্ঞান দান করা হয়েছে, তাদের মর্যাদা বহু স্তরে উন্নীত করবেন।",
    "ref": "Al-Mujadila 58:11",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "ٱقۡرَأۡ بِٱسۡمِ رَبِّكَ ٱلَّذِي خَلَقَ",
+   "ar": "ٱقْرَأْ بِٱسْمِ رَبِّكَ ٱلَّذِى خَلَقَ",
    "en": "Read: In the name of thy Lord Who createth.",
-   "bn": "হে রাসূল! পড় তোমার রবের নামে, যিনি (সব কিছু) সৃষ্টি করেছেন।",
+   "bn": "হে রাসূল! পড় তোমার রবের নামে, যিনি (সব কিছু) সৃষ্টি করেছেন।",
    "ref": "Al-‘Alaq 96:1",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Hadith",
-   "ar": "مَنْ يُرِدِ اللهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ",
+   "ar": "مَنْ يُرِدِ اللهُ بِهِ خَيْرًا يُفَقِّهْهُ فِي الدِّينِ",
    "en": "“When Allah intends good for someone, He grants him the understanding of the religion.”",
-   "bn": "“আল্লাহ তা‘আলা যার দ্বারা কল্যাণ চান, তাকে দীনের জ্ঞান দান করেন।”",
    "ref": "Sahih al-Bukhari 71",
-   "src": "Narrated by Mu‘awiyah (excerpt), HadeethEnc.com",
-   "gr": "Sahih"
+   "src": "Narrated by Mu‘awiyah, excerpt, HadeethEnc.com",
+   "gr": "Sahih",
+   "bn": "“আল্লাহ তা‘আলা যার দ্বারা কল্যাণ চান, তাকে দীনের জ্ঞান দান করেন।”",
+   "p": "excerpt"
   }
  ]
 }

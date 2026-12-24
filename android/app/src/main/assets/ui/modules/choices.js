@@ -51,10 +51,10 @@ const wNew=(p,o)=>({on:1,...spot(p),sc:100,op:0,font:'classic',...o});
 const wGrow=g=>{const n={};return Object.fromEntries(Object.entries(g).map(([k,z])=>{if(z.x!==undefined)return[k,z];const p=z.p||'mc',i=n[p]=(n[p]??-1)+1,q=spot(p);return[k,{on:z.on?1:0,...q,y:q.y===1000?q.y-i*170:q.y+i*170,sc:z.sz===1?80:z.sz===3?122:100,op:z.st==='panel'?74:0,font:'classic'}];}));};
 const grow=u=>{const o={...u};if(u.wg)o.wg=wGrow(u.wg);if(!u.way&&u.slots){const z=u.slots.map(x=>x[0]);if(u.t&&u.t.day){o.way='day';o.mom={fajr:z[1],morning:z[2],maghrib:z[4],night:z[5]};}else if(u.rot&&u.rot.length){const i=(u.cols||[]).findIndex(c=>c.ids.join()===u.rot.join());o.way='list';o.src=i<0?'fav':'col:'+i;o.every=60;}}delete o.slots;delete o.rot;return o;};
 /* every sourced text once, with the topics and moods it belongs to */
-const RL_=(()=>{const m=new Map();const add=(g,l,kind)=>l.forEach(v=>{const id=v.ref+'|'+v.ar.length;if(!m.has(id))m.set(id,{...v,id,topics:[],moods:[],days:[],mood:g});m.get(id)[kind].push(g);});Object.entries(LB).forEach(([g,l])=>add(g,l,'topics'));Object.entries(MD).forEach(([g,l])=>add(g,l,'moods'));Object.entries(CD).forEach(([g,l])=>add(g,l,'days'));return[...m.values()];})();
+const RL_=(()=>{const m=new Map();const add=(g,l,kind)=>l.forEach(v=>{const id=v.ref;if(!m.has(id))m.set(id,{...v,id,topics:[],moods:[],days:[],mood:g});m.get(id)[kind].push(g);});Object.entries(LB).forEach(([g,l])=>add(g,l,'topics'));Object.entries(MD).forEach(([g,l])=>add(g,l,'moods'));Object.entries(CD).forEach(([g,l])=>add(g,l,'days'));return[...m.values()];})();
 const TOP=Object.keys(LB);
-const bare=t=>t.normalize('NFD').replace(/[̀-ًͯ-ٰٟۖ-ࣰۭ-ࣲـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/[‘’'`-]/g,'').toLowerCase();
+const bare=t=>t.normalize('NFD').replace(/[̀-ًͯ-ٰٟۖ-ࣰۭ-ࣲـ]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/[‘’'`-]/g,'').toLowerCase();
 const seek=(v,q)=>{const t=v._t||(v._t=bare([v.ar,v.en,v.bn,v.ref,...v.topics,...v.moods].join(' ')));return bare(q).split(/\s+/).every(k=>t.includes(k));};
-const copyOf=(v,s)=>v.ar+'\n\n'+say(v,s).en+'\n\n'+v.ref+'. '+say(v,s).src+(v.gr?'. Grade: '+v.gr:'');
+const copyOf=(v,s)=>v.ar+'\n\n'+say(v,s).en+'\n\n'+v.ref+'. '+say(v,s).src+(v.gr?'. '+v.gr+' according to HadeethEnc.com':'')+(say(v,s).note?'\n\n'+say(v,s).note:'');
 /* on a day of the Islamic calendar the reflection is one that names the day */
 const today4=s=>{const o=facts().occ,l=o&&CD[o[0]];return l&&s.t.cal?l[o[1]%l.length]:RL_.filter(v=>v.topics.length)[dayNo()%RL_.filter(v=>v.topics.length).length];};

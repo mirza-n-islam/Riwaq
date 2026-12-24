@@ -52,6 +52,8 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             let named = s.season_text.then(|| dates::occasion(day, s.hijri_adjust)).flatten().and_then(|(k, n)| texts::for_day(k, n));
             let Some(t) = named.or_else(|| texts::find(&s.verse.mood, &s.verse.reference)) else { return vec![] };
             let n = t.arabic.chars().count();
+            let bangla = s.translation && s.bangla && !t.bangla.is_empty();
+            let label = t.label(bangla);
             let ar = if t.kind == "Hadith" {
                 line(t.arabic, Face::Arabic, 20, 190, false)
             } else {
@@ -59,9 +61,9 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             };
             let mut v = vec![ar];
             if s.translation {
-                v.push(if s.bangla { line(t.bangla, Face::Bangla, 15, 165, false) } else { line(t.english, Face::Text, 14, 150, false) });
+                v.push(if bangla { line(t.bangla, Face::Bangla, 15, 165, false) } else { line(t.english, Face::Text, 14, 150, false) });
             }
-            v.push(small(t.reference));
+            v.push(small(label));
             v
         }
         Kind::Clock => vec![
@@ -72,7 +74,7 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
         Kind::Prayer => match next_prayer(s, now) {
             Some((n, t)) => vec![
                 line(format!("{n} {:02}:{:02}", t / 60, t % 60), Face::Strong, 18, 130, false),
-                small(format!("Next prayer, {}", s.city.name)),
+                small(format!("Next prayer, {}, calculated", s.city.name)),
             ],
             None => vec![],
         },

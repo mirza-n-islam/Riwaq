@@ -39,7 +39,7 @@
     lastLook = key; clearTimeout(lookTimer);
     lookTimer = setTimeout(() => {
       call('dress', look).catch(() => {});
-      if (!s.icon && s.shape === 'arch' && !s.glow && s.theme === 'sanctuary') return void call('icon', new Uint8Array(0)).catch(() => {});
+      if (s.icon === 1) return void call('icon', new Uint8Array(0)).catch(() => {});
       const m = new Image();
       m.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.drawImage(m, 0, 0); call('icon', new Uint8Array(x.getImageData(0, 0, 128, 128).data.buffer)).catch(() => {}); };
       m.src = 'data:image/svg+xml,' + encodeURIComponent(svg);

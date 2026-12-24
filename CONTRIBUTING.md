@@ -6,7 +6,7 @@ Thank you. Small, focused changes are easiest to review.
 
 These rules come before everything else.
 
-- Never write, paraphrase or generate an ayah or a hadith. Copy it from a published source and name that source.
+- Never write, paraphrase or generate an ayah or a hadith. Add the published source file to `content/sources`, pick the text in `tools/texts.py`, run it, and name the source.
 - Give the reference: surah and verse, or the collection and hadith number.
 - Keep the Arabic exactly as it is in the source.
 - Say so in the pull request when a text is only part of a longer one.

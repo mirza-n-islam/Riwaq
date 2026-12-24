@@ -49,7 +49,7 @@ class RiwaqTest {
     /** The words themselves always come from the shared, sourced list. */
     private val verse by lazy {
         val all = JSONObject(File("../../content/texts.json").readText())
-        all.keys().asSequence().flatMap { all.getJSONArray(it).items() }.first { it.getString("ref") == "Yusuf 12:87" }
+        all.keys().asSequence().flatMap { all.getJSONArray(it).items() }.first { it.getString("ref") == "Yusuf 12:86" }
     }
 
     private fun wish(vararg kinds: String, daily: List<String> = emptyList()) = Wish(
@@ -137,7 +137,7 @@ class RiwaqTest {
         for ((w, h) in listOf(900 to 700, 900 to 260, 420 to 420)) {
             val (b, words) = Words(app, wish("clock", "hijri", "verse", "prayer", "ramadan", "note"), noon).draw(w, h)!!
             assertTrue("$w x $h gave ${b.height}", b.width == w && b.height <= h)
-            assertTrue("Yusuf 12:87" in words && "Asr 15:41, Dhaka" in words && "47 days to Ramadan 1448" in words)
+            assertTrue("Yusuf 12:86" in words && "Asr 15:41, Dhaka" in words && "47 days to Ramadan 1448" in words)
             File("build/widget-$w-$h.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         assertNull(Words(app, Wish(JSONObject()), noon).draw(900, 700))

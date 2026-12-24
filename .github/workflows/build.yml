@@ -59,6 +59,9 @@ jobs:
           cargo build --release -p riwaq-service --target ${{ matrix.target }}
           ext=""; [ "${{ runner.os }}" = Windows ] && ext=.exe
           cp target/${{ matrix.target }}/release/riwaq-service$ext crates/desktop/bin/riwaq-service-${{ matrix.target }}$ext
+      - name: Religious texts match their sources
+        if: runner.os == 'Linux'
+        run: python3 tools/texts.py --check
       - name: Tests
         run: cargo test --release
       - name: Installer
