@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/28f402c7-ded4-4167-9e98-27089e3585b3
 
 ![The Discover page with a starry sky and the categories](docs/discover.jpg)
 
-[Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) or its [phone version](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video-phone.mp4), animated from the app's own design. It was made before the library was tidied, so it still says 300 wallpapers.
+[Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) or its [phone version](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video-phone.mp4), animated from the app's own design.
 
 ## Download
 
@@ -30,7 +30,7 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 
 ## What it does
 
-- **238 wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has 233 of them, cut for a phone screen.
+- **200+ wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has them cut for a phone screen.
 - **Painted Light.** 75 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
 - **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only.
 - **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
