@@ -5,7 +5,7 @@ const by=id=>W.find(w=>w.id===id)||W[0],pf=x=>x.p||x.f;
 const TL={home:'home screen',lock:'lock screen',both:'home and lock screens'};
 const STEPS=EVERY.filter(e=>e[0]>=60).map(([k,l])=>[k,k===60?'1 hour':l]);
 const WAYS=[['stay','Stay'],['list','Take turns'],['day','Follow the day']];
-const FULLC=['Sacred Architecture','Nature & Serenity','Islamic Geometry','Arabic Calligraphy','Celestial','Minimal & Abstract','day:ramadan','day:jumuah','All','Seasonal Collections','Jaynamaz'];
+const FULLC=['Sacred Architecture','Painted Light','Nature & Serenity','Islamic Geometry','Arabic Calligraphy','Celestial','Minimal & Abstract','day:ramadan','day:jumuah','All','Seasonal Collections','Jaynamaz'];
 /* the icons that also exist as launcher icons: color, shape */
 const ICONS=[1,2,3,4,5,6,7];
 const PRESET=[['Minimal',['clock','hijri']],['Reflection',['verse']],['Worship',['prayer','dhikr','hijri']],['Productivity',['clock','note']],['Empty',[]]];
@@ -62,7 +62,7 @@ newCol:()=>S({making:true,name:''}),cancelCol:()=>S({making:false}),setName:e=>S
 smart:SMART.filter(g=>g[0]==='Color'||g[0]==='Time of day').map(g=>({n:g[0],items:g[1].map(q=>({n:q[1],c:q[2],hasC:!!q[2],go:()=>app.group(q[0])}))})),curated:Object.keys(SETS).map(cover)};};
 PAGES.favorites=c=>{const{app,s,S,w}=c,l=W.filter(x=>s.fav[x.id]).map(w);return{favs:l,favN:count(l.length,'wallpaper'),noFavs:!l.length,canTurn:l.length>1,turns:()=>{S({way:'list',src:'fav',step:0});app.say('Your favorites will take turns on your phone');}};};
 PAGES.mood=c=>{const{app,s,S,vl,v}=c,bd=board(s.mood,s.hue,s.mood2,s.air),x=s.bsel&&W.find(q=>q.id===s.bsel)||bd[0]||W[0],img=!!s.t.mbi,hn=(CK.find(q=>q[0]===s.hue)||CK[0])[1],feel=s.mood2?s.mood+' and '+s.mood2.toLowerCase():s.mood;
-return{mimg:pf(x),mth:x.t,words:!img,imgL:img?'Show words':'Images only',flipImg:c.t.mbi.flip,none:!bd.length,strip:bd.slice(0,14).map(q=>({...q,on:q.id===x.id,pick:()=>S({bsel:q.id})})),bName:[s.hue==='any'?'':hn,s.air.join(', '),feel].filter(Boolean).map((q,i)=>i?q.toLowerCase():q).join(', '),vnext:()=>S({vi:(s.vi+1)%vl.length,pin:null}),
+return{mimg:pf(x),mth:x.t,words:!img,imgL:img?'Show words':'Pictures only',flipImg:c.t.mbi.flip,none:!bd.length,strip:bd.slice(0,14).map(q=>({...q,on:q.id===x.id,pick:()=>S({bsel:q.id})})),bName:[s.hue==='any'?'':hn,s.air.join(', '),feel].filter(Boolean).map((q,i)=>i?q.toLowerCase():q).join(', '),vnext:()=>S({vi:(s.vi+1)%vl.length,pin:null}),
 ctls:[['mood','Mood'],['two','And also'],['air','Atmosphere'],['hue','Color']].map(([k,label])=>({label,on:s.ctl===k,pick:()=>S({ctl:k})})),cHue:s.ctl==='hue',cList:s.ctl!=='hue',
 hues:CK.map(([k,n,q])=>({n,c:q||'conic-gradient(#A33A2A,#D9A04A,#3E7D57,#2F8A8C,#4F83B8,#7A64A3,#D59AA0,#A33A2A)',on:s.hue===k,pick:()=>S({hue:k,bsel:null})})),
 opts:s.ctl==='two'?[['','Nothing else'],...MN.filter(m=>m!==s.mood).map(m=>[m,m])].map(([k,n])=>({n,on:s.mood2===k,pick:()=>S({mood2:k,vi:0,pin:null,bsel:null})})):s.ctl==='air'?ATN.map(k=>({n:k,on:s.air.includes(k),pick:()=>S(p=>({air:p.air.includes(k)?p.air.filter(z=>z!==k):[...p.air,k].slice(-2),bsel:null}))})):MN.map(m=>({n:m,on:m===s.mood,pick:()=>S({mood:m,mood2:s.mood2===m?'':s.mood2,vi:0,pin:null,bsel:null})})),
