@@ -3,7 +3,7 @@
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'vi', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit'];
+  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'vi', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
   const windows = navigator.userAgent.includes('Windows');
   const os = windows ? 'windows' : /Mac/.test(navigator.userAgent) ? 'macos' : 'linux';
   const base = windows ? 'http://riwaq.localhost/' : 'riwaq://localhost/';

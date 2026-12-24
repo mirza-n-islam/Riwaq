@@ -1,4 +1,4 @@
-body{margin:0;background:#0b2520}
+body{margin:0;background:#0b1630}
 /* Riwaq UI. Every colour, radius and gap comes from the variables set on .rq, so a theme is data, not code. */
 .rq,.rq *{box-sizing:border-box}
 .rq{font-family:var(--ui);color:var(--tx);background:var(--bg);font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;transition:background-color .25s,color .25s}
