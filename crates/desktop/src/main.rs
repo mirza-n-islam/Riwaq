@@ -2,40 +2,24 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 mod facts;
 mod own;
+mod pictures;
+mod system;
 
 use own::Own;
 use riwaq_core::{
     paths,
-    state::{self, City, Fit, Item, Slot, Verse},
+    state::{self, City, Fit, Item, Shuffle, Verse},
     State, Status,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{collections::BTreeMap, fs, path::PathBuf, process::Command, sync::Mutex};
 use sysinfo::{Pid, ProcessRefreshKind, ProcessesToUpdate, System};
-use tauri::{http, ipc, AppHandle, Manager};
+use tauri::{http, ipc, AppHandle};
 
 type Answer<T> = Result<T, String>;
 fn say(e: impl std::fmt::Display) -> String {
     format!("{e:#}")
-}
-
-fn library(app: &AppHandle) -> PathBuf {
-    std::env::var_os("RIWAQ_LIBRARY")
-        .map(PathBuf::from)
-        .or_else(|| app.path().resource_dir().ok().map(|d| d.join("wallpapers")))
-        .unwrap_or_default()
-}
-
-/// The best file there is for a wallpaper: a full-size copy if one was saved, otherwise the one that came with the app.
-fn picture(app: &AppHandle, id: &str) -> Option<PathBuf> {
-    if !own::valid_id(id) {
-        return None;
-    }
-    own::file(id)
-        .into_iter()
-        .chain([paths::home().join("library").join(format!("{id}.jpg")), library(app).join(format!("{id}-f.jpg"))])
-        .find(|p| p.exists())
 }
 
 #[derive(Serialize)]
@@ -109,14 +93,26 @@ struct Wish {
     dhikr: u8,
     hijri_adjust: i8,
     city: City,
-    slots: Vec<(u16, String)>,
+    /// Minutes between two pictures, and the pictures that take turns.
+    shuffle: Turns,
+    /// Pictures for the parts of the day and for the days of the Islamic calendar.
+    moments: BTreeMap<String, Vec<String>>,
+    seasons: BTreeMap<String, Vec<String>>,
+    season_text: bool,
+}
+#[derive(Deserialize)]
+struct Turns {
+    every: u32,
+    pictures: Vec<String>,
 }
 
 #[tauri::command]
 fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
+    let files = |ids: Vec<String>| ids.iter().filter_map(|id| pictures::original(&app, id)).collect::<Vec<_>>();
+    let named = |m: BTreeMap<String, Vec<String>>| m.into_iter().map(|(k, v)| (k, files(v))).filter(|(_, v)| !v.is_empty()).collect();
     let s = State {
         running: wish.running,
-        displays: wish.displays.into_iter().filter_map(|(k, id)| picture(&app, &id).map(|p| (k, p))).collect(),
+        displays: wish.displays.into_iter().filter_map(|(k, id)| pictures::original(&app, &id).map(|p| (k, p))).collect(),
         mirror: wish.mirror,
         fit: wish.fit,
         widgets_on: wish.widgets_on,
@@ -128,7 +124,11 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         dhikr: wish.dhikr,
         hijri_adjust: wish.hijri_adjust.clamp(-2, 2),
         city: wish.city,
-        slots: wish.slots.into_iter().filter_map(|(from, id)| picture(&app, &id).map(|path| Slot { from, path })).collect(),
+        slots: vec![],
+        shuffle: Shuffle { every: wish.shuffle.every.min(7 * 24 * 60), pictures: files(wish.shuffle.pictures) },
+        moments: named(wish.moments),
+        seasons: named(wish.seasons),
+        season_text: wish.season_text,
     };
     if State::load().is_ok_and(|old| old == s) {
         return Ok(());
@@ -164,15 +164,43 @@ fn remove_own(id: String, removed: bool) -> Answer<()> {
 
 #[tauri::command]
 fn export_theme(app: AppHandle, theme: Value) -> Answer<String> {
-    let name: String = theme["label"].as_str().unwrap_or("theme").to_lowercase().chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).take(40).collect();
-    let dir = app.path().download_dir().or_else(|_| app.path().home_dir().map(|h| h.join("Downloads"))).map_err(say)?;
-    fs::create_dir_all(&dir).map_err(say)?;
-    let p = (0..)
-        .map(|n| dir.join(if n == 0 { format!("{name}.riwaq-theme.json") } else { format!("{name}-{n}.riwaq-theme.json") }))
-        .find(|p| !p.exists())
-        .expect("a free name");
+    let name = theme["label"].as_str().unwrap_or("theme").to_lowercase().replace(' ', "-");
+    let p = pictures::free_name(&app, &name, "riwaq-theme.json").map_err(say)?;
     fs::write(&p, serde_json::to_vec_pretty(&theme).map_err(say)?).map_err(say)?;
     Ok(p.display().to_string())
+}
+
+/// Saves a wallpaper to Downloads, with or without an ayah or hadith on it, and says where.
+#[tauri::command(async)]
+fn download(app: AppHandle, id: String, title: String, verse: Option<Verse>, translation: bool, bangla: bool) -> Answer<String> {
+    pictures::download(&app, &id, &title, verse, translation, bangla).map(|p| p.display().to_string()).map_err(say)
+}
+
+#[tauri::command(async)]
+fn lock_screen(app: AppHandle, id: String) -> Answer<()> {
+    system::lock_screen(&pictures::original(&app, &id).ok_or("This picture could not be found.")?).map_err(say)
+}
+
+#[tauri::command]
+fn dress(window: tauri::WebviewWindow, bar: String, text: String, dark: bool) -> Answer<()> {
+    let (Some(bar), Some(text)) = (system::hex(&bar), system::hex(&text)) else { return Err("These are not colors.".into()) };
+    system::dress(&window, bar, text, dark).map_err(say)
+}
+
+#[tauri::command]
+fn icon(window: tauri::WebviewWindow, request: ipc::Request<'_>) -> Answer<()> {
+    let ipc::InvokeBody::Raw(rgba) = request.body() else { return Err("No picture was received.".into()) };
+    system::icon(&window, rgba.clone()).map_err(say)
+}
+
+#[tauri::command]
+fn full_screen(window: tauri::WebviewWindow, on: bool) -> Answer<()> {
+    window.set_fullscreen(on).map_err(say)
+}
+
+#[tauri::command]
+fn open_link(url: String) -> Answer<()> {
+    system::open(&url).map_err(say)
 }
 
 #[derive(Serialize)]
@@ -234,16 +262,19 @@ fn autostart(on: bool) -> Answer<()> {
     if on { l.enable() } else { l.disable() }.map_err(say)
 }
 
-/// Serves the small and medium pictures to the window: `lib/<name>.jpg` and `own/<name>.jpg`.
+/// Serves pictures to the window: `lib/<name>.jpg` and `own/<name>.jpg`. The large `-l` ones are made when they are first asked for.
 fn serve(app: &AppHandle, path: &str) -> http::Response<Vec<u8>> {
     let mut parts = path.trim_start_matches('/').splitn(2, '/');
     let dir = match parts.next() {
-        Some("lib") => Some(library(app)),
+        Some("lib") => Some(pictures::library(app)),
         Some("own") => Some(paths::own_dir()),
         _ => None,
     };
     let name = parts.next().and_then(|n| n.strip_suffix(".jpg")).filter(|n| n.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-'));
-    let body = dir.zip(name).and_then(|(d, n)| fs::read(d.join(format!("{n}.jpg"))).ok());
+    let body = dir.zip(name).and_then(|(d, n)| match n.strip_suffix("-l") {
+        Some(id) => pictures::preview(&paths::home().join("previews"), &pictures::original(app, id)?, id).ok(),
+        None => fs::read(d.join(format!("{n}.jpg"))).ok(),
+    });
     let r = http::Response::builder().header("Content-Type", "image/jpeg").header("Cache-Control", "max-age=86400");
     match body {
         Some(b) => r.body(b),
@@ -259,7 +290,7 @@ fn main() {
             let app = ctx.app_handle().clone();
             std::thread::spawn(move || done.respond(serve(&app, req.uri().path())));
         })
-        .invoke_handler(tauri::generate_handler![boot, save_ui, today, apply, add_own, remove_own, export_theme, usage, autostart])
+        .invoke_handler(tauri::generate_handler![boot, save_ui, today, apply, add_own, remove_own, export_theme, download, lock_screen, dress, icon, full_screen, open_link, usage, autostart])
         .run(tauri::generate_context!())
         .expect("the window could not open");
 }

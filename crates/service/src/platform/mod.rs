@@ -20,6 +20,8 @@ use self::windows as os;
 pub struct Screen {
     pub display: Display,
     pub id: String,
+    /// Left, top, width and height on the desktop, in the system's own units.
+    pub rect: [f64; 4],
 }
 
 /// The main display comes first and has the key "1".

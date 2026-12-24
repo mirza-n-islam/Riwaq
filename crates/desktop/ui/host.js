@@ -1,31 +1,62 @@
-/* Connects the interface to the program behind it: saved settings, real dates, own pictures and the wallpaper service. */
+/* Connects the interface to the program behind it: saved settings, real dates, own pictures and the wallpaper service.
+   The interface never touches the wallpaper itself. It says what it wants once, after a change, and Rust does the rest. */
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'mode', 'sidebar', 'corners', 'density', 'heads', 'body', 'look', 'fav', 'on', 'fit', 't', 'adj', 'mood', 'hue', 'vi', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'cols', 'slots', 'city', 'rot', 'rh', 'applied', 'view', 'sort', 'd1', 'd2'];
-  const base = navigator.userAgent.includes('Windows') ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
-  const own = o => ({ id: o.id, title: o.title, cat: 'Your wallpapers', by: 'You', res: o.width + ' × ' + o.height, ratio: Math.abs(o.width / o.height - 16 / 9) < .02 ? '16:9' : o.width / o.height > 2 ? '21:9' : 'Other', size: (o.bytes / 1e6).toFixed(1) + ' MB', kind: '', tags: 'yours', desc: 'A picture you added.', t: base + 'own/' + o.id + '-t.jpg', f: base + 'own/' + o.id + '-f.jpg', co: {}, pal: [160, 40, 38, 40], own: true });
+  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'vi', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit'];
+  const windows = navigator.userAgent.includes('Windows');
+  const os = windows ? 'windows' : /Mac/.test(navigator.userAgent) ? 'macos' : 'linux';
+  const base = windows ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
+  const own = o => ({ id: o.id, title: o.title, cat: 'Your wallpapers', by: 'You', res: o.width + ' × ' + o.height, ratio: Math.abs(o.width / o.height - 16 / 9) < .02 ? '16:9' : o.width / o.height > 2 ? '21:9' : 'Other', size: (o.bytes / 1e6).toFixed(1) + ' MB', kind: '', tags: 'yours', desc: 'A picture you added.', t: base + 'own/' + o.id + '-t.jpg', f: base + 'own/' + o.id + '-f.jpg', p1: base + 'own/' + o.id + '-l.jpg', co: {}, cs: [], pal: [160, 40, 38, 40], own: true });
   const b = await call('boot');
-  let app = null, uiTimer = 0, applyTimer = 0, lastUi = '', lastWish = '', boot = b.autostart;
+  let app = null, uiTimer = 0, applyTimer = 0, lookTimer = 0, checkTimer = 0, lastUi = '', lastWish = '', lastLook = '', boot = b.autostart;
 
-  const hourly = (s, h) => s.rot[((h - (s.rh || 0)) % 24 + 24) % 24 % s.rot.length];
-  const day = s => { let from = 0; return s.slots.map(([id, w]) => { const r = [from * 60, id]; from += w; return r; }); };
-  const slots = s => s.t.day ? day(s) : s.rot && s.rot.length ? Array.from({ length: 24 }, (_, h) => [h * 60, hourly(s, h)]) : [];
   const place = s => CITIES.find(c => c[0] === s.city) || CITIES[0];
+  const widget = (display, wg) => Object.entries(wg).filter(([, z]) => z.on).map(([kind, z]) => ({ kind, x: z.x, y: z.y, align: z.al, scale: z.sc, opacity: z.op, font: z.font, display }));
 
+  /* everything the wallpaper service needs to know, in its own words. See State in crates/core */
   const wish = s => {
-    const v = vlist(s), c = place(s);
+    const v = vlist(s), c = place(s), n = b.displays.length, text = v[s.vi % v.length];
+    const apart = s.t.wper && n > 1;
+    const widgets = apart ? Array.from({ length: n }, (_, i) => widget(String(i + 1), i === 1 ? s.wg2 : s.wg)).flat() : widget(null, s.wg);
     return {
       running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn',
-      widgets: Object.entries(s.wg).filter(([, z]) => z.on).map(([kind, z]) => ({ kind, place: z.p, size: z.sz, panel: z.st === 'panel' })),
-      verse: { mood: s.mood, reference: v[s.vi % v.length].ref }, note: s.note, dhikr: s.dk, hijri_adjust: s.adj,
-      city: { name: c[0], lat: c[1], lon: c[2] }, slots: slots(s),
+      widgets: s.t.refl ? widgets : widgets.filter(w => w.kind !== 'verse'),
+      verse: { mood: text.g, reference: text.ref }, note: s.note, dhikr: s.dk, hijri_adjust: s.adj,
+      city: { name: c[0], lat: c[1], lon: c[2] },
+      shuffle: s.way === 'list' ? { every: s.every, pictures: playIds(s) } : { every: 0, pictures: [] },
+      moments: s.way === 'day' ? Object.fromEntries(Object.keys(PTN).map(k => [k, momIds(s, k)])) : {},
+      seasons: s.t.cal ? Object.fromEntries(Object.keys(DAYS).filter(k => s.days[k] !== 0).map(k => [k, dayIds(k)])) : {},
+      season_text: !!(s.t.cal && s.t.refl),
     };
   };
 
+  /* the title bar and the icon of this window follow the theme */
+  const dress = s => {
+    const v = vars(s), h = TG(s), look = { bar: v['--sd'], text: v['--tx'], dark: !!h.dark }, svg = logoSvg(s, 128);
+    const key = JSON.stringify(look) + svg;
+    if (key === lastLook) return;
+    lastLook = key; clearTimeout(lookTimer);
+    lookTimer = setTimeout(() => {
+      call('dress', look).catch(() => {});
+      if (!s.icon && s.shape === 'arch' && !s.glow && s.theme === 'sanctuary') return void call('icon', new Uint8Array(0)).catch(() => {});
+      const m = new Image();
+      m.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.drawImage(m, 0, 0); call('icon', new Uint8Array(x.getImageData(0, 0, 128, 128).data.buffer)).catch(() => {}); };
+      m.src = 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }, 150);
+  };
+
+  /* asks how the service is doing. Every two seconds while the numbers are on the screen, and once after a change */
+  let told = null;
+  const check = async () => {
+    const u = await call('usage');
+    window.RIWAQ_HOST.usage = u.alive ? { cpu: u.cpu < .1 ? 'Under 0.1%' : u.cpu.toFixed(1) + '%', mem: (u.memory / 1e6).toFixed(0) + ' MB' } : { cpu: 'Not running', mem: 'Not running' };
+    if (u.error && u.error !== told) app.say('The wallpaper could not be shown. ' + u.error);
+    told = u.error;
+  };
+
   window.RIWAQ_HOST = {
-    base, ui: b.ui, displays: b.displays.length ? b.displays : [{ width: 1920, height: 1080 }], usage: { cpu: '', mem: 'Starting' }, facts: null,
-    current(s) { const l = slots(s); if (!l.length) return s.on[1]; const n = new Date(), m = n.getHours() * 60 + n.getMinutes(); return (l.filter(x => x[0] <= m).pop() || l[l.length - 1])[1]; },
+    base, os, version: b.version, ui: b.ui, displays: b.displays.length ? b.displays : [{ width: 1920, height: 1080 }], usage: { cpu: '', mem: 'Starting' }, facts: null,
     async refresh() {
       await Promise.resolve();
       const s = app ? app.state : { adj: b.ui?.adj || 0, city: b.ui?.city };
@@ -37,10 +68,15 @@
     removeOwn: id => call('remove_own', { id, removed: true }),
     restoreOwn: id => call('remove_own', { id, removed: false }),
     exportTheme: theme => call('export_theme', { theme }),
+    download: (id, verse, s) => call('download', { id, title: (W.find(x => x.id === id) || {}).title || id, verse, translation: !!s.t.vtr, bangla: s.tl === 'bn' }),
+    lock: id => call('lock_screen', { id }),
+    full: on => call('full_screen', { on }).catch(() => {}),
+    link: url => call('open_link', { url }),
     /* called after every change on the page */
     sync(c) {
       app = c;
       const s = c.state;
+      dress(s);
       if (!!s.t.boot !== boot) { boot = !!s.t.boot; call('autostart', { on: boot }).catch(e => { boot = !boot; c.setState({ t: { ...c.state.t, boot: boot ? 1 : 0 } }); c.say('This could not be changed. ' + e); }); }
       const ui = JSON.stringify(Object.fromEntries(KEEP.map(k => [k, s[k]])));
       if (ui !== lastUi) { lastUi = ui; clearTimeout(uiTimer); uiTimer = setTimeout(() => call('save_ui', { ui: JSON.parse(ui) }).catch(e => c.say('Your settings could not be saved. ' + e)), 300); }
@@ -48,29 +84,27 @@
       if (!s.applied && !s.t.widgets) return;
       if (!s.applied) return c.setState({ applied: 1 });
       const w = JSON.stringify(wish(s));
-      if (w !== lastWish) { const first = !lastWish && b.ui; lastWish = w; if (first) return; clearTimeout(applyTimer); applyTimer = setTimeout(() => call('apply', { wish: JSON.parse(w) }).catch(e => c.say('The wallpaper could not be changed. ' + e)), 120); }
+      if (w !== lastWish) {
+        lastWish = w; clearTimeout(applyTimer);
+        applyTimer = setTimeout(() => call('apply', { wish: JSON.parse(w) }).then(() => { clearTimeout(checkTimer); checkTimer = setTimeout(check, 4000); }, e => c.say('The wallpaper could not be changed. ' + e)), 120);
+      }
     },
   };
 
-  const script = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.onload = ok; e.onerror = no; document.body.append(e); });
-  await script('runtime.js');
-  await script('app.js');
-  W.forEach(x => { x.kind = ''; for (const k of ['t', 'f']) x[k] = base + 'lib/' + x[k].slice(6); });
+  const script = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.async = false; e.onload = ok; e.onerror = no; document.body.append(e); });
+  await Promise.all(['runtime.js', ...document.body.dataset.modules.split(' ')].map(script));
+  W.forEach(x => { for (const k of ['t', 'f', 'b']) if (x[k]) x[k] = base + 'lib/' + x[k].slice(6); x.p1 = base + 'lib/' + x.id + '-l.jpg'; });
   W.unshift(...b.own.map(own));
   await window.RIWAQ_HOST.refresh();
   if (!b.ui) window.RIWAQ_HOST.ui = { t: { boot: b.autostart ? 1 : 0 } };
   else window.RIWAQ_HOST.ui.t = { ...b.ui.t, boot: b.autostart ? 1 : 0 };
   start();
 
-  let error = null;
   setInterval(async () => {
-    const page = app.state.page;
-    if (document.hidden || (page !== 'display' && Date.now() % 30000 > 3000)) return;
-    const u = await call('usage');
-    window.RIWAQ_HOST.usage = u.alive ? { cpu: u.cpu < .1 ? 'Under 0.1%' : u.cpu.toFixed(1) + '%', mem: (u.memory / 1e6).toFixed(0) + ' MB' } : { cpu: 'Not running', mem: 'Not running' };
-    if (u.error && u.error !== error) app.say('The wallpaper could not be shown. ' + u.error);
-    error = u.error;
-    if (page === 'display') app.setState({});
+    const s = app.state;
+    if (document.hidden || s.page !== 'settings' || s.stab !== 'performance') return;
+    await check();
+    app.setState({});
   }, 2000);
   setInterval(() => window.RIWAQ_HOST.refresh(), 600000);
 })().catch(e => { document.getElementById('root').textContent = 'Riwaq could not start. ' + (e && e.message || e); });

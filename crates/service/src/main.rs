@@ -7,7 +7,8 @@ mod platform;
 use anyhow::Result;
 use chrono::Local;
 use notify::{RecursiveMode, Watcher};
-use riwaq_core::{paths, state, State, Status};
+use compose::Share;
+use riwaq_core::{paths, state, state::Fit, State, Status};
 use std::{
     collections::{hash_map::DefaultHasher, HashMap},
     fs,
@@ -21,6 +22,9 @@ fn main() -> Result<()> {
     if std::env::args().any(|a| a == "--version") {
         println!("{}", env!("CARGO_PKG_VERSION"));
         return Ok(());
+    }
+    if let Some(i) = std::env::args().position(|a| a == "--render") {
+        return render(&std::env::args().skip(i + 1).collect::<Vec<_>>());
     }
     let once = std::env::args().any(|a| a == "--once");
     fs::create_dir_all(paths::home())?;
@@ -60,6 +64,22 @@ fn main() -> Result<()> {
     }
 }
 
+/// Makes one picture for the window: `--render <state file> <picture> <new file>`. Nothing on the desktop changes.
+fn render(a: &[String]) -> Result<()> {
+    let [state, src, out] = a else { anyhow::bail!("--render needs a state file, a picture and a new file") };
+    let s: State = state::read_json(state.as_ref())?;
+    let (w, h) = image::image_dimensions(src)?;
+    compose::compose(src.as_ref(), out.as_ref(), w, h, Fit::Fill, None, &plan::blocks(&s, "1", &Local::now()))
+}
+
+/// Each display's part of the whole desktop, for one picture across all of them.
+fn shares(screens: &[platform::Screen]) -> Vec<Share> {
+    let edge = |f: fn(&[f64; 4]) -> f64, pick: fn(f64, f64) -> f64, from: f64| screens.iter().map(|s| f(&s.rect)).fold(from, pick);
+    let (l, t) = (edge(|r| r[0], f64::min, f64::MAX), edge(|r| r[1], f64::min, f64::MAX));
+    let (w, h) = (edge(|r| r[0] + r[2], f64::max, f64::MIN) - l, edge(|r| r[1] + r[3], f64::max, f64::MIN) - t);
+    screens.iter().map(|s| Share { part: [(s.rect[0] - l) / w, (s.rect[1] - t) / h, s.rect[2] / w, s.rect[3] / h], ratio: w / h }).collect()
+}
+
 #[derive(Default)]
 struct Service {
     /// What each display shows now: a fingerprint of everything that went into it, and the file.
@@ -86,13 +106,15 @@ impl Service {
 
     fn show(&mut self, s: &State, screens: &[platform::Screen]) -> Result<()> {
         let now = Local::now();
-        let blocks = plan::blocks(s, &now);
+        let span = s.fit == Fit::Span && screens.len() > 1;
+        let shares = shares(screens);
         let mut next = HashMap::new();
-        for x in screens {
+        for (x, share) in screens.iter().zip(shares) {
             let d = &x.display;
-            let Some(src) = s.picture(&d.key, plan::minute(&now)) else { continue };
+            let Some(src) = s.picture(if span { "1" } else { &d.key }, &now.naive_local(), now.offset().local_minus_utc() / 60) else { continue };
+            let blocks = plan::blocks(s, &d.key, &now);
             let mut h = DefaultHasher::new();
-            (src, fs::metadata(src).and_then(|m| m.modified()).ok(), d.width, d.height, s.fit, &blocks).hash(&mut h);
+            (src, fs::metadata(src).and_then(|m| m.modified()).ok(), d.width, d.height, s.fit, span.then(|| format!("{share:?}")), &blocks).hash(&mut h);
             let key = h.finish();
             let file = match self.shown.get(&x.id) {
                 Some((k, f)) if *k == key && f.exists() => f.clone(),
@@ -100,7 +122,7 @@ impl Service {
                     // a new name each time, because some systems ignore a file that changed in place
                     let f = paths::screen_dir().join(format!("{}-{key:016x}.jpg", d.key));
                     if !f.exists() {
-                        compose::compose(src, &f, d.width, d.height, s.fit, &blocks)?;
+                        compose::compose(src, &f, d.width, d.height, s.fit, span.then_some(share), &blocks)?;
                     }
                     f
                 }
@@ -139,5 +161,18 @@ fn rest() {
             fn malloc_trim(pad: usize) -> i32;
         }
         malloc_trim(0);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn displays_side_by_side_share_one_picture() {
+        let at = |rect| platform::Screen { display: Default::default(), id: String::new(), rect };
+        let v = shares(&[at([0.0, 0.0, 1920.0, 1080.0]), at([-1920.0, 0.0, 1920.0, 1080.0])]);
+        assert_eq!(v[0].part, [0.5, 0.0, 0.5, 1.0]);
+        assert_eq!(v[1].part, [0.0, 0.0, 0.5, 1.0]);
+        assert!((v[0].ratio - 32.0 / 9.0).abs() < 1e-9);
     }
 }

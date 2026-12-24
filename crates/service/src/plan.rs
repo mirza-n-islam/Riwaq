@@ -1,25 +1,38 @@
 //! Turns the settings and the current time into words on the screen, and says when to look again.
 use crate::compose::{Block, Face, Line};
 use chrono::{DateTime, Local, NaiveDate, Timelike};
-use riwaq_core::{dates, prayer, state::Kind, texts, State};
+use riwaq_core::{dates, prayer, state::{Align, Kind}, texts, State};
 
-pub fn minute(now: &DateTime<Local>) -> u16 {
+fn minute(now: &DateTime<Local>) -> u16 {
     (now.hour() * 60 + now.minute()) as u16
 }
 
-pub fn blocks(s: &State, now: &DateTime<Local>) -> Vec<Block> {
+pub fn blocks(s: &State, display: &str, now: &DateTime<Local>) -> Vec<Block> {
     if !s.widgets_on {
         return vec![];
     }
     let day = now.date_naive();
+    let mut taken = [0u16; 9];
     s.widgets
         .iter()
+        .filter(|i| i.display.as_deref().is_none_or(|d| d == display))
         .filter_map(|i| {
             let lines = lines(s, i.kind, day, now);
-            (!lines.is_empty()).then(|| Block {
-                place: i.place,
-                panel: i.panel,
-                scale: match i.size { 1 => 80, 3 => 122, _ => 100 },
+            if lines.is_empty() {
+                return None;
+            }
+            let (col, row) = (i.place as u16 % 3, i.place as u16 / 3);
+            // settings from before widgets could be moved freely: the ones that share a corner are spread out
+            let n = taken[i.place as usize] * 170;
+            taken[i.place as usize] += 1;
+            let y = if row == 2 { 1000u16.saturating_sub(n) } else { row * 500 + n };
+            Some(Block {
+                x: i.x.unwrap_or(col * 500).min(1000),
+                y: i.y.unwrap_or(y).min(1000),
+                align: i.align.unwrap_or([Align::Left, Align::Center, Align::Right][col as usize]),
+                panel: i.opacity.unwrap_or(if i.panel { 74 } else { 0 }).min(100),
+                scale: i.scale.map(|v| (v as u32).clamp(40, 200)).unwrap_or(match i.size { 1 => 80, 3 => 122, _ => 100 }),
+                font: i.font,
                 lines,
             })
         })
@@ -36,7 +49,8 @@ fn small(text: impl Into<String>) -> Line {
 fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line> {
     match k {
         Kind::Verse => {
-            let Some(t) = texts::find(&s.verse.mood, &s.verse.reference) else { return vec![] };
+            let named = s.season_text.then(|| dates::occasion(day, s.hijri_adjust)).flatten().and_then(|(k, n)| texts::for_day(k, n));
+            let Some(t) = named.or_else(|| texts::find(&s.verse.mood, &s.verse.reference)) else { return vec![] };
             let n = t.arabic.chars().count();
             let ar = if t.kind == "Hadith" {
                 line(t.arabic, Face::Arabic, 20, 190, false)
@@ -93,6 +107,19 @@ pub fn wait(s: &State, now: &DateTime<Local>) -> Option<u64> {
     for x in &s.slots {
         add(until(x.from as u32));
     }
+    if s.shuffle.every > 0 && s.shuffle.pictures.len() > 1 {
+        let every = s.shuffle.every as u64 * 60;
+        add(every - now.naive_local().and_utc().timestamp().rem_euclid(every as i64) as u64);
+    }
+    if !s.moments.is_empty() {
+        add(until(0));
+        for (_, t) in prayer::moments(now.date_naive(), s.city.lat, s.city.lon, now.offset().local_minus_utc() / 60) {
+            add(until(t as u32));
+        }
+    }
+    if s.season_text || !s.seasons.is_empty() {
+        add(until(0));
+    }
     if s.widgets_on {
         for w in &s.widgets {
             match w.kind {
@@ -116,12 +143,15 @@ pub fn wait(s: &State, now: &DateTime<Local>) -> Option<u64> {
 mod tests {
     use super::*;
     use chrono::TimeZone;
-    use riwaq_core::state::{Item, Place, Slot};
+    use riwaq_core::state::{Item, Slot};
     fn at(h: u32, m: u32, s: u32) -> DateTime<Local> {
         Local.with_ymd_and_hms(2026, 12, 23, h, m, s).unwrap()
     }
+    fn item(k: Kind) -> Item {
+        serde_json::from_value(serde_json::json!({ "kind": k })).unwrap()
+    }
     fn with(k: Kind) -> State {
-        State { widgets_on: true, widgets: vec![Item { kind: k, place: Place::Mc, size: 2, panel: false }], ..State::default() }
+        State { widgets_on: true, widgets: vec![item(k)], ..State::default() }
     }
     #[test]
     fn a_still_picture_never_wakes_the_service() {
@@ -139,9 +169,33 @@ mod tests {
     #[test]
     fn widgets_that_are_off_write_nothing() {
         let mut s = with(Kind::Verse);
-        assert_eq!(blocks(&s, &at(9, 0, 0)).len(), 1);
+        assert_eq!(blocks(&s, "1", &at(9, 0, 0)).len(), 1);
         s.widgets_on = false;
-        assert!(blocks(&s, &at(9, 0, 0)).is_empty());
-        assert!(blocks(&with(Kind::Note), &at(9, 0, 0)).is_empty());
+        assert!(blocks(&s, "1", &at(9, 0, 0)).is_empty());
+        assert!(blocks(&with(Kind::Note), "1", &at(9, 0, 0)).is_empty());
+    }
+    #[test]
+    fn shuffle_and_the_calendar_wake_it_too() {
+        let mut s = State::default();
+        s.shuffle = riwaq_core::state::Shuffle { every: 60, pictures: vec!["a".into(), "b".into()] };
+        assert_eq!(wait(&s, &at(12, 59, 30)), Some(31));
+        s.shuffle.every = 0;
+        s.season_text = true;
+        assert_eq!(wait(&s, &at(23, 59, 0)), Some(61));
+    }
+    #[test]
+    fn a_widget_can_belong_to_one_display() {
+        let mut s = with(Kind::Clock);
+        s.widgets[0].display = Some("2".into());
+        assert!(blocks(&s, "1", &at(9, 0, 0)).is_empty());
+        assert_eq!(blocks(&s, "2", &at(9, 0, 0)).len(), 1);
+    }
+    #[test]
+    fn on_a_friday_the_text_is_about_friday() {
+        let mut s = with(Kind::Verse);
+        s.season_text = true;
+        let friday = Local.with_ymd_and_hms(2026, 12, 25, 9, 0, 0).unwrap();
+        let r = &blocks(&s, "1", &friday)[0].lines.last().unwrap().text.clone();
+        assert!(r.contains("62:") || r.contains("857"), "{r}");
     }
 }

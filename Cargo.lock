@@ -2704,7 +2704,7 @@ dependencies = [
 
 [[package]]
 name = "riwaq-core"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2715,23 +2715,27 @@ dependencies = [
 
 [[package]]
 name = "riwaq-desktop"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "anyhow",
  "auto-launch",
  "chrono",
  "image",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "riwaq-core",
  "serde",
  "serde_json",
  "sysinfo",
  "tauri",
  "tauri-build",
+ "windows 0.62.2",
 ]
 
 [[package]]
 name = "riwaq-service"
-version = "1.0.0"
+version = "1.1.0"
 dependencies = [
  "anyhow",
  "chrono",

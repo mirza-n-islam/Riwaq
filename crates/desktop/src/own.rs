@@ -105,7 +105,7 @@ pub fn purge() -> Result<()> {
     // a picture that is still on the desktop stays until another one takes its place
     let used = |o: &Own| {
         let p = paths::own_dir().join(&o.file);
-        State::load().is_ok_and(|s| s.displays.values().any(|d| *d == p) || s.slots.iter().any(|d| d.path == p))
+        State::load().is_ok_and(|s| s.uses(&p))
     };
     let (gone, keep): (Vec<_>, Vec<_>) = list().into_iter().partition(|o| o.removed && !used(o));
     if gone.is_empty() {
@@ -115,6 +115,7 @@ pub fn purge() -> Result<()> {
         for f in [o.file.clone(), format!("{}-f.jpg", o.id), format!("{}-t.jpg", o.id)] {
             let _ = fs::remove_file(paths::own_dir().join(f));
         }
+        let _ = fs::remove_file(paths::home().join("previews").join(format!("{}.jpg", o.id)));
     }
     save(&keep)
 }

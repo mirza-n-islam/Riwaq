@@ -22,7 +22,7 @@ fn x11() -> Result<Vec<Screen>> {
         .enumerate()
         .map(|(i, m)| {
             let id = String::from_utf8(c.get_atom_name_reply(m.name)?)?;
-            Ok(screen(i, id, m.width as u32, m.height as u32))
+            Ok(Screen { rect: [m.x as f64, m.y as f64, m.width as f64, m.height as f64], ..screen(i, id, m.width as u32, m.height as u32) })
         })
         .collect()
 }
@@ -53,7 +53,7 @@ fn drm() -> Result<Vec<Screen>> {
 }
 
 fn screen(i: usize, id: String, width: u32, height: u32) -> Screen {
-    Screen { display: Display { key: (i + 1).to_string(), name: id.clone(), width, height }, id }
+    Screen { display: Display { key: (i + 1).to_string(), name: id.clone(), width, height }, id, rect: [0.0, 0.0, width as f64, height as f64] }
 }
 
 fn run(cmd: &str, args: &[&str]) -> Result<()> {

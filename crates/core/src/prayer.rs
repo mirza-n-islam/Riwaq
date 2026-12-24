@@ -37,6 +37,17 @@ pub fn times(date: NaiveDate, lat: f64, lon: f64, utc_offset_min: i32) -> [Optio
     ]
 }
 
+/// Minutes after midnight at which dawn, morning, sunset and night begin: Fajr, sunrise, Maghrib and Isha.
+/// Where the sun never gets there, a clock time stands in.
+pub fn moments(date: NaiveDate, lat: f64, lon: f64, off: i32) -> [(&'static str, u16); 4] {
+    let t = times(date, lat, lon, off);
+    let sunset = t[3].unwrap_or(1080);
+    // sunrise is as far before noon as sunset is after it
+    let sunrise = t[1].filter(|_| t[3].is_some()).map_or(360, |n| (2 * n as i32 - 2 - sunset as i32).rem_euclid(1440) as u16);
+    let night = t[4].filter(|n| *n > sunset).unwrap_or((sunset + 80).min(1439));
+    [("fajr", t[0].filter(|f| *f < sunrise).unwrap_or(sunrise.saturating_sub(80))), ("morning", sunrise), ("maghrib", sunset), ("night", night)]
+}
+
 /// The next prayer after `minute`. After Isha this is tomorrow's Fajr.
 pub fn next(date: NaiveDate, minute: u16, lat: f64, lon: f64, off: i32) -> Option<(&'static str, u16)> {
     let today = times(date, lat, lon, off);
@@ -78,6 +89,15 @@ mod tests {
                     assert!(v.windows(2).all(|w| w[0] < w[1]), "{lat} {m} {v:?}");
                 }
                 assert!((690..=800).contains(&t[1].unwrap()), "{lat} {m} {t:?}");
+            }
+        }
+    }
+    #[test]
+    fn moments_follow_each_other() {
+        for (lat, off) in [(23.81, 360), (51.5, 60), (69.6, 120)] {
+            for m in 1..=12 {
+                let v = moments(NaiveDate::from_ymd_opt(2026, m, 21).unwrap(), lat, off as f64 / 4.0, off);
+                assert!(v.windows(2).all(|w| w[0].1 < w[1].1), "{lat} {m} {v:?}");
             }
         }
     }

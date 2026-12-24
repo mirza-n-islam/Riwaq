@@ -16,6 +16,10 @@ pub struct Facts {
     ram: u32,
     ramy: i32,
     pr: Vec<(&'static str, String)>,
+    /// The day of the Islamic calendar, if today is one, and how far into it we are.
+    occ: Option<(&'static str, u32)>,
+    /// When dawn, morning, sunset and night begin.
+    mo: Vec<(&'static str, String)>,
 }
 
 pub fn today(adjust: i8, lat: f64, lon: f64) -> Facts {
@@ -36,12 +40,14 @@ fn on(day: NaiveDate, adjust: i8, lat: f64, lon: f64, offset: i32) -> Facts {
     let label = dates::hijri_label(day, adjust);
     let month = label.split_once(' ').and_then(|(_, r)| r.rsplit_once(' ')).map(|(m, _)| m.to_string()).unwrap_or_default();
     let (ram, ramy) = dates::days_to_ramadan(day, adjust);
+    let clock = |t: u16| format!("{:02}:{:02}", t / 60, t % 60);
     let pr = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
         .into_iter()
         .zip(prayer::times(day, lat, lon, offset))
-        .filter_map(|(n, t)| t.map(|t| (n, format!("{:02}:{:02}", t / 60, t % 60))))
+        .filter_map(|(n, t)| t.map(|t| (n, clock(t))))
         .collect();
-    Facts { date: day.format("%A, %-d %B").to_string(), hd, month, year, span, first: first.to_string(), len, ram, ramy, pr }
+    let mo = prayer::moments(day, lat, lon, offset).map(|(n, t)| (n, clock(t))).to_vec();
+    Facts { occ: dates::occasion(day, adjust), mo, date: day.format("%A, %-d %B").to_string(), hd, month, year, span, first: first.to_string(), len, ram, ramy, pr }
 }
 
 #[cfg(test)]
@@ -52,6 +58,6 @@ mod tests {
         let f = on(NaiveDate::from_ymd_opt(2026, 12, 23).unwrap(), 0, 23.81, 90.41, 360);
         assert_eq!((f.date.as_str(), f.hd, f.month.as_str(), f.year), ("Wednesday, 23 December", 14, "Rajab", 1448));
         assert_eq!((f.first.as_str(), f.span.as_str(), f.ram), ("2026-12-10", "December 2026 to January 2027", 47));
-        assert_eq!(f.pr.len(), 5);
+        assert_eq!((f.pr.len(), f.mo.len(), f.occ), (5, 4, Some(("white", 1))));
     }
 }

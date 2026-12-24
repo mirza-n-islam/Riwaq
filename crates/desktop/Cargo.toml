@@ -20,5 +20,13 @@ image = { version = "0.25", default-features = false, features = ["jpeg", "png",
 sysinfo = { version = "0.37", default-features = false, features = ["system"] }
 auto-launch = "0.5"
 
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Dwm", "Storage", "Storage_Streams", "Storage_FileProperties", "Storage_Search", "System_UserProfile"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSData"] }
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSResponder", "NSImage"] }
+
 [build-dependencies]
 tauri-build = { version = "2", default-features = false , features = [] }
