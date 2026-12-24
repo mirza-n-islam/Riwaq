@@ -237,6 +237,8 @@
 .cd-quiet .tile>div:last-child{position:absolute;inset:auto 0 0 0;padding:34px 12px 10px;color:var(--img-tx);background:linear-gradient(0deg,rgba(5,16,13,.85),rgba(5,16,13,0));border-radius:0 0 var(--r) var(--r);opacity:0;transition:opacity var(--fast);pointer-events:none}.cd-quiet .tile>div:last-child .mu{color:#DAD5C8}.cd-quiet .tile>div:last-child button{pointer-events:auto;color:inherit}.cd-quiet .tile:hover>div:last-child,.cd-quiet .tile:focus-within>div:last-child{opacity:1}
 /* the picture page */
 .stage>img,.mon img,.fullv img{background:var(--img)}
+/* these paintings keep their subject near the ground, so a cropped card looks there */
+img[src*="gp_"]{object-position:50% 88%}
 img.fit-fit{object-fit:contain!important}img.fit-stretch{object-fit:fill!important}img.fit-center{object-fit:scale-down!important;padding:12%}img.fit-left{object-position:0 50%!important}img.fit-right{object-position:100% 50%!important}
 .dets{flex:1 0 384px;max-width:100%;padding:30px 30px 28px;display:flex;flex-direction:column;gap:22px}
 .dets .seg button{padding:0 11px}.facts{display:grid;grid-template-columns:auto 1fr;gap:9px 24px;border-top:1px solid var(--ln);padding-top:20px!important}.facts dt{color:var(--mu)}

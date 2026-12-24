@@ -6,7 +6,7 @@
 
 Riwaq should be peaceful even while you are using the app itself. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account.
 
-![The Discover page, with a mosque reflected in a lake](docs/discover.jpg)
+![The Discover page with a mosque and the categories](docs/discover.jpg)
 
 [Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4), made from real screens of the app.
 
@@ -27,8 +27,8 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 
 ## What it does
 
-- **349 wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has 337 of them, cut for a phone screen.
-- **Painted Light.** 49 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
+- **375 wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has 363 of them, cut for a phone screen.
+- **Painted Light.** 75 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
 - **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only.
 - **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
 - **Appearance Studio.** Twenty themes, your own colors, card styles, corners, fonts and seven app icons. A theme changes Riwaq and never your wallpaper.
@@ -47,7 +47,7 @@ No account and no tracking. The Android app does not even ask for internet acces
 | **Library** | **Themes** |
 | ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with its themes](docs/appearance.jpg) |
 
-![Riwaq on Android: Discover, Moodboard and Reflections](docs/phone.jpg)
+![Riwaq on Android: Discover, the Painted Light shelf and the moods](docs/phone.jpg)
 
 ## Status
 
