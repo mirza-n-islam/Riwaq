@@ -114,6 +114,13 @@ class RiwaqTest {
         File("build/words.jpg").outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 85, it) }
     }
 
+    /** The launcher shows one icon, and it is the one 1.0 had until another is chosen. */
+    @Test
+    fun theLauncherShowsOneIcon() {
+        val i = android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_LAUNCHER).setPackage(app.packageName)
+        assertEquals(listOf("${app.packageName}.MainActivity"), app.packageManager.queryIntentActivities(i, 0).map { it.activityInfo.name })
+    }
+
     @Test
     fun setsAWallpaperOnlyWhenItsTurnComes() {
         val s = Store(app)

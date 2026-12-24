@@ -10,18 +10,19 @@
         android:label="@string/app_name"
         android:theme="@style/Riwaq">
         <activity
-            android:name=".MainActivity"
+            android:name=".RiwaqActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|uiMode|density"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize" />
-        <!-- one entry for each icon a person can choose. Only one is on at a time -->
+        <!-- One entry for each icon a person can choose. Only one is on at a time.
+             The first keeps the name it had in version 1.0, so an icon already on a home screen stays there after the update. -->
         <activity-alias
-            android:name=".Icon1"
+            android:name=".MainActivity"
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".RiwaqActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -32,7 +33,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher2"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".RiwaqActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -43,7 +44,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher3"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".RiwaqActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -54,7 +55,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher4"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".RiwaqActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -65,7 +66,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher5"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".RiwaqActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -76,7 +77,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher6"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".RiwaqActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -87,7 +88,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher7"
-            android:targetActivity=".MainActivity">
+            android:targetActivity=".RiwaqActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

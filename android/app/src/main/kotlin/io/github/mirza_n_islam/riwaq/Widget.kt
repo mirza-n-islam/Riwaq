@@ -65,7 +65,7 @@ class Widget : AppWidgetProvider() {
                 v.setContentDescription(R.id.text, text.second)
             }
             val f = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-            v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, Intent(c, MainActivity::class.java), f))
+            v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, Intent(c, RiwaqActivity::class.java), f))
             v.setOnClickPendingIntent(R.id.dhikr, PendingIntent.getBroadcast(c, 1, Intent(c, Refresh::class.java).setAction(Refresh.COUNT), f))
             return v
         }
