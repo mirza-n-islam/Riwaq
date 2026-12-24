@@ -2,9 +2,13 @@
 
 # Riwaq
 
-**A quieter place for your digital life.** Islamic wallpapers, sourced ayat and hadith, and small widgets, for desktop and Android.
+**A quieter place for your digital life.**
 
-Riwaq should be peaceful even while you are using the app itself. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account.
+A *riwaq* is the arcade around the courtyard of a mosque: a shaded, open place between the noise of the street and the prayer hall. This app tries to be that place on your screen.
+
+You look at your desktop and your phone many times a day. Riwaq gives that moment some calm, with peaceful Islamic wallpapers, an ayah or hadith that names its source, and small widgets such as the Hijri date and the next prayer. Tell it how you feel, and it finds a picture and words to match. Let it follow the day, and it moves from the light of Fajr to a quiet night.
+
+It should be peaceful even while you use it. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account. It is free, open source and works without internet, on Windows, macOS, Linux and Android.
 
 https://github.com/user-attachments/assets/28f402c7-ded4-4167-9e98-27089e3585b3
 
