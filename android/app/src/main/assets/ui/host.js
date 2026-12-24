@@ -7,7 +7,7 @@
   const b = JSON.parse(Phone.boot());
   let app = null, last = '', look = null, timer = 0, page = '', icon = b.ui && b.ui.icon || 1;
   const place = s => CITIES.find(c => c[0] === s.city) || CITIES[0];
-  const words = v => ({ k: v.k, ar: v.ar, en: v.en, ref: v.ref });
+  const words = v => ({ k: v.k, ar: v.ar, en: v.en, ref: v.ref, lab: v.lab || v.ref });
   /* everything the phone needs to know, in its own words. See Wish in Store.kt */
   const wish = s => {
     const v = vlist(s), c = place(s);

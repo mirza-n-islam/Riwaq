@@ -90,9 +90,9 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
                     val bangla = t.any { x -> x in '\u0980'..'\u09FF' }
                     out += Line(t, if (bangla) BANGLA else INTER, if (bangla) 13.5f else 12.5f, 1.15f, 4f)
                 }
-                out += Line(it.getString("ref"), INTER, 11f, gap = 3f)
+                out += Line(it.optString("lab", it.getString("ref")), INTER, 11f, gap = 3f)
             }
-            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${hhmm(t)}, ${wish.city}", PLAYFAIR, 17f, gap = 7f) }
+            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${hhmm(t)}, ${wish.city}, calculated", PLAYFAIR, 17f, gap = 7f) }
             "ramadan" -> Hijri.toRamadan(day, wish.adjust).let { (n, y) ->
                 out += Line(if (n == 0) "Ramadan $y" else if (n == 1) "1 day to Ramadan $y" else "$n days to Ramadan $y", INTER, 13f, gap = 6f)
             }

@@ -2,112 +2,107 @@
  "ramadan": [
   {
    "k": "Ayah",
-   "ar": "شَهۡرُ رَمَضَانَ ٱلَّذِيٓ أُنزِلَ فِيهِ ٱلۡقُرۡءَانُ هُدࣰى لِّلنَّاسِ وَبَيِّنَٰتࣲ مِّنَ ٱلۡهُدَىٰ وَٱلۡفُرۡقَانِ",
+   "ar": "شَهْرُ رَمَضَانَ ٱلَّذِىٓ أُنزِلَ فِيهِ ٱلْقُرْءَانُ هُدًى لِّلنَّاسِ وَبَيِّنَـٰتٍ مِّنَ ٱلْهُدَىٰ وَٱلْفُرْقَانِ",
    "en": "The month of Ramadan in which was revealed the Qur’an, a guidance for mankind, and clear proofs of the guidance, and the Criterion (of right and wrong).",
    "bn": "রামাদান মাস, যাতে কুরআন নাযিল করা হয়েছে, যা মানবজাতির জন্য হিদায়াত এবং হিদায়াতের সুস্পষ্ট নিদর্শন ও সত্য-মিথ্যার পার্থক্যকারীরূপে।",
    "ref": "Al-Baqarah 2:185",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Ayah",
-   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ كُتِبَ عَلَيۡكُمُ ٱلصِّيَامُ كَمَا كُتِبَ عَلَى ٱلَّذِينَ مِن قَبۡلِكُمۡ لَعَلَّكُمۡ تَتَّقُونَ",
+   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ كُتِبَ عَلَيْكُمُ ٱلصِّيَامُ كَمَا كُتِبَ عَلَى ٱلَّذِينَ مِن قَبْلِكُمْ لَعَلَّكُمْ تَتَّقُونَ",
    "en": "O ye who believe! Fasting is prescribed for you, even as it was prescribed for those before you, that ye may ward off (evil).",
-   "bn": "হে মুমিনগণ! তোমাদের উপর সিয়াম ফরয করা হলো, যেমন ফরয করা হয়েছিলো তোমাদের পূর্ববর্তীদের উপর, যাতে তোমরা তাকওয়া অবলম্বন করতে পার।",
+   "bn": "হে মুমিনগণ! তোমাদের উপর সিয়াম ফরয করা হলো, যেমন ফরয করা হয়েছিলো তোমাদের পূর্ববর্তীদের উপর, যাতে তোমরা তাকওয়া অবলম্বন করতে পার।",
    "ref": "Al-Baqarah 2:183",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Hadith",
-   "ar": "إِذَا جَاءَ رَمَضَانُ فُتِّحَتْ أَبْوَابُ الْجَنَّةِ، وَغُلِّقَتْ أَبْوَابُ النَّارِ، وَصُفِّدَتِ الشَّيَاطِينُ",
+   "ar": "إِذَا جَاءَ رَمَضَانُ فُتِّحَتْ أَبْوَابُ الْجَنَّةِ، وَغُلِّقَتْ أَبْوَابُ النَّارِ، وَصُفِّدَتِ الشَّيَاطِينُ",
    "en": "“When Ramadan comes, the gates of Paradise are opened, the gates of Hellfire are closed, and the devils are chained.”",
-   "bn": "“যখন রমযান আসে তখন জান্নাতের দরজাসমূহ উন্মুক্ত করে দেওয়া হয় আর জাহান্নামের দরজাসমূহ বন্ধ করে দেওয়া হয় এবং শয়তানগুলোকে শিকলে বন্দী করা হয়।”",
    "ref": "Sahih Muslim 1079",
    "src": "Narrated by Abu Hurayrah, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“যখন রমযান আসে তখন জান্নাতের দরজাসমূহ উন্মুক্ত করে দেওয়া হয় আর জাহান্নামের দরজাসমূহ বন্ধ করে দেওয়া হয় এবং শয়তানগুলোকে শিকলে বন্দী করা হয়।”"
   }
  ],
  "lastten": [
   {
    "k": "Ayah",
-   "ar": "لَيۡلَةُ ٱلۡقَدۡرِ خَيۡرࣱ مِّنۡ أَلۡفِ شَهۡرࣲ",
+   "ar": "لَيْلَةُ ٱلْقَدْرِ خَيْرٌ مِّنْ أَلْفِ شَهْرٍ",
    "en": "The Night of Power is better than a thousand months.",
    "bn": "‘লাইলাতুল কদর’ হাজার মাস অপেক্ষা উত্তম।",
    "ref": "Al-Qadr 97:3",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Hadith",
-   "ar": "مَنْ يَقُمْ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ",
+   "ar": "مَنْ يَقُمْ لَيْلَةَ الْقَدْرِ إِيمَانًا وَاحْتِسَابًا غُفِرَ لَهُ مَا تَقَدَّمَ مِنْ ذَنْبِهِ",
    "en": "“Whoever performs Qiyām (night prayer) in the Night of Decree, out of faith and in pursuit of reward, his past sins will be forgiven.”",
-   "bn": "“যে ব্যক্তি ঈমানের সাথে সাওয়াব লাভের আশায় লাইলাতুল ক্বদরে রাত জেগে দাঁড়িয়ে সালাত আদায় করে, তার পূর্ববর্তী গুনাহসমূহ মাফ করে দেয়া হয়।”",
    "ref": "Sahih al-Bukhari 35",
    "src": "Narrated by Abu Hurayrah, HadeethEnc.com",
-   "gr": "Sahih"
-  }
- ],
- "eidfitr": [
-  {
-   "k": "Ayah",
-   "ar": "وَلِتُكۡمِلُواْ ٱلۡعِدَّةَ وَلِتُكَبِّرُواْ ٱللَّهَ عَلَىٰ مَا هَدَىٰكُمۡ وَلَعَلَّكُمۡ تَشۡكُرُونَ",
-   "en": "That ye should complete the period, and that ye should magnify Allah for having guided you, and that peradventure ye may be thankful.",
-   "bn": "যাতে তোমরা সংখ্যা পূর্ণ করো এবং তিনি তোমাদেরকে যে হিদায়াত দিয়েছেন সে জন্য তোমরা আল্লাহর শ্রেষ্ঠত্ব ঘোষণা করো এবং যাতে তোমরা তাঁর কৃতজ্ঞতা প্রকাশ করো।",
-   "ref": "Al-Baqarah 2:185",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "gr": "Sahih",
+   "bn": "“যে ব্যক্তি ঈমানের সাথে সাওয়াব লাভের আশায় লাইলাতুল ক্বদরে রাত জেগে দাঁড়িয়ে সালাত আদায় করে, তার পূর্ববর্তী গুনাহসমূহ মাফ করে দেয়া হয়।”"
   }
  ],
  "dhulhijja": [
   {
    "k": "Hadith",
-   "ar": "ما مِنْ أيَّامٍ العمَلُ الصَّالِحُ فيها أحبُّ إلى اللهِ مِن هذه الأيام",
+   "ar": "ما مِنْ أيَّامٍ العمَلُ الصَّالِحُ فيها أحبُّ إلى اللهِ مِن هذه الأيام",
    "en": "“There are no days in which righteous deeds are more beloved to Allah than on these days.”",
-   "bn": "“এমন কোন দিন নাই যাতে নেক আমল করা আল্লাহর নিকট এ দিনগুলো অর্থাৎ যিলহজ্জ মাসের দশ দিনের নেক আমল অপেক্ষা অধিক প্রিয় হবে।”",
    "ref": "Sunan Abi Dawud 2438",
-   "src": "Narrated by Ibn ‘Abbas (excerpt), HadeethEnc.com",
-   "gr": "Sahih"
+   "src": "Narrated by Ibn ‘Abbas, excerpt, HadeethEnc.com",
+   "gr": "Sahih",
+   "bn": "“এমন কোন দিন নাই যাতে নেক আমল করা আল্লাহর নিকট এ দিনগুলো অর্থাৎ যিলহজ্জ মাসের দশ দিনের নেক আমল অপেক্ষা অধিক প্রিয় হবে।”",
+   "p": "excerpt",
+   "n": "“These days” are the first ten days of Dhul-Hijjah."
   },
   {
    "k": "Ayah",
-   "ar": "وَأَذِّن فِي ٱلنَّاسِ بِٱلۡحَجِّ يَأۡتُوكَ رِجَالࣰا وَعَلَىٰ كُلِّ ضَامِرࣲ يَأۡتِينَ مِن كُلِّ فَجٍّ عَمِيقࣲ",
+   "ar": "وَأَذِّن فِى ٱلنَّاسِ بِٱلْحَجِّ يَأْتُوكَ رِجَالًا وَعَلَىٰ كُلِّ ضَامِرٍ يَأْتِينَ مِن كُلِّ فَجٍّ عَمِيقٍ",
    "en": "And proclaim unto mankind the pilgrimage. They will come unto thee on foot and on every lean camel; they will come from every deep ravine.",
-   "bn": "আর তুমি মানুষের মাঝে হজ্জের ঘোষণা দাও; তারা তোমার কাছে আসবে পায়ে হেঁটে এবং সব ধরনের কৃশকায় উটের পিঠে করে, তারা আসবে দূর-দূরান্তের পথ অতিক্রম করে।",
+   "bn": "আর তুমি মানুষের মাঝে হজ্জের ঘোষণা দাও; তারা তোমার কাছে আসবে পায়ে হেঁটে এবং সব ধরনের কৃশকায় উটের পিঠে করে[১], তারা আসবে দূর-দূরান্তের পথ অতিক্রম করে।",
    "ref": "Al-Hajj 22:27",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
+   "nb": "[১] অর্থাৎ দীর্ঘ সফরের ক্লান্তিজনিত দুর্বল, ক্ষীণকায় এমন প্রত্যেক উটের পিঠে চড়ে আসবে।"
   }
  ],
  "arafah": [
   {
    "k": "Ayah",
-   "ar": "ٱلۡيَوۡمَ أَكۡمَلۡتُ لَكُمۡ دِينَكُمۡ وَأَتۡمَمۡتُ عَلَيۡكُمۡ نِعۡمَتِي وَرَضِيتُ لَكُمُ ٱلۡإِسۡلَٰمَ دِينࣰا",
+   "ar": "ٱلْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ وَأَتْمَمْتُ عَلَيْكُمْ نِعْمَتِى وَرَضِيتُ لَكُمُ ٱلْإِسْلَـٰمَ دِينًا",
    "en": "This day have I perfected your religion for you and completed My favour unto you, and have chosen for you as religion al-Islam.",
    "bn": "আজ আমি তোমাদের জন্য তোমাদের দীনকে পরিপূর্ণ করলাম এবং তোমাদের ওপর আমার নি‘আমত (আল-কুরআন) সম্পূর্ণ করলাম এবং তোমাদের জন্য দীন হিসেবে ইসলামকে পছন্দ করলাম।",
    "ref": "Al-Ma’idah 5:3",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   },
   {
    "k": "Hadith",
-   "ar": "ما مِن يومٍ أكثر مِن أنْ يُعْتِقَ اللهُ فيه عبدًا مِن النارِ، مِن يومِ عرفة، وإنَّه ليدنو، ثم يُباهي بهم الملائكةَ، فيقول: ما أراد هؤلاء؟",
+   "ar": "ما مِن يومٍ أكثر مِن أنْ يُعْتِقَ اللهُ فيه عبدًا مِن النارِ، مِن يومِ عرفة، وإنَّه ليدنو، ثم يُباهي بهم الملائكةَ، فيقول: ما أراد هؤلاء؟",
    "en": "“There is no day on which Allah sets free more of His slaves from Fire than the Day of ‘Arafah. He verily draws near, then He boasts about them before the angels saying: What do these people want?”",
-   "bn": "“আরাফার দিন অপেক্ষা এমন কোনো দিন নেই, যেদিন আল্লাহ সর্বাধিক বেশি সংখ্যায় বান্দাকে দোযখমুক্ত করেন। এ দিন তিনি (বান্দার) নিকটবর্তী হন, অতঃপর তাদের সম্পর্কে ফিরিশতাদের নিকট গৌরব করে বলে, তারা কী চায়?”",
    "ref": "Sahih Muslim 1348",
    "src": "Narrated by ‘A’ishah, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“আরাফার দিন অপেক্ষা এমন কোনো দিন নেই, যেদিন আল্লাহ সর্বাধিক বেশি সংখ্যায় বান্দাকে দোযখমুক্ত করেন। এ দিন তিনি (বান্দার) নিকটবর্তী হন, অতঃপর তাদের সম্পর্কে ফিরিশতাদের নিকট গৌরব করে বলে, তারা কী চায়?”"
   }
  ],
  "eidadha": [
   {
    "k": "Ayah",
-   "ar": "كَذَٰلِكَ سَخَّرَهَا لَكُمۡ لِتُكَبِّرُواْ ٱللَّهَ عَلَىٰ مَا هَدَىٰكُمۡ",
+   "ar": "كَذَٰلِكَ سَخَّرَهَا لَكُمْ لِتُكَبِّرُوا۟ ٱللَّهَ عَلَىٰ مَا هَدَىٰكُمْ",
    "en": "Thus have We made them subject unto you that ye may magnify Allah that He hath guided you.",
-   "bn": "এভাবেই তিনি সেগুলোকে তোমাদের অধীন করে দিয়েছেন, যাতে তোমরা আল্লাহর তাকবীর পাঠ করতে পারো, এজন্য যে, তিনি তোমাদেরকে হিদায়াত দান করেছেন।",
+   "bn": "এভাবেই তিনি সেগুলোকে তোমাদের অধীন করে দিয়েছেন, যাতে তোমরা আল্লাহর তাকবীর পাঠ করতে পারো, এজন্য যে, তিনি তোমাদেরকে হিদায়াত দান করেছেন।",
    "ref": "Al-Hajj 22:37",
-   "src": "Pickthall translation, part of the ayah",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com, part of the ayah"
+   "src": "Translation of the meanings by Pickthall, part of the ayah",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com, part of the ayah",
+   "p": "part of the ayah"
   }
  ],
  "ashura": [
@@ -115,50 +110,53 @@
    "k": "Hadith",
    "ar": "لَئِن بَقِيتُ إلى قابلٍ لأصومنّ التاسِع",
    "en": "“If I were to live till next year, I would definitely fast the ninth day.”",
-   "bn": "“আগামী বছর যদি আমি বেঁচে থাকি, তাহলে মুহাররম মাসের নবম তারিখে অবশ্যই রোযা রাখব।”",
    "ref": "Sahih Muslim 1134",
    "src": "Narrated by Ibn ‘Abbas, HadeethEnc.com",
-   "gr": "Sahih"
+   "gr": "Sahih",
+   "bn": "“আগামী বছর যদি আমি বেঁচে থাকি, তাহলে মুহাররম মাসের নবম তারিখে অবশ্যই রোযা রাখব।”"
   }
  ],
  "white": [
   {
    "k": "Hadith",
-   "ar": "إِذَا صُمْتَ مِنَ الشَّهْرِ ثَلاَثاً، فَصُمْ ثَلاَثَ عَشْرَةَ، وَأرْبَعَ عَشْرَةَ، وَخَمْسَ عَشْرَةَ",
+   "ar": "إِذَا صُمْتَ مِنَ الشَّهْرِ ثَلاَثاً، فَصُمْ ثَلاَثَ عَشْرَةَ، وَأرْبَعَ عَشْرَةَ، وَخَمْسَ عَشْرَةَ",
    "en": "“If you fast three days of the month, then fast the thirteenth, fourteenth and fifteenth.”",
-   "bn": "“প্রত্যেক মাসে (নফল) সাওম পালন করলে তেরো, চৌদ্দ ও পনেরো তারিখে পালন করো।”",
    "ref": "Jami‘ at-Tirmidhi 761",
-   "src": "Narrated by Abu Dharr, HadeethEnc.com",
-   "gr": "Hasan"
+   "src": "Narrated by Abu Dharr, excerpt, HadeethEnc.com",
+   "gr": "Hasan",
+   "bn": "“প্রত্যেক মাসে (নফল) সাওম পালন করলে তেরো, চৌদ্দ ও পনেরো তারিখে পালন করো।”",
+   "p": "excerpt"
   }
  ],
  "jumuah": [
   {
    "k": "Ayah",
-   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ إِذَا نُودِيَ لِلصَّلَوٰةِ مِن يَوۡمِ ٱلۡجُمُعَةِ فَٱسۡعَوۡاْ إِلَىٰ ذِكۡرِ ٱللَّهِ وَذَرُواْ ٱلۡبَيۡعَۚ ذَٰلِكُمۡ خَيۡرࣱ لَّكُمۡ إِن كُنتُمۡ تَعۡلَمُونَ",
+   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓا۟ إِذَا نُودِىَ لِلصَّلَوٰةِ مِن يَوْمِ ٱلْجُمُعَةِ فَٱسْعَوْا۟ إِلَىٰ ذِكْرِ ٱللَّهِ وَذَرُوا۟ ٱلْبَيْعَ ۚ ذَٰلِكُمْ خَيْرٌ لَّكُمْ إِن كُنتُمْ تَعْلَمُونَ",
    "en": "O ye who believe! When the call is heard for the prayer of the day of congregation, haste unto remembrance of Allah and leave your trading. That is better for you if ye did but know.",
-   "bn": "হে মুমিনগণ! যখন জুমু‘আর দিনে সালাতের জন্য আহ্বান করা হয়, তখন তোমরা আল্লাহর স্মরণের (সালাতের) দিকে ধাবিত হও। আর বেচা-কেনা বর্জন কর। এটাই তোমাদের জন্য সর্বোত্তম, যদি তোমরা জানতে।",
+   "bn": "হে মুমিনগণ! যখন জুমু‘আর দিনে সালাতের জন্য আহ্বান করা হয়, তখন তোমরা আল্লাহর স্মরণের (সালাতের) দিকে ধাবিত হও। আর বেচা-কেনা বর্জন কর। এটাই তোমাদের জন্য সর্বোত্তম, যদি তোমরা জানতে।",
    "ref": "Al-Jumu‘ah 62:9",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com"
   },
   {
    "k": "Ayah",
-   "ar": "فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُواْ فِي ٱلۡأَرۡضِ وَٱبۡتَغُواْ مِن فَضۡلِ ٱللَّهِ وَٱذۡكُرُواْ ٱللَّهَ كَثِيرࣰا لَّعَلَّكُمۡ تُفۡلِحُونَ",
+   "ar": "فَإِذَا قُضِيَتِ ٱلصَّلَوٰةُ فَٱنتَشِرُوا۟ فِى ٱلْأَرْضِ وَٱبْتَغُوا۟ مِن فَضْلِ ٱللَّهِ وَٱذْكُرُوا۟ ٱللَّهَ كَثِيرًا لَّعَلَّكُمْ تُفْلِحُونَ",
    "en": "And when the prayer is ended, then disperse in the land and seek of Allah’s bounty, and remember Allah much, that ye may be successful.",
-   "bn": "অতঃপর যখন (জুমু‘আর) সালাত সম্পন্ন হবে তখন তোমরা পৃথিবীতে ছড়িয়ে পড়ো এবং (হালাল উপার্জনের মাধ্যমে) আল্লাহর অনুগ্রহ অন্বেষণ করো। আর আল্লাহকে বেশি বেশি স্মরণ করো, যাতে তোমরা সফলকাম হতে পারো।",
+   "bn": "অতঃপর যখন (জুমু‘আর) সালাত সম্পন্ন হবে তখন তোমরা[১] পৃথিবীতে ছড়িয়ে পড়ো এবং (হালাল উপার্জনের মাধ্যমে) আল্লাহর অনুগ্রহ অন্বেষণ করো। আর আল্লাহকে বেশি বেশি স্মরণ করো, যাতে তোমরা সফলকাম হতে পারো।",
    "ref": "Al-Jumu‘ah 62:10",
-   "src": "Pickthall translation",
-   "srcb": "Rowwad translation 1.1.4, QuranEnc.com"
+   "src": "Translation of the meanings by Pickthall",
+   "srcb": "Translation of the meanings by Rowwad Translation Center 1.1.4, QuranEnc.com",
+   "nb": "[১] জীবিকা ও প্রয়োজন পূরণের জন্যে।"
   },
   {
    "k": "Hadith",
-   "ar": "مَنْ تَوَضَّأَ فَأَحْسَنَ الْوُضُوءَ ثُمَّ أَتَى الْجُمُعَةَ فَاسْتَمَعَ وَأَنْصَتَ غُفِرَ لَهُ مَا بَيْنَهُ وَبَيْنَ الْجُمُعَةِ وَزِيَادَةُ ثَلَاثَةِ أَيَّامٍ",
+   "ar": "مَنْ تَوَضَّأَ فَأَحْسَنَ الْوُضُوءَ ثُمَّ أَتَى الْجُمُعَةَ فَاسْتَمَعَ وَأَنْصَتَ غُفِرَ لَهُ مَا بَيْنَهُ وَبَيْنَ الْجُمُعَةِ وَزِيَادَةُ ثَلَاثَةِ أَيَّامٍ",
    "en": "“He who performs ablution properly and then comes to the Friday prayer and listens to it attentively and keeps silent, his sins between that Friday and the following Friday will be forgiven, with the addition of three more days.”",
-   "bn": "“যে ব্যক্তি সুন্দরভাবে অযূ করল, অতঃপর জুমু‘আ পড়তে এল এবং মনোযোগ সহকারে নীরব থেকে খুতবাহ শুনল, সে ব্যক্তির এই জুমআ ও (আগামী) জুমআর মধ্যেকার এবং অতিরিক্ত আরো তিন দিনের (ছোট) পাপসমূহ মাফ ক’রে দেওয়া হয়।”",
    "ref": "Sahih Muslim 857",
-   "src": "Narrated by Abu Hurayrah (excerpt), HadeethEnc.com",
-   "gr": "Sahih"
+   "src": "Narrated by Abu Hurayrah, excerpt, HadeethEnc.com",
+   "gr": "Sahih",
+   "bn": "“যে ব্যক্তি সুন্দরভাবে অযূ করল, অতঃপর জুমু‘আ পড়তে এল এবং মনোযোগ সহকারে নীরব থেকে খুতবাহ শুনল, সে ব্যক্তির এই জুমআ ও (আগামী) জুমআর মধ্যেকার এবং অতিরিক্ত আরো তিন দিনের (ছোট) পাপসমূহ মাফ ক’রে দেওয়া হয়।”",
+   "p": "excerpt"
   }
  ]
 }
