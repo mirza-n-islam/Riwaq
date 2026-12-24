@@ -20,7 +20,7 @@
     const apart = s.t.wper && n > 1;
     const widgets = apart ? Array.from({ length: n }, (_, i) => widget(String(i + 1), i === 1 ? s.wg2 : s.wg)).flat() : widget(null, s.wg);
     return {
-      running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn',
+      running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn', pickthall: s.tl === 'pk',
       widgets: s.t.refl ? widgets : widgets.filter(w => w.kind !== 'verse'),
       verse: { mood: text.g, reference: text.ref }, note: s.note, dhikr: s.dk, hijri_adjust: s.adj,
       city: { name: c[0], lat: c[1], lon: c[2] },
@@ -68,7 +68,7 @@
     removeOwn: id => call('remove_own', { id, removed: true }),
     restoreOwn: id => call('remove_own', { id, removed: false }),
     exportTheme: theme => call('export_theme', { theme }),
-    download: (id, verse, s) => call('download', { id, title: (W.find(x => x.id === id) || {}).title || id, verse, translation: !!s.t.vtr, bangla: s.tl === 'bn' }),
+    download: (id, verse, s) => call('download', { id, title: (W.find(x => x.id === id) || {}).title || id, verse, translation: !!s.t.vtr, bangla: s.tl === 'bn', pickthall: s.tl === 'pk' }),
     lock: id => call('lock_screen', { id }),
     full: on => call('full_screen', { on }).catch(() => {}),
     link: url => call('open_link', { url }),

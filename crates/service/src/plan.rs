@@ -1,7 +1,7 @@
 //! Turns the settings and the current time into words on the screen, and says when to look again.
 use crate::compose::{Block, Face, Line};
 use chrono::{DateTime, Local, NaiveDate, Timelike};
-use riwaq_core::{dates, prayer, state::{Align, Kind}, texts, State};
+use riwaq_core::{dates, prayer, state::{Align, Kind}, texts::{self, Tongue}, State};
 
 fn minute(now: &DateTime<Local>) -> u16 {
     (now.hour() * 60 + now.minute()) as u16
@@ -52,8 +52,9 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             let named = s.season_text.then(|| dates::occasion(day, s.hijri_adjust)).flatten().and_then(|(k, n)| texts::for_day(k, n));
             let Some(t) = named.or_else(|| texts::find(&s.verse.mood, &s.verse.reference)) else { return vec![] };
             let n = t.arabic.chars().count();
-            let bangla = s.translation && s.bangla && !t.bangla.is_empty();
-            let label = t.label(bangla);
+            let bangla = s.bangla && !t.bangla.is_empty();
+            let tongue = if bangla { Tongue::Bangla } else if s.pickthall && !t.pickthall.is_empty() { Tongue::Pickthall } else { Tongue::English };
+            let label = t.label(s.translation.then_some(tongue));
             let ar = if t.kind == "Hadith" {
                 line(t.arabic, Face::Arabic, 20, 190, false)
             } else {
@@ -61,7 +62,11 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             };
             let mut v = vec![ar];
             if s.translation {
-                v.push(if bangla { line(t.bangla, Face::Bangla, 15, 165, false) } else { line(t.english, Face::Text, 14, 150, false) });
+                v.push(match tongue {
+                    Tongue::Bangla => line(t.bangla, Face::Bangla, 15, 165, false),
+                    Tongue::Pickthall => line(t.pickthall, Face::Text, 14, 150, false),
+                    Tongue::English => line(t.english, Face::Text, 14, 150, false),
+                });
             }
             v.push(small(label));
             v

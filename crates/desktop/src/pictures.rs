@@ -85,7 +85,7 @@ pub fn free_name(app: &AppHandle, name: &str, ext: &str) -> Result<PathBuf> {
 }
 
 /// Saves the original, or a copy with one ayah or hadith drawn by the same code that draws the desktop.
-pub fn download(app: &AppHandle, id: &str, title: &str, verse: Option<Verse>, translation: bool, bangla: bool) -> Result<PathBuf> {
+pub fn download(app: &AppHandle, id: &str, title: &str, verse: Option<Verse>, translation: bool, bangla: bool, pickthall: bool) -> Result<PathBuf> {
     let from = original(app, id).context("This picture could not be found.")?;
     let Some(verse) = verse else {
         let ext = from.extension().and_then(|e| e.to_str()).unwrap_or("jpg");
@@ -95,7 +95,7 @@ pub fn download(app: &AppHandle, id: &str, title: &str, verse: Option<Verse>, tr
     };
     let to = free_name(app, &format!("{title} with {}", verse.reference.replace(':', ".")), "jpg")?;
     let widget: Item = serde_json::from_value(serde_json::json!({ "kind": "verse", "opacity": 40 }))?;
-    let wish = State { widgets_on: true, widgets: vec![widget], verse, translation, bangla, ..State::default() };
+    let wish = State { widgets_on: true, widgets: vec![widget], verse, translation, bangla, pickthall, ..State::default() };
     let since = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH)?.as_micros();
     let file = std::env::temp_dir().join(format!("riwaq-{since}.json"));
     state::write_json(&file, &wish)?;

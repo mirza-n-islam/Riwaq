@@ -87,6 +87,8 @@ struct Wish {
     widgets_on: bool,
     translation: bool,
     bangla: bool,
+    #[serde(default)]
+    pickthall: bool,
     widgets: Vec<Item>,
     verse: Verse,
     note: String,
@@ -118,6 +120,7 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         widgets_on: wish.widgets_on,
         translation: wish.translation,
         bangla: wish.bangla,
+        pickthall: wish.pickthall,
         widgets: wish.widgets,
         verse: wish.verse,
         note: wish.note.chars().take(80).collect(),
@@ -172,8 +175,8 @@ fn export_theme(app: AppHandle, theme: Value) -> Answer<String> {
 
 /// Saves a wallpaper to Downloads, with or without an ayah or hadith on it, and says where.
 #[tauri::command(async)]
-fn download(app: AppHandle, id: String, title: String, verse: Option<Verse>, translation: bool, bangla: bool) -> Answer<String> {
-    pictures::download(&app, &id, &title, verse, translation, bangla).map(|p| p.display().to_string()).map_err(say)
+fn download(app: AppHandle, id: String, title: String, verse: Option<Verse>, translation: bool, bangla: bool, pickthall: bool) -> Answer<String> {
+    pictures::download(&app, &id, &title, verse, translation, bangla, pickthall).map(|p| p.display().to_string()).map_err(say)
 }
 
 #[tauri::command(async)]
