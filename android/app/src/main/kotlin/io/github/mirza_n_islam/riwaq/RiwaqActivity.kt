@@ -29,7 +29,7 @@ import java.time.ZonedDateTime
 import kotlin.concurrent.thread
 
 /** The app's only screen. Everything it shows comes from the app itself; it has no way to reach the internet. */
-class MainActivity : Activity() {
+class RiwaqActivity : Activity() {
     private lateinit var web: WebView
     private val store by lazy { Store(applicationContext) }
 
@@ -142,7 +142,7 @@ class MainActivity : Activity() {
     /** What the interface may ask for. */
     private inner class Bridge {
         @JavascriptInterface
-        fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("placed", Widget.ids(this@MainActivity).isNotEmpty())
+        fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("placed", Widget.ids(this@RiwaqActivity).isNotEmpty())
             .put("canSave", Build.VERSION.SDK_INT >= 29).put("version", packageManager.getPackageInfo(packageName, 0).versionName).toString()
 
         @JavascriptInterface
@@ -205,7 +205,7 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun icon(n: Int) {
             if (n !in 1..ICONS) return
-            val name = { i: Int -> ComponentName(packageName, "$PACKAGE.Icon$i") }
+            val name = { i: Int -> ComponentName(packageName, if (i == 1) "$PACKAGE.MainActivity" else "$PACKAGE.Icon$i") }
             // the new one first, so there is never a moment without an icon
             for (i in listOf(n) + (1..ICONS).filter { it != n }) {
                 packageManager.setComponentEnabledSetting(name(i), if (i == n) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
@@ -216,12 +216,12 @@ class MainActivity : Activity() {
         fun removeOwn(id: String) = store.removeOwn(id)
 
         @JavascriptInterface
-        fun placed() = Widget.ids(this@MainActivity).isNotEmpty()
+        fun placed() = Widget.ids(this@RiwaqActivity).isNotEmpty()
 
         @JavascriptInterface
         fun pin() {
             val m = getSystemService(AppWidgetManager::class.java)
-            if (m.isRequestPinAppWidgetSupported) m.requestPinAppWidget(ComponentName(this@MainActivity, Widget::class.java), null, null)
+            if (m.isRequestPinAppWidgetSupported) m.requestPinAppWidget(ComponentName(this@RiwaqActivity, Widget::class.java), null, null)
             else say("Hold an empty spot on your home screen, then choose Widgets and Riwaq.")
         }
 
