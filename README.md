@@ -15,7 +15,7 @@ A quieter space for your digital life: Islamic wallpapers, sourced ayat and hadi
 | Android 8 and newer | [Riwaq-Android.apk](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Android.apk) | Phones and tablets |
 | Debian and Ubuntu | [Riwaq-Linux.deb](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Linux.deb) | 64-bit |
 
-Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, so your system asks once before it opens. Only do this with a file you downloaded from this page. `SHA256SUMS.txt` in [the release](https://github.com/mirza-n-islam/riwaq/releases/latest) lets you check it.
+Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, so your system asks once before it opens. Only do this with a file you downloaded from this page. [The release page](https://github.com/mirza-n-islam/riwaq/releases/latest) shows the SHA-256 of every file if you want to check it.
 
 - **Windows:** in the blue box choose **More info**, then **Run anyway**.
 - **macOS:** drag Riwaq to Applications and open it once. When it is blocked, go to **System Settings, Privacy & Security**, scroll down and choose **Open Anyway**.
