@@ -14,7 +14,11 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Layout
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.StaticLayout
+import android.text.format.DateFormat
+import android.text.style.RelativeSizeSpan
 import android.text.TextPaint
 import android.util.Log
 import android.view.View
@@ -54,6 +58,13 @@ class Widget : AppWidgetProvider() {
             val dhikr = "dhikr" in k
             val clock = "clock" in k && h > 90 * d
             v.setViewVisibility(R.id.clock, if (clock) View.VISIBLE else View.GONE)
+            wish.hour12?.let { twelve ->
+                val f = SpannableString(if (twelve) "h:mm a" else "HH:mm")
+                if (twelve) f.setSpan(RelativeSizeSpan(.45f), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // the same for both, so the phone's own setting has no say
+                v.setCharSequence(R.id.clock, "setFormat12Hour", f)
+                v.setCharSequence(R.id.clock, "setFormat24Hour", f)
+            }
             v.setViewVisibility(R.id.dhikr, if (dhikr) View.VISIBLE else View.GONE)
             val words = wish.dhikrWords
             val said = wish.dhikrWord
@@ -96,7 +107,7 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
                 }
                 out += Line(it.optString("lab", it.getString("ref")), INTER, 11f, gap = 3f)
             }
-            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${hhmm(t)}", PLAYFAIR, 17f, gap = 7f) }
+            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${clock(t, wish.hour12 ?: !DateFormat.is24HourFormat(c))}", PLAYFAIR, 17f, gap = 7f) }
             "ramadan" -> Hijri.toRamadan(day, wish.adjust).let { (n, y) ->
                 out += Line(if (n == 0) "Ramadan $y" else if (n == 1) "1 day to Ramadan $y" else "$n days to Ramadan $y", INTER, 13f, gap = 6f)
             }

@@ -168,6 +168,8 @@ pub struct State {
     pub city: City,
     /// The weather widget in Fahrenheit instead of Celsius.
     pub fahrenheit: bool,
+    /// The clock and prayer times as 3:06 PM instead of 15:06.
+    pub hour12: bool,
     /// Follows the day on display 1 when not empty.
     pub slots: Vec<Slot>,
     pub shuffle: Shuffle,
@@ -198,6 +200,7 @@ impl Default for State {
             hijri_adjust: 0,
             city: City::default(),
             fahrenheit: false,
+            hour12: false,
             slots: vec![],
             shuffle: Shuffle::default(),
             moments: BTreeMap::new(),

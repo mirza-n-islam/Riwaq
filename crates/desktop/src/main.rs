@@ -128,6 +128,8 @@ struct Wish {
     city: City,
     #[serde(default)]
     fahrenheit: bool,
+    #[serde(default)]
+    hour12: bool,
     /// Minutes between two pictures, and the pictures that take turns.
     shuffle: Turns,
     /// Pictures for the parts of the day and for the days of the Islamic calendar.
@@ -163,6 +165,7 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         hijri_adjust: wish.hijri_adjust.clamp(-2, 2),
         city: wish.city,
         fahrenheit: wish.fahrenheit,
+        hour12: wish.hour12,
         slots: vec![],
         shuffle: Shuffle { every: wish.shuffle.every.min(7 * 24 * 60), pictures: files(wish.shuffle.pictures) },
         moments: named(wish.moments),

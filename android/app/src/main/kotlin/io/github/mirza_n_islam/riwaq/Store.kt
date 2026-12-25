@@ -84,6 +84,8 @@ class Wish(val json: JSONObject) {
     val adjust get() = json.optInt("adjust")
     val city get() = json.optString("city", "Dhaka")
     val fahrenheit get() = json.optBoolean("fahrenheit")
+    /** Null until it is chosen in Riwaq: then the clock follows the phone. */
+    val hour12: Boolean? get() = if (json.has("hour12")) json.optBoolean("hour12") else null
     val lat get() = json.optDouble("lat", 23.81)
     val lon get() = json.optDouble("lon", 90.41)
     /** How solid the widget's background is, 0 to 100. */

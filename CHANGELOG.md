@@ -6,6 +6,7 @@
 - Four dhikr that follow one another: SubhanAllah, Alhamdulillah, Allahu Akbar and Astaghfirullah. Turn off any you do not want.
 - Arabic, English letters, Bangla and both meanings under the counter, each on or off. The phone has the same.
 - The ayah or hadith of a mood can change every day, every hour or stay.
+- The clock and prayer times in 12 or 24 hours.
 - A cleaner wallpaper: notes such as "calculated" and the weather source are now only inside the app.
 
 ## 1.1.1, 25 December 2026

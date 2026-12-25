@@ -104,6 +104,7 @@ class RiwaqTest {
         assertEquals("arafah", on(2025, 6, 5)!!.first)
         assertEquals("white" to 1, Hijri.occasion(day, 0))
         assertEquals(listOf("fajr", "morning", "maghrib", "night"), Prayer.moments(day, 23.81, 90.41, 360).map { it.first })
+        assertEquals(listOf("12:05 AM", "12:00 PM", "3:06 PM", "15:06"), listOf(clock(5, true), clock(720, true), clock(906, true), clock(906, false)))
         assertEquals("06:37", hhmm(Prayer.moments(day, 23.81, 90.41, 360)[1].second))
     }
 
@@ -135,12 +136,18 @@ class RiwaqTest {
     @Test
     fun widgetTextFitsAndIsNeverCut() {
         for ((w, h) in listOf(900 to 700, 900 to 260, 420 to 420)) {
-            val (b, words) = Words(app, wish("clock", "hijri", "verse", "prayer", "ramadan", "note"), noon).draw(w, h)!!
+            val all = wish("clock", "hijri", "verse", "prayer", "ramadan", "note").apply { json.put("hour12", false) }
+            val (b, words) = Words(app, all, noon).draw(w, h)!!
             assertTrue("$w x $h gave ${b.height}", b.width == w && b.height <= h)
             assertTrue("Yusuf 12:86" in words && "Asr 15:41" in words && "calculated" !in words && "47 days to Ramadan 1448" in words)
             File("build/widget-$w-$h.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         assertNull(Words(app, Wish(JSONObject()), noon).draw(900, 700))
+        fun face(set: JSONObject.() -> Unit) = Widget.views(app, wish("clock").apply { json.set() }, 900, 400, noon)
+            .apply(app, null).findViewById<android.widget.TextClock>(R.id.clock).let { "${it.format12Hour} ${it.format24Hour}" }
+        assertEquals("h:mm a h:mm a", face { put("hour12", true) })
+        assertEquals("HH:mm HH:mm", face { put("hour12", false) })
+        assertEquals("h:mm HH:mm", face { })
         fun counter(vararg words: String) = Widget.views(app, Wish(JSONObject().put("on", true).put("dhikr", 5).put("kinds", JSONArray(listOf("dhikr"))).put("dhikrWords", JSONArray(words.toList()))), 900, 400, noon)
             .apply(app, null).findViewById<android.widget.TextView>(R.id.dhikr).text.toString()
         assertEquals("سبحان الله   5 of 33", counter())

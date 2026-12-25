@@ -3,7 +3,7 @@
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dn', 'dq', 'dw', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
+  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'tf', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dn', 'dq', 'dw', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
   const windows = navigator.userAgent.includes('Windows');
   const os = windows ? 'windows' : /Mac/.test(navigator.userAgent) ? 'macos' : 'linux';
   const base = windows ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
@@ -29,6 +29,7 @@
       verse: { mood: text.g, reference: text.ref }, texts: { every: s.ve, list: turns(s, v).map(x => ({ mood: x.g, reference: x.ref })) }, note: s.note, dhikr_turns: dhOn(s), dhikr_words: Object.keys(s.dw).filter(k => s.dw[k]), hijri_adjust: s.adj,
       city: { name: c[0], lat: c[1], lon: c[2] },
       fahrenheit: s.tu === 'f',
+      hour12: s.tf === '12',
       shuffle: s.way === 'list' ? { every: s.every, pictures: playIds(s) } : { every: 0, pictures: [] },
       moments: s.way === 'day' ? Object.fromEntries(Object.keys(PTN).map(k => [k, momIds(s, k)])) : {},
       seasons: s.t.cal ? Object.fromEntries(Object.keys(DAYS).filter(k => s.days[k] !== 0).map(k => [k, dayIds(k)])) : {},

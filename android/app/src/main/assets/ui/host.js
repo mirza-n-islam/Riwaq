@@ -1,7 +1,7 @@
 /* Connects the interface to the phone: saved settings, real dates, own pictures, the wallpaper and the home screen widget. */
 'use strict';
 (async () => {
-  const KEEP = ['theme', 'cu', 'accent', 'icon', 'shape', 'corners', 'density', 'heads', 'body', 'fav', 'rfav', 'on', 'target', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dn', 'dq', 'dw', 'wg', 'wz', 'wop', 'cols', 'city', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'visit', 'dt'];
+  const KEEP = ['theme', 'cu', 'accent', 'icon', 'shape', 'corners', 'density', 'heads', 'body', 'fav', 'rfav', 'on', 'target', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'tf', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dn', 'dq', 'dw', 'wg', 'wz', 'wop', 'cols', 'city', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'visit', 'dt'];
   const base = 'https://riwaq.local/lib/';
   const own = o => ({ id: o.id, title: o.title, cat: 'Your wallpapers', by: 'You', res: o.width + ' × ' + o.height, tags: 'yours', desc: 'A picture you added. It stays on this phone.', t: base + o.id + '-t.jpg', f: base + o.id + '-p.jpg', p: base + o.id + '-p.jpg', co: {}, cs: [], pal: [160, 40, 38, 40], own: true });
   const b = JSON.parse(Phone.boot());
@@ -14,7 +14,7 @@
   const wish = s => {
     const v = vlist(s), c = place(s);
     return {
-      on: !!s.t.widgets, kinds: Object.keys(s.wg).filter(k => s.wg[k]), size: s.wz, back: s.wop, verse: words(v[vidx(s, v.length)]), texts: turns(s, v).map(words), textEvery: s.ve, translation: true, note: s.note, dhikr: s.dk, dhikrWord: s.dn, dhikrTurns: dhOn(s), dhikrWords: Object.keys(s.dw).filter(k => s.dw[k]), adjust: s.adj, city: c[0], lat: c[1], lon: c[2], fahrenheit: s.tu === 'f',
+      on: !!s.t.widgets, kinds: Object.keys(s.wg).filter(k => s.wg[k]), size: s.wz, back: s.wop, verse: words(v[vidx(s, v.length)]), texts: turns(s, v).map(words), textEvery: s.ve, translation: true, note: s.note, dhikr: s.dk, dhikrWord: s.dn, dhikrTurns: dhOn(s), dhikrWords: Object.keys(s.dw).filter(k => s.dw[k]), adjust: s.adj, city: c[0], lat: c[1], lon: c[2], fahrenheit: s.tu === 'f', hour12: s.tf === '12',
       target: s.target, every: s.way === 'list' ? s.every : 0, turns: s.way === 'list' ? playIds(s) : [],
       moments: s.way === 'day' ? Object.fromEntries(Object.keys(PTN).map(k => [k, momIds(s, k)])) : {},
       seasons: s.t.cal ? Object.fromEntries(Object.keys(DAYS).filter(k => s.days[k] !== 0).map(k => [k, dayIds(k)])) : {},
@@ -23,7 +23,7 @@
   };
 
   window.RIWAQ_HOST = {
-    base: 'https://riwaq.local/', ui: b.ui, placed: b.placed, canSave: b.canSave, version: b.version, facts: null, sky: b.sky,
+    base: 'https://riwaq.local/', ui: b.ui, placed: b.placed, canSave: b.canSave, version: b.version, h12: b.h12, facts: null, sky: b.sky,
     /* the phone calls this when it has new weather, or could not get any */
     weather(w) { this.sky = w; if (app) app.setState({}); },
     refresh() {

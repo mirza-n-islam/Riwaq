@@ -35,3 +35,6 @@ const dhTurns=(s,S)=>DHK.map(k=>({label:DH[k].en,on:!!s.dq[k],pick:()=>S(p=>{con
 const dhikrWords=(s,S)=>[['ar','العربية'],['en',DH[s.dn].en],['me','Meaning'],['bn','বাংলা'],['mb','বাংলা অর্থ']].map(([k,label])=>({label,on:!!s.dw[k],pick:()=>S(p=>{const dw={...p.dw,[k]:p.dw[k]?0:1};return Object.values(dw).some(Boolean)?{dw}:{};})}));
 const vlist=s=>{const own=s.pin&&RL_.find(v=>v.id===s.pin);if(own)return[{...say(own,s),g:own.mood}];const l=[s.mood,s.mood2].filter(m=>MD[m]).flatMap(m=>MD[m].map(v=>({...say(v,s),g:m})));const f=s.vk==='both'?l:l.filter(v=>v.k===(s.vk==='ayah'?'Ayah':'Hadith'));return f.length?f:l;};
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+/* a time such as 15:06 as the person likes to read it */
+const TF=[['24','24-hour'],['12','12-hour']];
+const tt=(s,x)=>s.tf==='12'&&x?(x.slice(0,2)%12||12)+x.slice(2)+(x<'12'?' AM':' PM'):x;

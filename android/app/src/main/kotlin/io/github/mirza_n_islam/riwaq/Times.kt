@@ -121,6 +121,10 @@ class Hijri(val day: Int, val month: Int, val year: Int) {
     }
 }
 
+/** 15:06 or, with twelve hours, 3:06 PM. */
+fun clock(minute: Int, hour12: Boolean) =
+    if (hour12) "%d:%02d %s".format(Locale.ROOT, (minute / 60 + 11) % 12 + 1, minute % 60, if (minute < 720) "AM" else "PM") else hhmm(minute)
+
 fun hhmm(minute: Int) = "%02d:%02d".format(Locale.ROOT, minute / 60, minute % 60)
 
 fun longDate(d: LocalDate) =

@@ -79,13 +79,13 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             v
         }
         Kind::Clock => vec![
-            line(now.format("%H:%M").to_string(), Face::Display, 46, 105, false),
+            line(time(s, minute(now)), Face::Display, 46, 105, false),
             line(now.format("%A, %-d %B").to_string(), Face::Text, 14, 150, false),
         ],
         Kind::Hijri => vec![line(dates::hijri_label(day, s.hijri_adjust), Face::Strong, 18, 130, false)],
         Kind::Prayer => match next_prayer(s, now) {
             Some((n, t)) => vec![
-                line(format!("{n} {:02}:{:02}", t / 60, t % 60), Face::Strong, 18, 130, false),
+                line(format!("{n} {}", time(s, t)), Face::Strong, 18, 130, false),
                 small("Next prayer"),
             ],
             None => vec![],
@@ -124,6 +124,16 @@ fn sky(s: &State, w: &Weather) -> Vec<Line> {
         line(format!("{}, {} / {}", w.words(), d(w.high), d(w.low)), Face::Text, 14, 150, false),
         small(s.city.name.clone()),
     ]
+}
+
+/// Minutes after midnight, as the person likes to read them.
+fn time(s: &State, t: u16) -> String {
+    let (h, m) = (t / 60, t % 60);
+    if s.hour12 {
+        format!("{}:{m:02} {}", (h + 11) % 12 + 1, if h < 12 { "AM" } else { "PM" })
+    } else {
+        format!("{h:02}:{m:02}")
+    }
 }
 
 fn next_prayer(s: &State, now: &DateTime<Local>) -> Option<(&'static str, u16)> {
@@ -205,6 +215,12 @@ mod tests {
         let s = State { slots: vec![Slot { from: 780, path: "a".into() }], ..State::default() };
         assert_eq!(wait(&s, &at(12, 0, 0)), Some(3601));
         assert_eq!(wait(&s, &at(13, 0, 0)), Some(86401));
+    }
+    #[test]
+    fn the_clock_has_12_or_24_hours() {
+        let clock = |hour12, h, m| blocks(&State { hour12, ..with(Kind::Clock) }, "1", &at(h, m, 0))[0].lines[0].text.clone();
+        assert_eq!([clock(false, 0, 5), clock(false, 15, 6)], ["00:05", "15:06"]);
+        assert_eq!([clock(true, 0, 5), clock(true, 9, 30), clock(true, 12, 0), clock(true, 15, 6)], ["12:05 AM", "9:30 AM", "12:00 PM", "3:06 PM"]);
     }
     #[test]
     fn a_mood_brings_a_new_text_by_itself() {

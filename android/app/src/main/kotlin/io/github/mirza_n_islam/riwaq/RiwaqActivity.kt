@@ -147,7 +147,7 @@ class RiwaqActivity : Activity() {
     private inner class Bridge {
         @JavascriptInterface
         fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("sky", weather() ?: JSONObject.NULL).put("placed", Widget.ids(this@RiwaqActivity).isNotEmpty())
-            .put("canSave", Build.VERSION.SDK_INT >= 29).put("version", packageManager.getPackageInfo(packageName, 0).versionName).toString()
+            .put("h12", !android.text.format.DateFormat.is24HourFormat(this@RiwaqActivity)).put("canSave", Build.VERSION.SDK_INT >= 29).put("version", packageManager.getPackageInfo(packageName, 0).versionName).toString()
 
         @JavascriptInterface
         fun facts(adjust: Int, lat: Double, lon: Double): String {
