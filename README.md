@@ -4,6 +4,8 @@
 
 **A quieter place for your digital life.**
 
+[Download](#download) · [What you need](#what-you-need) · [Install](#install) · [First steps](#first-steps) · [Features](#what-it-does) · [Questions](#questions) · [Privacy](PRIVACY.md) · [Licence](#licence)
+
 A *riwaq* is the arcade around the courtyard of a mosque: a shaded, open place between the noise of the street and the prayer hall. This app tries to be that place on your screen.
 
 You look at your desktop and your phone many times a day. Riwaq gives that moment some calm, with peaceful Islamic wallpapers, an ayah or hadith that names its source, and small widgets such as the Hijri date and the next prayer. Tell it how you feel, and it finds a picture and words to match. Let it follow the day, and it moves from the light of Fajr to a quiet night.
@@ -26,11 +28,56 @@ https://github.com/user-attachments/assets/28f402c7-ded4-4167-9e98-27089e3585b3
 | Debian and Ubuntu | [Riwaq-Linux.deb](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Linux.deb) | 64-bit |
 | Other Linux | [Riwaq-Linux.AppImage](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-Linux.AppImage) | 64-bit |
 
+## What you need
+
+| | Windows | macOS | Android | Linux |
+| --- | --- | --- | --- | --- |
+| **System** | Windows 10 or 11, 64-bit | macOS 11 Big Sur or newer | Android 8 or newer | Ubuntu 22.04, Debian 12 or newer, or a similar system |
+| **Processor** | Intel or AMD | Apple or Intel | Any | Intel or AMD, 64-bit |
+| **Download** | About 100 MB | About 110 MB | About 50 MB | About 105 MB (.deb) or 180 MB (.AppImage) |
+| **Internet** | Not needed | Not needed | Not needed | Not needed |
+
+Internet is used for one thing only, the optional weather widget. On Windows, the installer adds Microsoft's WebView2 if your computer does not have it yet, and that step needs a connection. You do not need an account, a subscription or a strong graphics card.
+
+## Install
+
 Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, so your system asks once before it opens. Only do this with a file you downloaded from this page. [The release page](https://github.com/mirza-n-islam/riwaq/releases/latest) shows the SHA-256 of every file if you want to check it.
 
-- **Windows:** in the blue box choose **More info**, then **Run anyway**.
-- **macOS:** drag Riwaq to Applications and open it once. When it is blocked, go to **System Settings, Privacy & Security**, scroll down and choose **Open Anyway**.
-- **Android:** open the .apk and allow your browser or file manager to install apps when it asks.
+**Windows**
+
+1. Open `Riwaq-Windows-setup.exe`.
+2. If a blue box appears, choose **More info**, then **Run anyway**.
+3. Follow the installer, then open Riwaq from the Start menu.
+
+**macOS**
+
+1. Open `Riwaq-Mac.dmg` and drag Riwaq to **Applications**.
+2. Open Riwaq once. macOS blocks it the first time.
+3. Go to **System Settings, Privacy & Security**, scroll down and choose **Open Anyway**.
+
+**Android**
+
+1. Open `Riwaq-Android.apk` on your phone.
+2. Allow your browser or file manager to install apps when it asks.
+3. Open Riwaq. In **Settings, Widgets**, you can put the widget on your home screen.
+
+**Linux**
+
+- Debian and Ubuntu: `sudo apt install ./Riwaq-Linux.deb`
+- Other systems: `chmod +x Riwaq-Linux.AppImage`, then open it.
+
+**Update:** install the new version over the old one. Your wallpapers, favorites and settings stay.
+
+**Remove:** uninstall Riwaq the usual way for your system. On macOS and Linux, turn off **Start with the computer** in Settings first.
+
+## First steps
+
+1. **Choose a wallpaper.** Open Discover or Wallpapers, select a picture and choose **Apply Wallpaper**.
+2. **Say how you feel.** Moodboard finds pictures for your mood and color, with an ayah or hadith if you want one.
+3. **Add widgets.** In Widget Studio choose **Add a widget**, then drag it where you like. On a phone the switches are in **Settings, Widgets**.
+4. **Set your city.** It is in Settings, and prayer times and weather use it. Riwaq never asks for your location.
+5. **Choose a translation.** English or Bangla, in Reflections on a computer and in Settings on a phone.
+6. **Let it change by itself,** if you like: take turns through a group, or follow the day from Fajr to night.
 
 ## What it does
 
@@ -46,19 +93,37 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 - **Your own pictures.** Add them, and they stay on your device.
 - **Light.** On a computer the window closes completely, and only a small service that uses under 20 MB (measured on Linux) stays asleep behind it. On Android nothing stays running.
 
-No account and no tracking. Riwaq goes online for one thing only: when you turn on the weather widget, it asks [Open-Meteo.com](https://open-meteo.com) about once an hour. It sends the rough place of the city you chose, nothing about you.
+No account and no tracking. Riwaq goes online for one thing only: when you turn on the weather widget, it asks [Open-Meteo.com](https://open-meteo.com) about once an hour. It sends the rough place of the city you chose, nothing about you. More in [PRIVACY.md](PRIVACY.md).
 
 | Moodboard in Bangla | Widgets |
 | --- | --- |
-| ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date and an ayah on a wallpaper](docs/widgets.jpg) |
+| ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date, weather and an ayah on a wallpaper](docs/widgets.jpg) |
 | **Library** | **Themes** |
 | ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with its themes](docs/appearance.jpg) |
 
 ![Riwaq on Android: Discover, the Painted Light shelf and the moods](docs/phone.jpg)
 
+## Questions
+
+**Is it really free?** Yes. There are no ads, no paid parts and no account, and the code is open.
+
+**Will it slow my computer down?** It should not. A still wallpaper uses nothing after it is shown, and the window closes completely. Only a small service sleeps in the background.
+
+**Can I use my own pictures?** Yes. Choose **Add wallpaper**. They stay on your device.
+
+**Why does a prayer time differ from my mosque?** Riwaq calculates the times (University of Karachi method, Hanafi Asr), so they can differ by a few minutes. Follow your local announcement to start and end a fast.
+
+**Why is the Hijri date a day off?** Riwaq uses the calculated Umm al-Qura calendar. You can move the date by up to two days, in Reflections on a computer and in Settings on a phone.
+
+**The weather does not appear.** It needs a connection, and Riwaq hides weather that is more than three hours old. It tries again by itself.
+
+**I found a mistake in an ayah, hadith or translation.** Please [tell us](https://github.com/mirza-n-islam/riwaq/issues/new/choose) and name your source. These reports come first.
+
+More help is in [SUPPORT.md](SUPPORT.md).
+
 ## Status
 
-Version 1.1. It runs on Windows, macOS, Linux and Android. The Android app is tested automatically and needs trying on more phones, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues) if something looks wrong on yours. Next are a wallpaper creator, controls in the tray and menu bar, and later live wallpapers.
+Version 1.1.1, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next are a wallpaper creator, controls in the tray and menu bar, and later live wallpapers.
 
 ## How it is built
 

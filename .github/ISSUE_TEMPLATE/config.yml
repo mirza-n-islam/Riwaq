@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/mirza-n-islam/Riwaq/security/advisories/new
+    about: Please report it here, where only the owner can read it.
+  - name: Questions and answers
+    url: https://github.com/mirza-n-islam/Riwaq#questions
+    about: Installing, prayer times, Hijri dates and the weather widget.

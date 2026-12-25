@@ -1,0 +1,22 @@
+name: Problem
+description: Something does not work or looks wrong
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What did you do, what did you expect, and what happened instead? Bangla or English." }
+    validations: { required: true }
+  - type: dropdown
+    id: system
+    attributes: { label: System, options: [Windows, macOS, Android, Linux] }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: System version and device, placeholder: "Windows 11, or Android 14 on a Galaxy A54" }
+  - type: input
+    id: version
+    attributes: { label: Riwaq version, description: "It is in Settings, under About.", placeholder: "1.1.1" }
+    validations: { required: true }
+  - type: textarea
+    id: picture
+    attributes: { label: Screenshot, description: "Optional. Issues are public, so please hide anything personal." }
