@@ -55,7 +55,11 @@ jobs:
               cargo build --release -p riwaq-service --target $t-apple-darwin
               cp target/$t-apple-darwin/release/riwaq-service crates/desktop/bin/riwaq-service-$t-apple-darwin
             done
-            lipo -create -output crates/desktop/bin/riwaq-service-universal-apple-darwin crates/desktop/bin/riwaq-service-{aarch64,x86_64}-apple-darwin
+            app="crates/desktop/bin/Riwaq Service.app"
+            mkdir -p "$app/Contents/MacOS"
+            lipo -create -output "$app/Contents/MacOS/riwaq-service" crates/desktop/bin/riwaq-service-{aarch64,x86_64}-apple-darwin
+            sed "s/VERSION/$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)/" crates/desktop/service.plist > "$app/Contents/Info.plist"
+            codesign --force --sign - "$app"
             exit
           fi
           cargo build --release -p riwaq-service --target ${{ matrix.target }}
@@ -86,6 +90,7 @@ jobs:
         run: |
           hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/dmg" target/${{ matrix.target }}/release/bundle/dmg/*.dmg
           cp -R "$RUNNER_TEMP/dmg/Riwaq.app" /Applications/
+          codesign --verify --deep --strict /Applications/Riwaq.app
           tools/click.sh /Applications/Riwaq.app "$PWD/content/wallpapers/putra-f.jpg" "$RUNNER_TEMP/click"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

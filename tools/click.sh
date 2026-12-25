@@ -16,8 +16,10 @@ J
 count() { python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); print(c["word"], c["n"])' "$home/dhikr.json"; }
 is() { [ "$1" = "$2" ] || { echo "$3: expected $2, got $1"; screencapture -x "$out/failed.png"; cat "$home/status.json"; exit 1; }; }
 state true
-"$app/Contents/MacOS/riwaq-service" & pid=$!
-trap 'kill $pid 2>/dev/null || true' EXIT
+agent="$HOME/Library/LaunchAgents/Riwaq.plist"
+service="$app/Contents/Helpers/Riwaq Service.app/Contents/MacOS/riwaq-service"
+"$service" & pid=$!
+trap 'pkill -x riwaq-service || true' EXIT
 for _ in $(seq 40); do [ "$("$out/click" where $pid)" != none ] && break; sleep 0.5; done
 echo "Counter at $("$out/click" where $pid)"
 sleep 3; screencapture -x "$out/before.png"
@@ -26,13 +28,20 @@ front=$("$out/click" front); files=$(ls "$home/screen")
 is "$("$out/click" front)" "$front" "the program in front"
 is "$(ls "$home/screen")" "$files" "the wallpaper file"
 screencapture -x "$out/after.png"
+# a small picture in the log, to look at without a Mac
+sips -s format jpeg -s formatOptions 45 -Z 900 "$out/after.png" --out "$out/small.jpg" >/dev/null && echo "PICTURE $(base64 < "$out/small.jpg" | tr -d '\n')"
 "$out/click" tap $pid 29; is "$(count)" "hamd 1" "34 clicks"
 ps -o rss=,time= -p $pid | awk '{print "Memory " int($1 / 1024) " MB, processor " $2}'
+footprint $pid 2>/dev/null | grep -m1 -i footprint || true
+# as if 1.1.1 was replaced: its service still runs, and the Mac would start it from its old place
+sed -i '' 's/"version": *"[^"]*"/"version":"1.1.1"/' "$home/status.json"
+mkdir -p "$(dirname "$agent")"; echo "<string>$app/Contents/MacOS/riwaq-service</string>" > "$agent"
 open "$app"; sleep 8
 pgrep -x riwaq || { echo "the app did not open beside the service"; ps ax | grep -i riwaq; exit 1; }
 pkill -x riwaq
-# a small picture in the log, to look at without a Mac
-sips -s format jpeg -s formatOptions 45 -Z 900 "$out/after.png" --out "$out/small.jpg" >/dev/null && echo "PICTURE $(base64 < "$out/small.jpg" | tr -d '\n')"
+grep -q "Helpers/Riwaq Service.app" "$agent" || { echo "it would start from its old place"; exit 1; }
+rm "$agent"
+new=$(pgrep -x riwaq-service); [ "$new" != "$pid" ] || { echo "the old service still runs"; exit 1; }; pid=$new
 state false; sleep 3
 is "$("$out/click" where $pid)" none "after turning it off"
 state true; sleep 3

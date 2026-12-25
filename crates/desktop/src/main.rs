@@ -41,6 +41,7 @@ struct Shown {
 #[tauri::command]
 fn boot(window: tauri::WebviewWindow) -> Boot {
     let _ = own::purge();
+    after_update();
     if paths::state_file().exists() {
         start_service();
     }
@@ -267,7 +268,37 @@ fn usage(sys: tauri::State<'_, Mutex<System>>) -> Usage {
 
 fn service_file() -> PathBuf {
     let name = if cfg!(windows) { "riwaq-service.exe" } else { "riwaq-service" };
-    std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(name))).unwrap_or_else(|| name.into())
+    let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(PathBuf::from)) else { return name.into() };
+    // in Riwaq.app the service is an app of its own, see service.plist
+    let helper = dir.join("../Helpers/Riwaq Service.app/Contents/MacOS").join(name);
+    if cfg!(target_os = "macos") {
+        if let Ok(p) = helper.canonicalize() {
+            return p;
+        }
+    }
+    dir.join(name)
+}
+
+/// The service of an older version may still run after an update, and it does not know the new settings.
+/// On Windows the installer has stopped it already.
+fn after_update() {
+    let status: Status = state::read_json(&paths::status_file()).unwrap_or_default();
+    if status.pid != 0 && status.version != env!("CARGO_PKG_VERSION") {
+        let (mut sys, pid) = (System::new(), Pid::from_u32(status.pid));
+        sys.refresh_processes_specifics(ProcessesToUpdate::Some(&[pid]), true, ProcessRefreshKind::nothing());
+        if let Some(p) = sys.process(pid).filter(|p| p.name().to_string_lossy().contains("riwaq-service")) {
+            p.kill();
+            p.wait();
+        }
+    }
+    // up to 1.1.1 the service was in another place, where the Mac would look for it at the next start
+    #[cfg(target_os = "macos")]
+    if let (Some(home), Ok(l)) = (std::env::var_os("HOME"), launcher()) {
+        let agent = PathBuf::from(home).join("Library/LaunchAgents/Riwaq.plist");
+        if fs::read_to_string(agent).is_ok_and(|t| !t.contains(&*service_file().to_string_lossy())) {
+            let _ = l.enable();
+        }
+    }
 }
 
 /// Starting it twice is harmless: a second copy sees the first and leaves.

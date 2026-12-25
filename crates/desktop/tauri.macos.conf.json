@@ -1,0 +1,6 @@
+{
+  "bundle": {
+    "externalBin": [],
+    "macOS": { "files": { "Helpers/Riwaq Service.app": "bin/Riwaq Service.app" } }
+  }
+}

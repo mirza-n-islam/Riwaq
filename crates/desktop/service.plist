@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- The service is a small app inside Riwaq.app. Without a name of its own, macOS would take it for Riwaq itself
+     and not open the window while the dhikr counter is on the desktop. -->
+<plist version="1.0">
+<dict>
+  <key>CFBundleExecutable</key><string>riwaq-service</string>
+  <key>CFBundleIdentifier</key><string>io.github.mirza-n-islam.riwaq.service</string>
+  <key>CFBundleName</key><string>Riwaq Service</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleVersion</key><string>VERSION</string>
+  <key>LSMinimumSystemVersion</key><string>11.0</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
+</dict>
+</plist>
