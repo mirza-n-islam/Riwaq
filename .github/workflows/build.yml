@@ -71,8 +71,8 @@ jobs:
         shell: powershell
         run: tools/click.ps1 (Resolve-Path target/${{ matrix.target }}/release/riwaq-service.exe) (Resolve-Path content/wallpapers/putra-f.jpg) "$env:RUNNER_TEMP/click"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always() && runner.os == 'Windows'
-        with: { name: desktop-pictures, retention-days: 3, path: "${{ runner.temp }}/click/*.png" }
+        if: always() && runner.os != 'Linux'
+        with: { name: "desktop-pictures-${{ matrix.name }}", retention-days: 3, path: "${{ runner.temp }}/click/*.png" }
       - name: The weather source answers
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true
@@ -81,6 +81,12 @@ jobs:
         run: |
           npm install --global @tauri-apps/cli@2.13.1
           cd crates/desktop && tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+      - name: Counting on the Mac desktop
+        if: runner.os == 'macOS'
+        run: |
+          hdiutil attach -quiet -nobrowse -mountpoint "$RUNNER_TEMP/dmg" target/${{ matrix.target }}/release/bundle/dmg/*.dmg
+          cp -R "$RUNNER_TEMP/dmg/Riwaq.app" /Applications/
+          tools/click.sh /Applications/Riwaq.app "$PWD/content/wallpapers/putra-f.jpg" "$RUNNER_TEMP/click"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: riwaq-${{ matrix.target }}

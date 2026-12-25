@@ -135,7 +135,7 @@ fn build(list: Vec<Live>) {
 
 /// Gives the window its picture, size and place in one step, so nothing flickers.
 fn paint(h: HWND, l: &Live) {
-    let s = compose::sheet(&l.block, l.rect[2] as u32, l.rect[3] as u32);
+    let s = compose::sheet(&l.block, l.size[0], l.size[1]);
     let info = BITMAPINFO {
         bmiHeader: BITMAPINFOHEADER {
             biSize: size_of::<BITMAPINFOHEADER>() as u32,

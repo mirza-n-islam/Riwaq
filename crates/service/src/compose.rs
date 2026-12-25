@@ -161,7 +161,7 @@ impl Paper for RgbImage {
 }
 
 /// One widget alone. Each pixel is blue, green, red and how solid it is, with the colors already multiplied by the last.
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(target_os = "linux", allow(dead_code))]
 pub struct Sheet {
     pub x: i32,
     pub y: i32,
@@ -185,7 +185,7 @@ impl Paper for Sheet {
 }
 
 /// Draws one widget for a display of `w` by `h`, in the same place and size as it would have on the wallpaper.
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(target_os = "linux", allow(dead_code))]
 pub fn sheet(b: &Block, w: u32, h: u32) -> Sheet {
     let mut fs = fonts();
     let p = place_block(&mut fs, b, w as f32, h as f32);

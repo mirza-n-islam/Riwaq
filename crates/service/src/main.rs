@@ -37,6 +37,7 @@ fn main() -> Result<()> {
     let mut watch = notify::recommended_watcher(move |e: notify::Result<notify::Event>| {
         if e.is_ok_and(|e| !e.kind.is_access() && e.paths.iter().any(|p| p.ends_with("state.json") || p.ends_with("weather.json") || p.ends_with("dhikr.json"))) {
             let _ = tx.send(());
+            platform::wake();
         }
     })?;
     watch.watch(&paths::home(), RecursiveMode::NonRecursive)?;
@@ -49,14 +50,10 @@ fn main() -> Result<()> {
             return Ok(());
         }
         // Sleeping laptops lose track of long waits, so look at the clock again at least once an hour when one is due.
-        let r = match wait {
-            Some(s) => rx.recv_timeout(Duration::from_secs(s.min(3600))),
-            None => rx.recv().map_err(|_| RecvTimeoutError::Disconnected),
-        };
-        match r {
+        match platform::rest(&rx, wait.map(|s| Duration::from_secs(s.min(3600)))) {
             Ok(()) => {
                 // a slider sends many changes, take the last one
-                while rx.recv_timeout(Duration::from_millis(120)).is_ok() {}
+                while platform::rest(&rx, Some(Duration::from_millis(120))).is_ok() {}
             }
             Err(RecvTimeoutError::Timeout) => {}
             Err(RecvTimeoutError::Disconnected) => return Ok(()),
@@ -136,7 +133,7 @@ impl Service {
             let dim = !blocks.is_empty();
             // a counter that can be clicked has a window of its own, so counting never makes a new wallpaper
             let (own, blocks): (Vec<_>, Vec<_>) = blocks.into_iter().partition(|b| b.counts && platform::CLICKS);
-            live.extend(own.into_iter().map(|block| platform::Live { rect: x.rect, block }));
+            live.extend(own.into_iter().map(|block| platform::Live { rect: x.rect, size: [d.width, d.height], block }));
             let mut h = DefaultHasher::new();
             (src, fs::metadata(src).and_then(|m| m.modified()).ok(), d.width, d.height, s.fit, span.then(|| format!("{share:?}")), dim, &blocks).hash(&mut h);
             let key = h.finish();
