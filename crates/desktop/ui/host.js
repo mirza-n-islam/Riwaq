@@ -3,7 +3,7 @@
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dw', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
+  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dn', 'dq', 'dw', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
   const windows = navigator.userAgent.includes('Windows');
   const os = windows ? 'windows' : /Mac/.test(navigator.userAgent) ? 'macos' : 'linux';
   const base = windows ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
@@ -26,7 +26,7 @@
     return {
       running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn', pickthall: s.tl === 'pk',
       widgets: s.t.refl ? widgets : widgets.filter(w => w.kind !== 'verse'),
-      verse: { mood: text.g, reference: text.ref }, texts: { every: s.ve, list: turns(s, v).map(x => ({ mood: x.g, reference: x.ref })) }, note: s.note, dhikr_words: Object.keys(s.dw).filter(k => s.dw[k]), hijri_adjust: s.adj,
+      verse: { mood: text.g, reference: text.ref }, texts: { every: s.ve, list: turns(s, v).map(x => ({ mood: x.g, reference: x.ref })) }, note: s.note, dhikr_turns: dhOn(s), dhikr_words: Object.keys(s.dw).filter(k => s.dw[k]), hijri_adjust: s.adj,
       city: { name: c[0], lat: c[1], lon: c[2] },
       fahrenheit: s.tu === 'f',
       shuffle: s.way === 'list' ? { every: s.every, pictures: playIds(s) } : { every: 0, pictures: [] },
@@ -94,7 +94,7 @@
       dress(s);
       const skyOn = s.t.widgets && [s.wg, s.t.wper ? s.wg2 : {}].some(g => g.weather && g.weather.on);
       if (skyOn ? skyFor !== place(s)[0] : skyFor) this.look(s);
-      if (s.dk !== dhikr) { dhikr = s.dk; call('count', { n: dhikr }).catch(() => {}); }
+      if (s.dn + s.dk !== dhikr) { dhikr = s.dn + s.dk; call('count', { to: { word: s.dn, n: s.dk } }).catch(() => {}); }
       if (!!s.t.boot !== boot) { boot = !!s.t.boot; call('autostart', { on: boot }).catch(e => { boot = !boot; c.setState({ t: { ...c.state.t, boot: boot ? 1 : 0 } }); c.say('This could not be changed. ' + e); }); }
       const ui = JSON.stringify(Object.fromEntries(KEEP.map(k => [k, s[k]])));
       if (ui !== lastUi) { lastUi = ui; clearTimeout(uiTimer); uiTimer = setTimeout(() => call('save_ui', { ui: JSON.parse(ui) }).catch(e => c.say('Your settings could not be saved. ' + e)), 300); }
@@ -117,9 +117,9 @@
   if (!b.ui) window.RIWAQ_HOST.ui = { t: { boot: b.autostart ? 1 : 0 } };
   else window.RIWAQ_HOST.ui.t = { ...b.ui.t, boot: b.autostart ? 1 : 0 };
   // the counter may have been clicked on the desktop while this window was closed or behind others
-  if (window.RIWAQ_HOST.ui.dk) await call('count').then(n => { if (n) window.RIWAQ_HOST.ui.dk = n; });
+  await call('count').then(c => { if (c) Object.assign(window.RIWAQ_HOST.ui, { dn: c.word, dk: c.n }); });
   start();
-  window.addEventListener('focus', () => call('count').then(n => { if (n !== app.state.dk) { dhikr = n; app.setState({ dk: n }); } }, () => {}));
+  window.addEventListener('focus', () => call('count').then(c => { if (c && c.word + c.n !== dhikr) { dhikr = c.word + c.n; app.setState({ dn: c.word, dk: c.n }); } }, () => {}));
 
   setInterval(async () => {
     const s = app.state;

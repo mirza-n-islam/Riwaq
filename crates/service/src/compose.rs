@@ -338,7 +338,7 @@ mod tests {
     use super::*;
     #[test]
     fn a_widget_alone_looks_as_it_does_on_the_wallpaper() {
-        let b = Block { x: 500, y: 300, align: Side::Center, panel: 60, scale: 140, font: Font::Classic, lines: crate::plan::dhikr(12, &["ar".into(), "en".into(), "bn".into()]), counts: true };
+        let b = Block { x: 500, y: 300, align: Side::Center, panel: 60, scale: 140, font: Font::Classic, lines: crate::plan::dhikr(&Default::default(), &["ar".into(), "en".into(), "me".into(), "bn".into(), "mb".into()]), counts: true };
         let ground = RgbImage::from_pixel(1920, 1080, image::Rgb([90, 120, 140]));
         let (mut whole, mut parts) = (ground.clone(), ground);
         write_blocks(&mut whole, std::slice::from_ref(&b));

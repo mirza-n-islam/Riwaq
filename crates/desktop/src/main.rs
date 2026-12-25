@@ -7,6 +7,7 @@ mod system;
 
 use own::Own;
 use riwaq_core::{
+    dhikr::Count,
     paths,
     state::{self, City, Fit, Item, Shuffle, Texts, Verse},
     weather::Weather,
@@ -68,13 +69,13 @@ fn ui_file() -> PathBuf {
     paths::home().join("window.json")
 }
 
-/// Sets the dhikr counter when `n` is given, and says where it is. It can also be counted on the desktop itself.
+/// Sets the dhikr counter when `to` is given, and says where it is. It can also be counted on the desktop itself.
 #[tauri::command]
-fn count(n: Option<u8>) -> Answer<u8> {
-    if let Some(n) = n {
-        state::set_count(n).map_err(say)?;
+fn count(to: Option<Count>) -> Answer<Option<Count>> {
+    if let Some(c) = to {
+        c.save().map_err(say)?;
     }
-    Ok(state::count())
+    Ok(Count::load())
 }
 
 #[tauri::command]
@@ -121,6 +122,7 @@ struct Wish {
     #[serde(default)]
     texts: Texts,
     note: String,
+    dhikr_turns: Vec<String>,
     dhikr_words: Vec<String>,
     hijri_adjust: i8,
     city: City,
@@ -156,6 +158,7 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         verse: wish.verse,
         texts: wish.texts,
         note: wish.note.chars().take(80).collect(),
+        dhikr_turns: wish.dhikr_turns,
         dhikr_words: wish.dhikr_words,
         hijri_adjust: wish.hijri_adjust.clamp(-2, 2),
         city: wish.city,

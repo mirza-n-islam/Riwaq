@@ -160,7 +160,9 @@ pub struct State {
     pub verse: Verse,
     pub texts: Texts,
     pub note: String,
-    /// The words under the dhikr counter: "ar", "en" and "bn".
+    /// What the dhikr counter goes through, by the keys in `dhikr`.
+    pub dhikr_turns: Vec<String>,
+    /// The words under the dhikr counter: "ar", "en", "me" for the meaning, "bn", and "mb" for the meaning in Bangla.
     pub dhikr_words: Vec<String>,
     pub hijri_adjust: i8,
     pub city: City,
@@ -191,6 +193,7 @@ impl Default for State {
             verse: Verse::default(),
             texts: Texts::default(),
             note: String::new(),
+            dhikr_turns: crate::dhikr::keys(),
             dhikr_words: vec!["ar".into()],
             hijri_adjust: 0,
             city: City::default(),
@@ -286,18 +289,6 @@ pub struct Status {
     pub version: String,
     pub displays: Vec<Display>,
     pub error: Option<String>,
-}
-
-/// The dhikr counter, 0 to 33.
-pub fn count() -> u8 {
-    read_json(&paths::dhikr_file()).unwrap_or(0).min(33)
-}
-pub fn set_count(n: u8) -> Result<()> {
-    write_json(&paths::dhikr_file(), &n.min(33))
-}
-/// One more. After 33 it begins again at 1.
-pub fn count_one(n: u8) -> u8 {
-    n % 33 + 1
 }
 
 pub fn read_json<T: for<'a> Deserialize<'a>>(p: &Path) -> Result<T> {

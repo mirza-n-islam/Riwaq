@@ -2,7 +2,7 @@
 //! It sleeps in its message loop, so it costs nothing between two clicks.
 use super::Live;
 use crate::{compose, plan};
-use riwaq_core::state;
+use riwaq_core::{dhikr::Count, State};
 use std::{
     cell::RefCell,
     ffi::c_void,
@@ -95,13 +95,14 @@ extern "system" fn counter(h: HWND, msg: u32, a: WPARAM, b: LPARAM) -> LRESULT {
 }
 
 fn count() {
-    let n = state::count_one(state::count());
-    if state::set_count(n).is_err() {
+    let s = State::load().unwrap_or_default();
+    let c = Count::load().unwrap_or_default().next(&s.dhikr_turns);
+    if c.save().is_err() {
         return;
     }
-    SHOWN.with_borrow_mut(|s| {
-        for (h, l) in s {
-            l.block.lines[0] = plan::counted(n);
+    SHOWN.with_borrow_mut(|shown| {
+        for (h, l) in shown {
+            l.block.lines = plan::dhikr(&c, &s.dhikr_words);
             paint(*h, l);
         }
     });

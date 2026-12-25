@@ -56,9 +56,11 @@ class Widget : AppWidgetProvider() {
             v.setViewVisibility(R.id.clock, if (clock) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.dhikr, if (dhikr) View.VISIBLE else View.GONE)
             val words = wish.dhikrWords
-            val under = listOfNotNull("SubhanAllah".takeIf { "en" in words }, "সুবহানাল্লাহ".takeIf { "bn" in words }).joinToString("  ·  ")
-            v.setTextViewText(R.id.dhikr, listOf((if ("ar" in words) "سبحان الله   " else "") + "${wish.dhikr} of 33", under).filter { it.isNotEmpty() }.joinToString("\n"))
-            val room = h - (if (clock) 58 * d else 0f).toInt() - (if (!dhikr) 0f else if (under.isEmpty()) 48 * d else 68 * d).toInt()
+            val said = wish.dhikrWord
+            val under = listOf(listOf("en" to said.en, "me" to said.meaning), listOf("bn" to said.bn, "mb" to said.meaningBn))
+                .map { l -> l.filter { it.first in words }.joinToString("  ·  ") { it.second } }.filter { it.isNotEmpty() }
+            v.setTextViewText(R.id.dhikr, (listOf((if ("ar" in words) "${said.ar}   " else "") + "${wish.dhikr} of ${Dhikr.EACH}") + under).joinToString("\n"))
+            val room = h - (if (clock) 58 * d else 0f).toInt() - (if (dhikr) (48 + 20 * under.size) * d else 0f).toInt()
             v.setInt(R.id.root, "setBackgroundResource", when (wish.back) { in 0..15 -> R.drawable.widget_clear; in 16..42 -> R.drawable.widget_light; in 43..70 -> R.drawable.widget_back; else -> R.drawable.widget_solid })
             val text = Words(c, wish, now).draw(w, room)
             v.setViewVisibility(R.id.text, if (text == null) View.GONE else View.VISIBLE)

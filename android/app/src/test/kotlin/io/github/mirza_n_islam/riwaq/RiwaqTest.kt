@@ -144,7 +144,7 @@ class RiwaqTest {
         fun counter(vararg words: String) = Widget.views(app, Wish(JSONObject().put("on", true).put("dhikr", 5).put("kinds", JSONArray(listOf("dhikr"))).put("dhikrWords", JSONArray(words.toList()))), 900, 400, noon)
             .apply(app, null).findViewById<android.widget.TextView>(R.id.dhikr).text.toString()
         assertEquals("سبحان الله   5 of 33", counter())
-        assertEquals("سبحان الله   5 of 33\nSubhanAllah  ·  সুবহানাল্লাহ", counter("ar", "en", "bn"))
+        assertEquals("سبحان الله   5 of 33\nSubhanAllah  ·  Glory be to Allah\nসুবহানাল্লাহ", counter("ar", "en", "me", "bn"))
         assertEquals("5 of 33\nসুবহানাল্লাহ", counter("bn"))
     }
 
@@ -200,15 +200,17 @@ class RiwaqTest {
     }
 
     @Test
-    fun dhikrStartsAgainAfter33() {
+    fun after33TheNextDhikrComes() {
         val s = Store(app)
         s.ui = """{"dk":32}"""
         s.wish = wish("dhikr")
         s.countDhikr()
-        assertEquals(33, s.wish.dhikr)
+        assertEquals("hamd 0", "${s.wish.dhikrWord} ${s.wish.dhikr}")
         s.countDhikr()
-        assertEquals(1, s.wish.dhikr)
-        assertEquals(1, JSONObject(s.ui!!).getInt("dk"))
+        val ui = JSONObject(s.ui!!)
+        assertEquals("hamd 1", "${ui.getString("dn")} ${ui.getInt("dk")}")
+        repeat(33 * 3) { s.countDhikr() }
+        assertEquals("subhan 1", "${s.wish.dhikrWord} ${s.wish.dhikr}")
     }
 
     @Test

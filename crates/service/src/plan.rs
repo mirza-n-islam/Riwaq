@@ -1,7 +1,7 @@
 //! Turns the settings and the current time into words on the screen, and says when to look again.
 use crate::compose::{Block, Face, Line};
 use chrono::{DateTime, Local, NaiveDate, Timelike};
-use riwaq_core::{dates, prayer, state::{self, Align, Kind}, texts::{self, Tongue}, weather::{degrees, Weather}, State};
+use riwaq_core::{dates, dhikr::{Count, EACH}, prayer, state::{Align, Kind}, texts::{self, Tongue}, weather::{degrees, Weather}, State};
 
 /// Seconds between two tries when the weather could not be fetched.
 pub const RETRY: i64 = 900;
@@ -97,25 +97,24 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
                 small(format!("to Ramadan {y}")),
             ],
         },
-        Kind::Dhikr => dhikr(state::count(), &s.dhikr_words),
+        Kind::Dhikr => dhikr(&Count::load().unwrap_or_default(), &s.dhikr_words),
         Kind::Weather => Weather::load().filter(|w| w.shows(&s.city, now.timestamp())).map(|w| sky(s, &w)).unwrap_or_default(),
         Kind::Note if s.note.trim().is_empty() => vec![],
         Kind::Note => vec![line(s.note.trim(), Face::Text, 17, 150, false)],
     }
 }
 
-pub fn counted(n: u8) -> Line {
-    line(format!("{n} of 33"), Face::Strong, 18, 130, false)
-}
-
-pub fn dhikr(n: u8, words: &[String]) -> Vec<Line> {
+pub fn dhikr(c: &Count, words: &[String]) -> Vec<Line> {
+    let [ar, en, me, bn, mb] = c.words();
     let word = |w: &String| match w.as_str() {
-        "ar" => Some(line("سبحان الله", Face::Arabic, 14, 170, false)),
-        "en" => Some(line("SubhanAllah", Face::Text, 14, 150, false)),
-        "bn" => Some(line("সুবহানাল্লাহ", Face::Bangla, 15, 165, false)),
+        "ar" => Some(line(ar, Face::Arabic, 14, 170, false)),
+        "en" => Some(line(en, Face::Text, 14, 150, false)),
+        "me" => Some(line(me, Face::Text, 11, 150, true)),
+        "bn" => Some(line(bn, Face::Bangla, 15, 165, false)),
+        "mb" => Some(line(mb, Face::Bangla, 12, 165, true)),
         _ => None,
     };
-    std::iter::once(counted(n)).chain(words.iter().filter_map(word)).collect()
+    std::iter::once(line(format!("{} of {EACH}", c.n), Face::Strong, 18, 130, false)).chain(words.iter().filter_map(word)).collect()
 }
 
 fn sky(s: &State, w: &Weather) -> Vec<Line> {

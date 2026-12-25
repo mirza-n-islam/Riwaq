@@ -28,7 +28,7 @@ function Shot($name) {
   $i = New-Object Drawing.Bitmap $b.Width, $b.Height
   $g = [Drawing.Graphics]::FromImage($i); $g.CopyFromScreen($b.Location, [Drawing.Point]::Empty, $b.Size); $i.Save("$out\$name.png"); $g.Dispose(); $i.Dispose()
 }
-function Count { if (Test-Path "$env:RIWAQ_HOME\dhikr.json") { [int](Get-Content "$env:RIWAQ_HOME\dhikr.json") } else { 0 } }
+function Count { $c = Get-Content -Raw "$env:RIWAQ_HOME\dhikr.json" | ConvertFrom-Json; "$($c.word) $($c.n)" }
 function Click($n) {
   $h = [Win]::FindWindow('RiwaqCounter', [NullString]::Value); $r = New-Object Win+R; [void][Win]::GetWindowRect($h, [ref]$r)
   $p = New-Object Win+P; $p.x = ($r.l + $r.r) / 2; $p.y = $r.t + 8
@@ -47,12 +47,12 @@ try {
   $files = (Get-ChildItem "$env:RIWAQ_HOME\screen").Name -join ' '
   $front = [Win]::GetForegroundWindow()
   Click 5
-  if ((Count) -ne 5) { throw "5 clicks counted $(Count)" }
+  if ((Count) -ne 'subhan 5') { throw "5 clicks counted $(Count)" }
   if ([Win]::GetForegroundWindow() -ne $front) { throw 'the click took the keyboard' }
   if (((Get-ChildItem "$env:RIWAQ_HOME\screen").Name -join ' ') -ne $files) { throw 'counting made a new wallpaper' }
   Shot 'after'
   $shell.ToggleDesktop(); Start-Sleep 2; Shot 'show-desktop'; Click 29
-  if ((Count) -ne 1) { throw "34 clicks should begin again at 1, not $(Count)" }
+  if ((Count) -ne 'hamd 1') { throw "after 34 clicks it should be the second dhikr, not $(Count)" }
   $p.Refresh(); "Memory $([math]::Round($p.PrivateMemorySize64 / 1MB, 1)) MB, processor $([math]::Round($p.TotalProcessorTime.TotalSeconds, 2)) s"
   $state.widgets_on = $false; [IO.File]::WriteAllText("$env:RIWAQ_HOME\state.json", ($state | ConvertTo-Json -Depth 5)); Start-Sleep 3
   if ([Win]::FindWindow('RiwaqCounter', [NullString]::Value) -ne 0) { throw 'the counter stayed after it was turned off' }

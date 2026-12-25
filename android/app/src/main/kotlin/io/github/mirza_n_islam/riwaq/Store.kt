@@ -47,9 +47,9 @@ class Store(private val context: Context) {
     /** Counts one dhikr. The interface's own copy is kept in step, since both show it. */
     fun countDhikr() {
         val w = wish.json
-        val n = w.optInt("dhikr") % 33 + 1
-        wish = Wish(w.put("dhikr", n))
-        ui?.let { ui = JSONObject(it).put("dk", n).toString() }
+        val (d, n) = Dhikr.next(wish.dhikrWord, wish.dhikr, wish.dhikrTurns)
+        wish = Wish(w.put("dhikr", n).put("dhikrWord", d.name))
+        ui?.let { ui = JSONObject(it).put("dk", n).put("dn", d.name).toString() }
     }
 
     /** The picture for a wallpaper id, or null if there is none. */
@@ -77,6 +77,8 @@ class Wish(val json: JSONObject) {
     val translation get() = json.optBoolean("translation", true)
     val note get() = json.optString("note")
     val dhikr get() = json.optInt("dhikr")
+    val dhikrWord get() = Dhikr.of(json.optString("dhikrWord"))
+    val dhikrTurns get() = json.optJSONArray("dhikrTurns").names().map { Dhikr.of(it) }.ifEmpty { Dhikr.entries }
     /** The words beside the dhikr counter: ar, en and bn. */
     val dhikrWords get() = json.optJSONArray("dhikrWords").names().ifEmpty { listOf("ar") }
     val adjust get() = json.optInt("adjust")
