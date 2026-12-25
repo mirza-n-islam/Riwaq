@@ -330,3 +330,31 @@ fn panel(px: &mut impl Paper, x: f32, y: f32, w: f32, h: f32, r: f32, solid: f32
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn a_widget_alone_looks_as_it_does_on_the_wallpaper() {
+        let b = Block { x: 500, y: 300, align: Side::Center, panel: 60, scale: 140, font: Font::Classic, lines: crate::plan::dhikr(12), counts: true };
+        let ground = RgbImage::from_pixel(1920, 1080, image::Rgb([90, 120, 140]));
+        let (mut whole, mut parts) = (ground.clone(), ground);
+        write_blocks(&mut whole, std::slice::from_ref(&b));
+        let s = sheet(&b, 1920, 1080);
+        for (i, p) in s.px.chunks(4).enumerate() {
+            let (x, y) = (s.x as u32 + i as u32 % s.w, s.y as u32 + i as u32 / s.w);
+            let q = parts.get_pixel_mut(x, y);
+            for c in 0..3 {
+                q[c] = (p[2 - c] as u32 + q[c] as u32 * (255 - p[3] as u32) / 255).min(255) as u8;
+            }
+        }
+        if let Some(d) = std::env::var_os("RIWAQ_SHOTS") {
+            whole.save(Path::new(&d).join("whole.png")).unwrap();
+            parts.save(Path::new(&d).join("parts.png")).unwrap();
+        }
+        // a line of letters may sit one pixel apart, so its edges can differ
+        let far = whole.pixels().zip(parts.pixels()).filter(|(a, b)| (0..3).any(|c| a[c].abs_diff(b[c]) > 60)).count();
+        assert!(far < 1200, "{far} pixels differ");
+        assert!(s.px.chunks(4).all(|p| p[3] > 0), "a click would fall through");
+    }
+}
