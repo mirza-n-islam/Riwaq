@@ -1,7 +1,7 @@
 //! Turns the settings and the current time into words on the screen, and says when to look again.
 use crate::compose::{Block, Face, Line};
 use chrono::{DateTime, Local, NaiveDate, Timelike};
-use riwaq_core::{dates, dhikr::{Count, EACH}, prayer, state::{Align, Kind}, texts::{self, Tongue}, weather::{degrees, Weather}, State};
+use riwaq_core::{dates, dhikr::Count, prayer, state::{Align, Kind}, texts::{self, Tongue}, weather::{degrees, Weather}, State};
 
 /// Seconds between two tries when the weather could not be fetched.
 pub const RETRY: i64 = 900;
@@ -114,7 +114,7 @@ pub fn dhikr(c: &Count, words: &[String]) -> Vec<Line> {
         "mb" => Some(line(mb, Face::Bangla, 12, 165, true)),
         _ => None,
     };
-    std::iter::once(line(format!("{} of {EACH}", c.n), Face::Strong, 18, 130, false)).chain(words.iter().filter_map(word)).collect()
+    std::iter::once(line(format!("{} of {}", c.n, c.of()), Face::Strong, 18, 130, false)).chain(words.iter().filter_map(word)).collect()
 }
 
 fn sky(s: &State, w: &Weather) -> Vec<Line> {

@@ -59,7 +59,7 @@ class Widget : AppWidgetProvider() {
             val said = wish.dhikrWord
             val under = listOf(listOf("en" to said.en, "me" to said.meaning), listOf("bn" to said.bn, "mb" to said.meaningBn))
                 .map { l -> l.filter { it.first in words }.joinToString("  ·  ") { it.second } }.filter { it.isNotEmpty() }
-            v.setTextViewText(R.id.dhikr, (listOf((if ("ar" in words) "${said.ar}   " else "") + "${wish.dhikr} of ${Dhikr.EACH}") + under).joinToString("\n"))
+            v.setTextViewText(R.id.dhikr, (listOf((if ("ar" in words) "${said.ar}   " else "") + "${wish.dhikr} of ${said.times}") + under).joinToString("\n"))
             val room = h - (if (clock) 58 * d else 0f).toInt() - (if (dhikr) (48 + 20 * under.size) * d else 0f).toInt()
             v.setInt(R.id.root, "setBackgroundResource", when (wish.back) { in 0..15 -> R.drawable.widget_clear; in 16..42 -> R.drawable.widget_light; in 43..70 -> R.drawable.widget_back; else -> R.drawable.widget_solid })
             val text = Words(c, wish, now).draw(w, room)

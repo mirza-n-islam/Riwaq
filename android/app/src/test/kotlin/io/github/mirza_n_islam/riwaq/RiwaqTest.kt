@@ -209,7 +209,7 @@ class RiwaqTest {
         s.countDhikr()
         val ui = JSONObject(s.ui!!)
         assertEquals("hamd 1", "${ui.getString("dn")} ${ui.getInt("dk")}")
-        repeat(33 * 3) { s.countDhikr() }
+        repeat(33 * 3 + 1) { s.countDhikr() }
         assertEquals("subhan 1", "${s.wish.dhikrWord} ${s.wish.dhikr}")
     }
 

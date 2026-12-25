@@ -72,7 +72,7 @@ const common={s,n,is,t,o,sel,vars:vars(s),skin:'cd-'+s.cards,lg,lgb:s.icon?lg.bg
 moods:MN.map(m=>({n:m,on:m===s.mood,pick:()=>S({mood:m,mood2:s.mood2===m?'':s.mood2,vi:0,pin:null,bsel:null,blim:14})}))};
 return{app,s,S,w,n,vl,v,where,th,refl,cover,common,on:id=>where.length>0&&where.every(k=>nowId(s,k)===id)};}
 /* what the widgets say, for the preview of a screen */
-function faces(c){const{s}=c,f=facts(),t=hm(),np=f.pr.find(x=>x[1]>t)||f.pr[0]||['',''],hd=HOST?f.hd:f.hd+s.adj;return{clk:t,np:{n:np[0],t:np[1]},sky:sky(s),dh:DH[s.dn],today:f.date,ramd:HOST?f.ram:f.ram-s.adj,ramy:f.ramy,hToday:hd+' '+f.month+' '+f.year};}
+function faces(c){const{s}=c,f=facts(),t=hm(),np=f.pr.find(x=>x[1]>t)||f.pr[0]||['',''],hd=HOST?f.hd:f.hd+s.adj;return{clk:t,np:{n:np[0],t:np[1]},sky:sky(s),dh:DH[s.dn],dhN:dhOf(s),today:f.date,ramd:HOST?f.ram:f.ram-s.adj,ramy:f.ramy,hToday:hd+' '+f.month+' '+f.year};}
 const lay=z=>({al:z.al,font:z.font,lf:3+.094*z.x,ty:z.y/1000,tx:-z.x/10,tv:-z.y/10,k:z.sc/100,bgo:z.op/100});
 const arcs=v=>(v.ar.length>150?'ar3':v.ar.length>80?'ar2':'ar1')+(v.k==='Hadith'?' hd':'');
 const PAGES={};
