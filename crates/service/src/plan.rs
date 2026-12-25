@@ -82,11 +82,11 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
             line(now.format("%H:%M").to_string(), Face::Display, 46, 105, false),
             line(now.format("%A, %-d %B").to_string(), Face::Text, 14, 150, false),
         ],
-        Kind::Hijri => vec![line(dates::hijri_label(day, s.hijri_adjust), Face::Strong, 18, 130, false), small("Hijri date")],
+        Kind::Hijri => vec![line(dates::hijri_label(day, s.hijri_adjust), Face::Strong, 18, 130, false)],
         Kind::Prayer => match next_prayer(s, now) {
             Some((n, t)) => vec![
                 line(format!("{n} {:02}:{:02}", t / 60, t % 60), Face::Strong, 18, 130, false),
-                small(format!("Next prayer, {}, calculated", s.city.name)),
+                small("Next prayer"),
             ],
             None => vec![],
         },
@@ -97,15 +97,25 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
                 small(format!("to Ramadan {y}")),
             ],
         },
-        Kind::Dhikr => dhikr(state::count()),
+        Kind::Dhikr => dhikr(state::count(), &s.dhikr_words),
         Kind::Weather => Weather::load().filter(|w| w.shows(&s.city, now.timestamp())).map(|w| sky(s, &w)).unwrap_or_default(),
         Kind::Note if s.note.trim().is_empty() => vec![],
         Kind::Note => vec![line(s.note.trim(), Face::Text, 17, 150, false)],
     }
 }
 
-pub fn dhikr(n: u8) -> Vec<Line> {
-    vec![line(format!("{n} of 33"), Face::Strong, 18, 130, false), line("سبحان الله", Face::Arabic, 14, 170, false)]
+pub fn counted(n: u8) -> Line {
+    line(format!("{n} of 33"), Face::Strong, 18, 130, false)
+}
+
+pub fn dhikr(n: u8, words: &[String]) -> Vec<Line> {
+    let word = |w: &String| match w.as_str() {
+        "ar" => Some(line("سبحان الله", Face::Arabic, 14, 170, false)),
+        "en" => Some(line("SubhanAllah", Face::Text, 14, 150, false)),
+        "bn" => Some(line("সুবহানাল্লাহ", Face::Bangla, 15, 165, false)),
+        _ => None,
+    };
+    std::iter::once(counted(n)).chain(words.iter().filter_map(word)).collect()
 }
 
 fn sky(s: &State, w: &Weather) -> Vec<Line> {

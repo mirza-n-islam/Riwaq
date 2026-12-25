@@ -143,7 +143,7 @@ struct Laid {
 
 /// Something to write on: the wallpaper, or an empty sheet for a widget that has a window of its own.
 trait Paper {
-    /// The width and height of the paper itself.
+    /// The right and bottom edge.
     fn size(&self) -> (u32, u32);
     fn blend(&mut self, x: u32, y: u32, c: [u8; 3], a: f32);
 }
@@ -172,9 +172,11 @@ pub struct Sheet {
 
 impl Paper for Sheet {
     fn size(&self) -> (u32, u32) {
-        (self.w, self.h)
+        // it is drawn on with the places of the whole display, so everything lands where it would on the wallpaper
+        (self.x as u32 + self.w, self.y as u32 + self.h)
     }
     fn blend(&mut self, x: u32, y: u32, c: [u8; 3], a: f32) {
+        let (Some(x), Some(y)) = (x.checked_sub(self.x as u32), y.checked_sub(self.y as u32)) else { return };
         let i = ((y * self.w + x) * 4) as usize;
         for (p, v) in self.px[i..i + 4].iter_mut().zip([c[2], c[1], c[0], 255]) {
             *p = (*p as f32 * (1.0 - a) + v as f32 * a + 0.5) as u8;
@@ -192,7 +194,7 @@ pub fn sheet(b: &Block, w: u32, h: u32) -> Sheet {
     let mut s = Sheet { x: x as i32, y: y as i32, w: sw as u32, h: sh as u32, px: vec![] };
     // almost clear, not quite: Windows lets a click fall through a pixel that is fully clear
     s.px = [0, 0, 0, 1].repeat((s.w * s.h) as usize);
-    write_block(&mut s, &mut fs, &mut SwashCache::new(), b, Placed { x: p.x - x, y: p.y - y, ..p }, w as f32);
+    write_block(&mut s, &mut fs, &mut SwashCache::new(), b, p, w as f32);
     s
 }
 
@@ -336,7 +338,7 @@ mod tests {
     use super::*;
     #[test]
     fn a_widget_alone_looks_as_it_does_on_the_wallpaper() {
-        let b = Block { x: 500, y: 300, align: Side::Center, panel: 60, scale: 140, font: Font::Classic, lines: crate::plan::dhikr(12), counts: true };
+        let b = Block { x: 500, y: 300, align: Side::Center, panel: 60, scale: 140, font: Font::Classic, lines: crate::plan::dhikr(12, &["ar".into(), "en".into(), "bn".into()]), counts: true };
         let ground = RgbImage::from_pixel(1920, 1080, image::Rgb([90, 120, 140]));
         let (mut whole, mut parts) = (ground.clone(), ground);
         write_blocks(&mut whole, std::slice::from_ref(&b));
@@ -352,9 +354,8 @@ mod tests {
             whole.save(Path::new(&d).join("whole.png")).unwrap();
             parts.save(Path::new(&d).join("parts.png")).unwrap();
         }
-        // a line of letters may sit one pixel apart, so its edges can differ
-        let far = whole.pixels().zip(parts.pixels()).filter(|(a, b)| (0..3).any(|c| a[c].abs_diff(b[c]) > 60)).count();
-        assert!(far < 1200, "{far} pixels differ");
+        let far = whole.pixels().zip(parts.pixels()).filter(|(a, b)| (0..3).any(|c| a[c].abs_diff(b[c]) > 8)).count();
+        assert!(far == 0, "{far} pixels differ");
         assert!(s.px.chunks(4).all(|p| p[3] > 0), "a click would fall through");
     }
 }

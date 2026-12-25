@@ -55,8 +55,10 @@ class Widget : AppWidgetProvider() {
             val clock = "clock" in k && h > 90 * d
             v.setViewVisibility(R.id.clock, if (clock) View.VISIBLE else View.GONE)
             v.setViewVisibility(R.id.dhikr, if (dhikr) View.VISIBLE else View.GONE)
-            v.setTextViewText(R.id.dhikr, "سبحان الله   ${wish.dhikr} of 33")
-            val room = h - (if (clock) 58 * d else 0f).toInt() - (if (dhikr) 48 * d else 0f).toInt()
+            val words = wish.dhikrWords
+            val under = listOfNotNull("SubhanAllah".takeIf { "en" in words }, "সুবহানাল্লাহ".takeIf { "bn" in words }).joinToString("  ·  ")
+            v.setTextViewText(R.id.dhikr, listOf((if ("ar" in words) "سبحان الله   " else "") + "${wish.dhikr} of 33", under).filter { it.isNotEmpty() }.joinToString("\n"))
+            val room = h - (if (clock) 58 * d else 0f).toInt() - (if (!dhikr) 0f else if (under.isEmpty()) 48 * d else 68 * d).toInt()
             v.setInt(R.id.root, "setBackgroundResource", when (wish.back) { in 0..15 -> R.drawable.widget_clear; in 16..42 -> R.drawable.widget_light; in 43..70 -> R.drawable.widget_back; else -> R.drawable.widget_solid })
             val text = Words(c, wish, now).draw(w, room)
             v.setViewVisibility(R.id.text, if (text == null) View.GONE else View.VISIBLE)
@@ -92,7 +94,7 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
                 }
                 out += Line(it.optString("lab", it.getString("ref")), INTER, 11f, gap = 3f)
             }
-            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${hhmm(t)}, ${wish.city}, calculated", PLAYFAIR, 17f, gap = 7f) }
+            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${hhmm(t)}", PLAYFAIR, 17f, gap = 7f) }
             "ramadan" -> Hijri.toRamadan(day, wish.adjust).let { (n, y) ->
                 out += Line(if (n == 0) "Ramadan $y" else if (n == 1) "1 day to Ramadan $y" else "$n days to Ramadan $y", INTER, 13f, gap = 6f)
             }

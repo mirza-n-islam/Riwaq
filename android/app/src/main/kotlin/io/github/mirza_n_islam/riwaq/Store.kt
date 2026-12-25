@@ -77,6 +77,8 @@ class Wish(val json: JSONObject) {
     val translation get() = json.optBoolean("translation", true)
     val note get() = json.optString("note")
     val dhikr get() = json.optInt("dhikr")
+    /** The words beside the dhikr counter: ar, en and bn. */
+    val dhikrWords get() = json.optJSONArray("dhikrWords").names().ifEmpty { listOf("ar") }
     val adjust get() = json.optInt("adjust")
     val city get() = json.optString("city", "Dhaka")
     val fahrenheit get() = json.optBoolean("fahrenheit")

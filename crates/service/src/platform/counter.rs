@@ -101,7 +101,7 @@ fn count() {
     }
     SHOWN.with_borrow_mut(|s| {
         for (h, l) in s {
-            l.block.lines = plan::dhikr(n);
+            l.block.lines[0] = plan::counted(n);
             paint(*h, l);
         }
     });

@@ -25,5 +25,7 @@ const inTongue=(v,s)=>s.tl==='bn'&&v.bn?{...v,en:v.bn,src:v.srcb||v.src,lab:rf(v
 const TL0=typeof navigator!=='undefined'&&/^bn/.test(navigator.language)?'bn':'en';
 /* a mood brings a new text by itself, by the clock alone, so the wallpaper service and the phone's widget reach the same one */
 const turnNo=s=>s.ve?Math.floor((Date.now()/6e4-new Date().getTimezoneOffset())/s.ve):0,vidx=(s,n)=>((s.vi+turnNo(s))%n+n)%n,VE=[[1440,'Every day'],[60,'Every hour'],[0,'Stay']];
+/* the words under the dhikr counter. One always stays */
+const dhikrWords=(s,S)=>[['ar','العربية'],['en','English'],['bn','বাংলা']].map(([k,label])=>({label,on:!!s.dw[k],pick:()=>S(p=>{const dw={...p.dw,[k]:p.dw[k]?0:1};return dw.ar||dw.en||dw.bn?{dw}:{};})}));
 const vlist=s=>{const own=s.pin&&RL_.find(v=>v.id===s.pin);if(own)return[{...say(own,s),g:own.mood}];const l=[s.mood,s.mood2].filter(m=>MD[m]).flatMap(m=>MD[m].map(v=>({...say(v,s),g:m})));const f=s.vk==='both'?l:l.filter(v=>v.k===(s.vk==='ayah'?'Ayah':'Hadith'));return f.length?f:l;};
 const hm=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};

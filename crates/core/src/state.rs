@@ -160,6 +160,8 @@ pub struct State {
     pub verse: Verse,
     pub texts: Texts,
     pub note: String,
+    /// The words under the dhikr counter: "ar", "en" and "bn".
+    pub dhikr_words: Vec<String>,
     pub hijri_adjust: i8,
     pub city: City,
     /// The weather widget in Fahrenheit instead of Celsius.
@@ -189,6 +191,7 @@ impl Default for State {
             verse: Verse::default(),
             texts: Texts::default(),
             note: String::new(),
+            dhikr_words: vec!["ar".into()],
             hijri_adjust: 0,
             city: City::default(),
             fahrenheit: false,

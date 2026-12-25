@@ -137,11 +137,15 @@ class RiwaqTest {
         for ((w, h) in listOf(900 to 700, 900 to 260, 420 to 420)) {
             val (b, words) = Words(app, wish("clock", "hijri", "verse", "prayer", "ramadan", "note"), noon).draw(w, h)!!
             assertTrue("$w x $h gave ${b.height}", b.width == w && b.height <= h)
-            assertTrue("Yusuf 12:86" in words && "Asr 15:41, Dhaka" in words && "47 days to Ramadan 1448" in words)
+            assertTrue("Yusuf 12:86" in words && "Asr 15:41" in words && "calculated" !in words && "47 days to Ramadan 1448" in words)
             File("build/widget-$w-$h.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         assertNull(Words(app, Wish(JSONObject()), noon).draw(900, 700))
-        assertNotNull(Widget.views(app, wish("dhikr"), 900, 400, noon).apply(app, null))
+        fun counter(vararg words: String) = Widget.views(app, Wish(JSONObject().put("on", true).put("dhikr", 5).put("kinds", JSONArray(listOf("dhikr"))).put("dhikrWords", JSONArray(words.toList()))), 900, 400, noon)
+            .apply(app, null).findViewById<android.widget.TextView>(R.id.dhikr).text.toString()
+        assertEquals("سبحان الله   5 of 33", counter())
+        assertEquals("سبحان الله   5 of 33\nSubhanAllah  ·  সুবহানাল্লাহ", counter("ar", "en", "bn"))
+        assertEquals("5 of 33\nসুবহানাল্লাহ", counter("bn"))
     }
 
     @Test

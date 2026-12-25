@@ -121,6 +121,7 @@ struct Wish {
     #[serde(default)]
     texts: Texts,
     note: String,
+    dhikr_words: Vec<String>,
     hijri_adjust: i8,
     city: City,
     #[serde(default)]
@@ -155,6 +156,7 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         verse: wish.verse,
         texts: wish.texts,
         note: wish.note.chars().take(80).collect(),
+        dhikr_words: wish.dhikr_words,
         hijri_adjust: wish.hijri_adjust.clamp(-2, 2),
         city: wish.city,
         fahrenheit: wish.fahrenheit,
