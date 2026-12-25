@@ -119,6 +119,14 @@ impl Default for Verse {
     }
 }
 
+/// The texts of a mood when they take turns, a new one every `every` minutes. Empty when one text stays.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Texts {
+    pub every: u32,
+    pub list: Vec<Verse>,
+}
+
 /// A wallpaper that starts at `from`, in minutes after midnight.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Slot {
@@ -150,8 +158,8 @@ pub struct State {
     pub pickthall: bool,
     pub widgets: Vec<Item>,
     pub verse: Verse,
+    pub texts: Texts,
     pub note: String,
-    pub dhikr: u8,
     pub hijri_adjust: i8,
     pub city: City,
     /// The weather widget in Fahrenheit instead of Celsius.
@@ -179,8 +187,8 @@ impl Default for State {
             pickthall: false,
             widgets: vec![],
             verse: Verse::default(),
+            texts: Texts::default(),
             note: String::new(),
-            dhikr: 0,
             hijri_adjust: 0,
             city: City::default(),
             fahrenheit: false,
@@ -199,6 +207,14 @@ impl State {
     }
     pub fn save(&self) -> Result<()> {
         write_json(&paths::state_file(), self)
+    }
+    /// The text for a moment. It follows the clock alone, so the window works out the same one.
+    pub fn text(&self, now: &NaiveDateTime) -> &Verse {
+        let Texts { every, list } = &self.texts;
+        if *every == 0 || list.is_empty() {
+            return &self.verse;
+        }
+        &list[(now.and_utc().timestamp() / 60 / *every as i64).rem_euclid(list.len() as i64) as usize]
     }
     /// Whether a picture is on the desktop now or will be in its turn.
     pub fn uses(&self, p: &Path) -> bool {
@@ -267,6 +283,18 @@ pub struct Status {
     pub version: String,
     pub displays: Vec<Display>,
     pub error: Option<String>,
+}
+
+/// The dhikr counter, 0 to 33.
+pub fn count() -> u8 {
+    read_json(&paths::dhikr_file()).unwrap_or(0).min(33)
+}
+pub fn set_count(n: u8) -> Result<()> {
+    write_json(&paths::dhikr_file(), &n.min(33))
+}
+/// One more. After 33 it begins again at 1.
+pub fn count_one(n: u8) -> u8 {
+    n % 33 + 1
 }
 
 pub fn read_json<T: for<'a> Deserialize<'a>>(p: &Path) -> Result<T> {

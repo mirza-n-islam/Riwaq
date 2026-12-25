@@ -8,7 +8,7 @@ mod system;
 use own::Own;
 use riwaq_core::{
     paths,
-    state::{self, City, Fit, Item, Shuffle, Verse},
+    state::{self, City, Fit, Item, Shuffle, Texts, Verse},
     weather::Weather,
     State, Status,
 };
@@ -68,6 +68,15 @@ fn ui_file() -> PathBuf {
     paths::home().join("window.json")
 }
 
+/// Sets the dhikr counter when `n` is given, and says where it is. It can also be counted on the desktop itself.
+#[tauri::command]
+fn count(n: Option<u8>) -> Answer<u8> {
+    if let Some(n) = n {
+        state::set_count(n).map_err(say)?;
+    }
+    Ok(state::count())
+}
+
 #[tauri::command]
 fn save_ui(ui: Value) -> Answer<()> {
     state::write_json(&ui_file(), &ui).map_err(say)
@@ -109,8 +118,9 @@ struct Wish {
     pickthall: bool,
     widgets: Vec<Item>,
     verse: Verse,
+    #[serde(default)]
+    texts: Texts,
     note: String,
-    dhikr: u8,
     hijri_adjust: i8,
     city: City,
     #[serde(default)]
@@ -143,8 +153,8 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         pickthall: wish.pickthall,
         widgets: wish.widgets,
         verse: wish.verse,
+        texts: wish.texts,
         note: wish.note.chars().take(80).collect(),
-        dhikr: wish.dhikr,
         hijri_adjust: wish.hijri_adjust.clamp(-2, 2),
         city: wish.city,
         fahrenheit: wish.fahrenheit,
@@ -314,7 +324,7 @@ fn main() {
             let app = ctx.app_handle().clone();
             std::thread::spawn(move || done.respond(serve(&app, req.uri().path())));
         })
-        .invoke_handler(tauri::generate_handler![boot, save_ui, today, weather, apply, add_own, remove_own, export_theme, download, lock_screen, dress, icon, full_screen, open_link, usage, autostart])
+        .invoke_handler(tauri::generate_handler![boot, count, save_ui, today, weather, apply, add_own, remove_own, export_theme, download, lock_screen, dress, icon, full_screen, open_link, usage, autostart])
         .run(tauri::generate_context!())
         .expect("the window could not open");
 }

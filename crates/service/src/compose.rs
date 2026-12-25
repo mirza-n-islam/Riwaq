@@ -40,6 +40,8 @@ pub struct Block {
     pub scale: u32,
     pub font: Font,
     pub lines: Vec<Line>,
+    /// A click on it counts, where the system allows that.
+    pub counts: bool,
 }
 
 const LIGHT: [u8; 3] = [248, 243, 233];
@@ -52,7 +54,7 @@ pub struct Share {
     pub ratio: f64,
 }
 
-pub fn compose(src: &Path, out: &Path, w: u32, h: u32, fit: Fit, share: Option<Share>, blocks: &[Block]) -> Result<()> {
+pub fn compose(src: &Path, out: &Path, w: u32, h: u32, fit: Fit, share: Option<Share>, dim: bool, blocks: &[Block]) -> Result<()> {
     let img = ImageReader::open(src)
         .with_context(|| format!("{} is missing", src.display()))?
         .with_guessed_format()?
@@ -60,10 +62,12 @@ pub fn compose(src: &Path, out: &Path, w: u32, h: u32, fit: Fit, share: Option<S
         .with_context(|| format!("{} is not a picture Riwaq can read", src.display()))?
         .into_rgb8();
     let mut px = place(img, w, h, fit, share)?;
-    if !blocks.is_empty() {
+    if dim {
         for v in px.iter_mut() {
             *v = (*v as u16 * 158 / 255) as u8; // the same 38% veil the design uses
         }
+    }
+    if !blocks.is_empty() {
         write_blocks(&mut px, blocks);
     }
     fs::create_dir_all(out.parent().context("no folder")?)?;
@@ -137,30 +141,107 @@ struct Laid {
     quiet: bool,
 }
 
+/// Something to write on: the wallpaper, or an empty sheet for a widget that has a window of its own.
+trait Paper {
+    /// The width and height of the paper itself.
+    fn size(&self) -> (u32, u32);
+    fn blend(&mut self, x: u32, y: u32, c: [u8; 3], a: f32);
+}
+
+impl Paper for RgbImage {
+    fn size(&self) -> (u32, u32) {
+        self.dimensions()
+    }
+    fn blend(&mut self, x: u32, y: u32, c: [u8; 3], a: f32) {
+        let p = self.get_pixel_mut(x, y);
+        for i in 0..3 {
+            p[i] = (p[i] as f32 * (1.0 - a) + c[i] as f32 * a + 0.5) as u8;
+        }
+    }
+}
+
+/// One widget alone. Each pixel is blue, green, red and how solid it is, with the colors already multiplied by the last.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub struct Sheet {
+    pub x: i32,
+    pub y: i32,
+    pub w: u32,
+    pub h: u32,
+    pub px: Vec<u8>,
+}
+
+impl Paper for Sheet {
+    fn size(&self) -> (u32, u32) {
+        (self.w, self.h)
+    }
+    fn blend(&mut self, x: u32, y: u32, c: [u8; 3], a: f32) {
+        let i = ((y * self.w + x) * 4) as usize;
+        for (p, v) in self.px[i..i + 4].iter_mut().zip([c[2], c[1], c[0], 255]) {
+            *p = (*p as f32 * (1.0 - a) + v as f32 * a + 0.5) as u8;
+        }
+    }
+}
+
+/// Draws one widget for a display of `w` by `h`, in the same place and size as it would have on the wallpaper.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub fn sheet(b: &Block, w: u32, h: u32) -> Sheet {
+    let mut fs = fonts();
+    let p = place_block(&mut fs, b, w as f32, h as f32);
+    let (x, y) = (p.x.floor(), p.y.floor());
+    let (sw, sh) = ((p.x + p.w).ceil() - x, (p.y + p.h).ceil() - y);
+    let mut s = Sheet { x: x as i32, y: y as i32, w: sw as u32, h: sh as u32, px: vec![] };
+    // almost clear, not quite: Windows lets a click fall through a pixel that is fully clear
+    s.px = [0, 0, 0, 1].repeat((s.w * s.h) as usize);
+    write_block(&mut s, &mut fs, &mut SwashCache::new(), b, Placed { x: p.x - x, y: p.y - y, ..p }, w as f32);
+    s
+}
+
 fn write_blocks(px: &mut RgbImage, blocks: &[Block]) {
     let (w, h) = (px.width() as f32, px.height() as f32);
     let mut fs = fonts();
     let mut cache = SwashCache::new();
-    let edge = w * 0.03;
     for b in blocks {
-        let k = b.scale as f32 / 100.0;
-        let laid: Vec<Laid> = b.lines.iter().map(|l| lay(&mut fs, l, b, w)).collect();
-        let (gap, pad_x, pad_y) = (0.005 * w * k, 0.014 * w * k, 0.010 * w * k);
-        let bw = laid.iter().map(|l| l.w).fold(0.0, f32::max);
-        let bh = laid.iter().map(|l| l.h).sum::<f32>() + gap * laid.len().saturating_sub(1) as f32;
-        let (fw, fh) = (bw + 2.0 * pad_x, bh + 2.0 * pad_y);
-        // the place is a share of the space that is left, so a widget can touch an edge but never cross it
-        let x = edge + (w - 2.0 * edge - fw).max(0.0) * b.x as f32 / 1000.0;
-        let y = edge + (h - 2.0 * edge - fh).max(0.0) * b.y as f32 / 1000.0;
-        if b.panel > 0 {
-            panel(px, x, y, fw, fh, 0.012 * w, b.panel as f32 / 100.0);
-        }
-        let mut ly = y + pad_y;
-        for l in laid {
-            let lx = x + pad_x + match b.align { Side::Left => 0.0, Side::Center => (bw - l.w) / 2.0, Side::Right => bw - l.w };
-            draw(px, &mut fs, &mut cache, &l, lx, ly, b.panel < 40);
-            ly += l.h + gap;
-        }
+        let p = place_block(&mut fs, b, w, h);
+        write_block(px, &mut fs, &mut cache, b, p, w);
+    }
+}
+
+/// The lines of a widget and the box around them.
+struct Placed {
+    laid: Vec<Laid>,
+    x: f32,
+    y: f32,
+    w: f32,
+    h: f32,
+}
+
+fn place_block(fs: &mut FontSystem, b: &Block, w: f32, h: f32) -> Placed {
+    let edge = w * 0.03;
+    let k = b.scale as f32 / 100.0;
+    let laid: Vec<Laid> = b.lines.iter().map(|l| lay(fs, l, b, w)).collect();
+    let (gap, pad_x, pad_y) = (0.005 * w * k, 0.014 * w * k, 0.010 * w * k);
+    let bw = laid.iter().map(|l| l.w).fold(0.0, f32::max);
+    let bh = laid.iter().map(|l| l.h).sum::<f32>() + gap * laid.len().saturating_sub(1) as f32;
+    let (fw, fh) = (bw + 2.0 * pad_x, bh + 2.0 * pad_y);
+    // the place is a share of the space that is left, so a widget can touch an edge but never cross it
+    let x = edge + (w - 2.0 * edge - fw).max(0.0) * b.x as f32 / 1000.0;
+    let y = edge + (h - 2.0 * edge - fh).max(0.0) * b.y as f32 / 1000.0;
+    Placed { laid, x, y, w: fw, h: fh }
+}
+
+/// `w` is the width of the display, which every size follows.
+fn write_block(px: &mut impl Paper, fs: &mut FontSystem, cache: &mut SwashCache, b: &Block, p: Placed, w: f32) {
+    let k = b.scale as f32 / 100.0;
+    let (gap, pad_x, pad_y) = (0.005 * w * k, 0.014 * w * k, 0.010 * w * k);
+    if b.panel > 0 {
+        panel(px, p.x, p.y, p.w, p.h, 0.012 * w, b.panel as f32 / 100.0);
+    }
+    let bw = p.w - 2.0 * pad_x;
+    let mut ly = p.y + pad_y;
+    for l in p.laid {
+        let lx = p.x + pad_x + match b.align { Side::Left => 0.0, Side::Center => (bw - l.w) / 2.0, Side::Right => bw - l.w };
+        draw(px, fs, cache, &l, lx, ly, (b.panel < 40).then_some((w * 0.0008).round().max(1.0) as i32));
+        ly += l.h + gap;
     }
 }
 
@@ -211,8 +292,8 @@ fn lay(fs: &mut FontSystem, l: &Line, b: &Block, w: f32) -> Laid {
     Laid { buf, h: line * n as f32, w: lw, quiet: l.quiet }
 }
 
-fn draw(px: &mut RgbImage, fs: &mut FontSystem, cache: &mut SwashCache, l: &Laid, x: f32, y: f32, shadow: bool) {
-    let (w, h) = (px.width() as i32, px.height() as i32);
+fn draw(px: &mut impl Paper, fs: &mut FontSystem, cache: &mut SwashCache, l: &Laid, x: f32, y: f32, shadow: Option<i32>) {
+    let (w, h) = (px.size().0 as i32, px.size().1 as i32);
     let mut pass = |dy: i32, col: [u8; 3], strength: f32| {
         l.buf.draw(fs, cache, Color::rgb(col[0], col[1], col[2]), |gx, gy, gw, gh, c| {
             let a = c.a() as f32 / 255.0 * strength;
@@ -223,35 +304,28 @@ fn draw(px: &mut RgbImage, fs: &mut FontSystem, cache: &mut SwashCache, l: &Laid
                 for xx in gx..gx + gw as i32 {
                     let (tx, ty) = (xx + x as i32, yy + y as i32 + dy);
                     if tx >= 0 && ty >= 0 && tx < w && ty < h {
-                        blend(px, tx as u32, ty as u32, col, a);
+                        px.blend(tx as u32, ty as u32, col, a);
                     }
                 }
             }
         });
     };
-    if shadow {
-        pass((w as f32 * 0.0008).round().max(1.0) as i32, [0, 0, 0], 0.4);
+    if let Some(down) = shadow {
+        pass(down, [0, 0, 0], 0.4);
     }
     pass(0, if l.quiet { QUIET } else { LIGHT }, 1.0);
 }
 
-fn blend(px: &mut RgbImage, x: u32, y: u32, c: [u8; 3], a: f32) {
-    let p = px.get_pixel_mut(x, y);
-    for i in 0..3 {
-        p[i] = (p[i] as f32 * (1.0 - a) + c[i] as f32 * a + 0.5) as u8;
-    }
-}
-
-fn panel(px: &mut RgbImage, x: f32, y: f32, w: f32, h: f32, r: f32, solid: f32) {
+fn panel(px: &mut impl Paper, x: f32, y: f32, w: f32, h: f32, r: f32, solid: f32) {
     let (x1, y1) = (x + w, y + h);
-    for yy in y.max(0.0) as u32..(y1.ceil() as u32).min(px.height()) {
-        for xx in x.max(0.0) as u32..(x1.ceil() as u32).min(px.width()) {
+    for yy in y.max(0.0) as u32..(y1.ceil() as u32).min(px.size().1) {
+        for xx in x.max(0.0) as u32..(x1.ceil() as u32).min(px.size().0) {
             let (fx, fy) = (xx as f32 + 0.5, yy as f32 + 0.5);
             let dx = (x + r - fx).max(fx - (x1 - r)).max(0.0);
             let dy = (y + r - fy).max(fy - (y1 - r)).max(0.0);
             let a = (r - (dx * dx + dy * dy).sqrt() + 0.5).clamp(0.0, 1.0);
             if a > 0.0 {
-                blend(px, xx, yy, [6, 18, 15], a * solid);
+                px.blend(xx, yy, [6, 18, 15], a * solid);
             }
         }
     }

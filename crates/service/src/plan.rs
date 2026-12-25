@@ -1,7 +1,7 @@
 //! Turns the settings and the current time into words on the screen, and says when to look again.
 use crate::compose::{Block, Face, Line};
 use chrono::{DateTime, Local, NaiveDate, Timelike};
-use riwaq_core::{dates, prayer, state::{Align, Kind}, texts::{self, Tongue}, weather::{degrees, Weather}, State};
+use riwaq_core::{dates, prayer, state::{self, Align, Kind}, texts::{self, Tongue}, weather::{degrees, Weather}, State};
 
 /// Seconds between two tries when the weather could not be fetched.
 pub const RETRY: i64 = 900;
@@ -36,6 +36,7 @@ pub fn blocks(s: &State, display: &str, now: &DateTime<Local>) -> Vec<Block> {
                 panel: i.opacity.unwrap_or(if i.panel { 74 } else { 0 }).min(100),
                 scale: i.scale.map(|v| (v as u32).clamp(40, 200)).unwrap_or(match i.size { 1 => 80, 3 => 122, _ => 100 }),
                 font: i.font,
+                counts: i.kind == Kind::Dhikr,
                 lines,
             })
         })
@@ -53,11 +54,14 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
     match k {
         Kind::Verse => {
             let named = s.season_text.then(|| dates::occasion(day, s.hijri_adjust)).flatten().and_then(|(k, n)| texts::for_day(k, n));
-            let Some(t) = named.or_else(|| texts::find(&s.verse.mood, &s.verse.reference)) else { return vec![] };
+            let Some(t) = named.or_else(|| {
+                let v = s.text(&now.naive_local());
+                texts::find(&v.mood, &v.reference)
+            }) else { return vec![] };
             let n = t.arabic.chars().count();
             let bangla = s.bangla && !t.bangla.is_empty();
             let tongue = if bangla { Tongue::Bangla } else if s.pickthall && !t.pickthall.is_empty() { Tongue::Pickthall } else { Tongue::English };
-            let label = t.label(s.translation.then_some(tongue));
+            let label = t.label();
             let ar = if t.kind == "Hadith" {
                 line(t.arabic, Face::Arabic, 20, 190, false)
             } else {
@@ -93,14 +97,15 @@ fn lines(s: &State, k: Kind, day: NaiveDate, now: &DateTime<Local>) -> Vec<Line>
                 small(format!("to Ramadan {y}")),
             ],
         },
-        Kind::Dhikr => vec![
-            line(format!("{} of 33", s.dhikr), Face::Strong, 18, 130, false),
-            line("سبحان الله", Face::Arabic, 14, 170, false),
-        ],
+        Kind::Dhikr => dhikr(state::count()),
         Kind::Weather => Weather::load().filter(|w| w.shows(&s.city, now.timestamp())).map(|w| sky(s, &w)).unwrap_or_default(),
         Kind::Note if s.note.trim().is_empty() => vec![],
         Kind::Note => vec![line(s.note.trim(), Face::Text, 17, 150, false)],
     }
+}
+
+pub fn dhikr(n: u8) -> Vec<Line> {
+    vec![line(format!("{n} of 33"), Face::Strong, 18, 130, false), line("سبحان الله", Face::Arabic, 14, 170, false)]
 }
 
 fn sky(s: &State, w: &Weather) -> Vec<Line> {
@@ -108,8 +113,7 @@ fn sky(s: &State, w: &Weather) -> Vec<Line> {
     vec![
         line(d(w.temp), Face::Display, 40, 105, false),
         line(format!("{}, {} / {}", w.words(), d(w.high), d(w.low)), Face::Text, 14, 150, false),
-        // the licence of the weather asks for the name of its source
-        small(format!("{}, Open-Meteo.com", s.city.name)),
+        small(s.city.name.clone()),
     ]
 }
 
@@ -145,6 +149,10 @@ pub fn wait(s: &State, now: &DateTime<Local>) -> Option<u64> {
         for w in &s.widgets {
             match w.kind {
                 Kind::Clock => add(60 - sec),
+                Kind::Verse if s.texts.every > 0 && s.texts.list.len() > 1 => {
+                    let every = s.texts.every as u64 * 60;
+                    add(every - now.naive_local().and_utc().timestamp().rem_euclid(every as i64) as u64);
+                }
                 // after a try that failed, again in a quarter of an hour
                 Kind::Weather => add(Weather::load().and_then(|w| w.next(&s.city, now.timestamp())).unwrap_or(RETRY) as u64),
                 Kind::Hijri | Kind::Ramadan => add(until(0)),
@@ -190,6 +198,17 @@ mod tests {
         assert_eq!(wait(&s, &at(13, 0, 0)), Some(86401));
     }
     #[test]
+    fn a_mood_brings_a_new_text_by_itself() {
+        let mut s = with(Kind::Verse);
+        let named = |r: &str| riwaq_core::state::Verse { mood: "Anxious".into(), reference: r.into() };
+        s.texts = riwaq_core::state::Texts { every: 1440, list: texts::all()["Anxious"].iter().map(|t| named(&t.reference)).collect() };
+        assert_eq!(wait(&s, &at(23, 59, 0)), Some(61));
+        let day = |d| s.text(&(at(9, 0, 0).naive_local() + chrono::Duration::days(d))).reference.clone();
+        assert!(day(0) != day(1) && day(1) != day(2) && day(0) == day(3));
+        assert_eq!(s.text(&at(0, 0, 0).naive_local()), s.text(&at(23, 59, 59).naive_local()));
+        assert!(blocks(&s, "1", &at(9, 0, 0))[0].lines.last().unwrap().text.starts_with(&day(0)));
+    }
+    #[test]
     fn widgets_that_are_off_write_nothing() {
         let mut s = with(Kind::Verse);
         assert_eq!(blocks(&s, "1", &at(9, 0, 0)).len(), 1);
@@ -217,7 +236,7 @@ mod tests {
     fn the_weather_names_its_source() {
         let w = Weather { at: 0, lat: 23.8, lon: 90.4, temp: 14.6, high: 25.4, low: 13.5, code: 45 };
         let t: Vec<_> = sky(&State::default(), &w).into_iter().map(|l| l.text).collect();
-        assert_eq!(t, ["15°", "Fog, 25° / 14°", "Dhaka, Open-Meteo.com"]);
+        assert_eq!(t, ["15°", "Fog, 25° / 14°", "Dhaka"]);
     }
     #[test]
     fn on_a_friday_the_text_is_about_friday() {

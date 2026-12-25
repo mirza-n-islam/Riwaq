@@ -145,6 +145,19 @@ class RiwaqTest {
     }
 
     @Test
+    fun aMoodBringsANewTextByItself() {
+        val texts = """[{"ar":"a","en":"x","ref":"1"},{"ar":"b","en":"y","ref":"2"},{"ar":"c","en":"z","ref":"3"}]"""
+        fun w(every: Int) = Wish(JSONObject("""{"on":true,"kinds":["verse"],"textEvery":$every,"texts":$texts,"verse":{"ar":"d","en":"w","ref":"4"}}"""))
+        val days = (0L..3L).map { w(1440).text(noon.plusDays(it))!!.getString("ref") }
+        assertEquals(3, days.toSet().size)
+        assertEquals(days[0], days[3])
+        assertEquals("4", w(0).text(noon)!!.getString("ref"))
+        assertEquals("the same count as the desktop", listOf("1", "2", "3")[Math.floorMod(noon.toLocalDate().toEpochDay(), 3)], days[0])
+        assertEquals(13, Refresh.due(w(60), widgets = true, noon)!!.hour)
+        assertEquals(0, Refresh.due(w(1440), widgets = true, noon)!!.hour)
+    }
+
+    @Test
     fun weatherIsReadShownAndGrowsOld() {
         val w = wish("weather", "verse")
         val now = noon.toEpochSecond()
@@ -157,9 +170,9 @@ class RiwaqTest {
         assertTrue(!Weather.wanted(wish("verse")) && Weather.wanted(w))
         Store(app).weather = sky
         val (b, words) = Words(app, w, noon).draw(900, 500)!!
-        assertTrue("15°. Fog, 25° / 14°. Dhaka, Open-Meteo.com" in words && b.height <= 500)
+        assertTrue("15°. Fog, 25° / 14°. Dhaka" in words && b.height <= 500)
         File("build/widget-weather.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        assertTrue("an old one is hidden", "Open-Meteo" !in Words(app, w, noon.plusHours(4)).draw(900, 500)!!.second)
+        assertTrue("an old one is hidden", "Fog" !in Words(app, w, noon.plusHours(4)).draw(900, 500)!!.second)
     }
 
     @Test

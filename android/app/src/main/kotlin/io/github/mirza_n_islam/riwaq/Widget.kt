@@ -82,7 +82,7 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
         for (k in if (wish.on) wish.kinds else emptyList()) when (k) {
             "clock" -> out += Line(longDate(day), INTER, 13f)
             "hijri" -> out += Line(Hijri.of(day, wish.adjust).label, PLAYFAIR, 16f, gap = 4f)
-            "verse" -> wish.text(day)?.let {
+            "verse" -> wish.text(now)?.let {
                 val quran = it.optString("k") != "Hadith"
                 val ar = it.getString("ar")
                 out += Line(ar, if (quran) QURAN else ARABIC, if (ar.length > 150) 15f else if (ar.length > 80) 18f else 22f, 1.15f, 8f)
@@ -100,8 +100,7 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
                 val f = wish.fahrenheit
                 out += Line(it.degrees("temp", f), PLAYFAIR, 30f, gap = 6f)
                 out += Line("${it.words}, ${it.degrees("high", f)} / ${it.degrees("low", f)}", INTER, 13f)
-                // the licence of the weather asks for the name of its source
-                out += Line("${wish.city}, Open-Meteo.com", INTER, 11f, gap = 2f)
+                out += Line(wish.city, INTER, 11f, gap = 2f)
             }
             "note" -> if (wish.note.isNotBlank()) out += Line(wish.note, INTER, 13f, 1.1f, 6f)
         }
@@ -190,7 +189,7 @@ class Refresh : BroadcastReceiver() {
             if (!shown && !wish.changes) return null
             val minute = now.hour * 60 + now.minute
             val prayer = if (shown && "prayer" in wish.kinds) wish.nextPrayer(now)?.second?.takeIf { it > minute } else null
-            val next = listOfNotNull(prayer, wish.nextTurn(now)).minOrNull()
+            val next = listOfNotNull(prayer, wish.nextTurn(now), if (shown) wish.nextText(now) else null).minOrNull()
             val day = now.toLocalDate()
             return if (next == null) day.plusDays(1).atStartOfDay(now.zone) else day.atStartOfDay(now.zone).withHour(next / 60).withMinute(next % 60)
         }

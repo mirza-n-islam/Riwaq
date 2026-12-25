@@ -35,7 +35,7 @@ fn main() -> Result<()> {
     }
     let (tx, rx) = channel();
     let mut watch = notify::recommended_watcher(move |e: notify::Result<notify::Event>| {
-        if e.is_ok_and(|e| !e.kind.is_access() && e.paths.iter().any(|p| p.ends_with("state.json") || p.ends_with("weather.json"))) {
+        if e.is_ok_and(|e| !e.kind.is_access() && e.paths.iter().any(|p| p.ends_with("state.json") || p.ends_with("weather.json") || p.ends_with("dhikr.json"))) {
             let _ = tx.send(());
         }
     })?;
@@ -69,7 +69,8 @@ fn render(a: &[String]) -> Result<()> {
     let [state, src, out] = a else { anyhow::bail!("--render needs a state file, a picture and a new file") };
     let s: State = state::read_json(state.as_ref())?;
     let (w, h) = image::image_dimensions(src)?;
-    compose::compose(src.as_ref(), out.as_ref(), w, h, Fit::Fill, None, &plan::blocks(&s, "1", &Local::now()))
+    let blocks = plan::blocks(&s, "1", &Local::now());
+    compose::compose(src.as_ref(), out.as_ref(), w, h, Fit::Fill, None, !blocks.is_empty(), &blocks)
 }
 
 /// Each display's part of the whole desktop, for one picture across all of them.
@@ -101,7 +102,7 @@ impl Service {
         };
         let screens = platform::screens();
         let list = screens.as_ref().map(|v| v.iter().map(|x| x.display.clone()).collect()).unwrap_or_default();
-        let r = screens.and_then(|v| if s.running { self.show(&s, &v) } else { Ok(()) });
+        let r = screens.and_then(|v| if s.running { self.show(&s, &v) } else { platform::live(vec![]); Ok(()) });
         self.ask_weather(&s);
         self.report(list, r.err().map(|e| format!("{e:#}")));
         if s.running { plan::wait(&s, &Local::now()) } else { None }
@@ -127,12 +128,17 @@ impl Service {
         let span = s.fit == Fit::Span && screens.len() > 1;
         let shares = shares(screens);
         let mut next = HashMap::new();
+        let mut live = vec![];
         for (x, share) in screens.iter().zip(shares) {
             let d = &x.display;
             let Some(src) = s.picture(if span { "1" } else { &d.key }, &now.naive_local(), now.offset().local_minus_utc() / 60) else { continue };
             let blocks = plan::blocks(s, &d.key, &now);
+            let dim = !blocks.is_empty();
+            // a counter that can be clicked has a window of its own, so counting never makes a new wallpaper
+            let (own, blocks): (Vec<_>, Vec<_>) = blocks.into_iter().partition(|b| b.counts && platform::CLICKS);
+            live.extend(own.into_iter().map(|block| platform::Live { rect: x.rect, block }));
             let mut h = DefaultHasher::new();
-            (src, fs::metadata(src).and_then(|m| m.modified()).ok(), d.width, d.height, s.fit, span.then(|| format!("{share:?}")), &blocks).hash(&mut h);
+            (src, fs::metadata(src).and_then(|m| m.modified()).ok(), d.width, d.height, s.fit, span.then(|| format!("{share:?}")), dim, &blocks).hash(&mut h);
             let key = h.finish();
             let file = match self.shown.get(&x.id) {
                 Some((k, f)) if *k == key && f.exists() => f.clone(),
@@ -140,13 +146,14 @@ impl Service {
                     // a new name each time, because some systems ignore a file that changed in place
                     let f = paths::screen_dir().join(format!("{}-{key:016x}.jpg", d.key));
                     if !f.exists() {
-                        compose::compose(src, &f, d.width, d.height, s.fit, span.then_some(share), &blocks)?;
+                        compose::compose(src, &f, d.width, d.height, s.fit, span.then_some(share), dim, &blocks)?;
                     }
                     f
                 }
             };
             next.insert(x.id.clone(), (key, file));
         }
+        platform::live(live);
         if next.is_empty() || next == self.shown {
             return Ok(());
         }

@@ -40,17 +40,11 @@ pub enum Tongue {
 }
 
 impl Text {
-    /// The words that stand under the text: its reference, whether it is only a part, and a pointer to the footnotes of the translation shown.
-    pub fn label(&self, shown: Option<Tongue>) -> String {
+    /// The words that stand under the text: its reference, and whether it is only a part. Footnotes are in the app.
+    pub fn label(&self) -> String {
         let mut l = self.reference.clone();
         if !self.part.is_empty() {
             l += &format!(", {}", self.part);
-        }
-        if shown == Some(Tongue::Bangla) && !self.bangla_notes.is_empty() {
-            l += ". [১] See the note in Riwaq";
-        }
-        if shown == Some(Tongue::English) && !self.english_notes.is_empty() {
-            l += ". [1] See the note in Riwaq";
         }
         l
     }

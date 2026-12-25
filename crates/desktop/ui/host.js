@@ -3,26 +3,30 @@
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'vi', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
+  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
   const windows = navigator.userAgent.includes('Windows');
   const os = windows ? 'windows' : /Mac/.test(navigator.userAgent) ? 'macos' : 'linux';
   const base = windows ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
   const own = o => ({ id: o.id, title: o.title, cat: 'Your wallpapers', by: 'You', res: o.width + ' × ' + o.height, ratio: Math.abs(o.width / o.height - 16 / 9) < .02 ? '16:9' : o.width / o.height > 2 ? '21:9' : 'Other', size: (o.bytes / 1e6).toFixed(1) + ' MB', kind: '', tags: 'yours', desc: 'A picture you added.', t: base + 'own/' + o.id + '-t.jpg', f: base + 'own/' + o.id + '-f.jpg', p1: base + 'own/' + o.id + '-l.jpg', co: {}, cs: [], pal: [160, 40, 38, 40], own: true });
   const b = await call('boot');
-  let app = null, uiTimer = 0, applyTimer = 0, lookTimer = 0, checkTimer = 0, lastUi = '', lastWish = '', lastLook = '', skyFor = '', boot = b.autostart;
+  let app = null, uiTimer = 0, applyTimer = 0, lookTimer = 0, checkTimer = 0, lastUi = '', lastWish = '', lastLook = '', dhikr = null, skyFor = '', boot = b.autostart;
 
   const place = s => CITIES.find(c => c[0] === s.city) || CITIES[0];
   const widget = (display, wg) => Object.entries(wg).filter(([, z]) => z.on).map(([kind, z]) => ({ kind, x: z.x, y: z.y, align: z.al, scale: z.sc, opacity: z.op, font: z.font, display }));
 
+
+  /* the texts of the mood when they take turns. The first one is due when the clock's count of turns can be divided by their number */
+  const turns = (s, v) => s.ve && !s.pin && v.length > 1 ? v.map((_, i) => v[((i + s.vi) % v.length + v.length) % v.length]) : [];
+
   /* everything the wallpaper service needs to know, in its own words. See State in crates/core */
   const wish = s => {
-    const v = vlist(s), c = place(s), n = b.displays.length, text = v[s.vi % v.length];
+    const v = vlist(s), c = place(s), n = b.displays.length, text = v[vidx(s, v.length)];
     const apart = s.t.wper && n > 1;
     const widgets = apart ? Array.from({ length: n }, (_, i) => widget(String(i + 1), i === 1 ? s.wg2 : s.wg)).flat() : widget(null, s.wg);
     return {
       running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn', pickthall: s.tl === 'pk',
       widgets: s.t.refl ? widgets : widgets.filter(w => w.kind !== 'verse'),
-      verse: { mood: text.g, reference: text.ref }, note: s.note, dhikr: s.dk, hijri_adjust: s.adj,
+      verse: { mood: text.g, reference: text.ref }, texts: { every: s.ve, list: turns(s, v).map(x => ({ mood: x.g, reference: x.ref })) }, note: s.note, hijri_adjust: s.adj,
       city: { name: c[0], lat: c[1], lon: c[2] },
       fahrenheit: s.tu === 'f',
       shuffle: s.way === 'list' ? { every: s.every, pictures: playIds(s) } : { every: 0, pictures: [] },
@@ -90,6 +94,7 @@
       dress(s);
       const skyOn = s.t.widgets && [s.wg, s.t.wper ? s.wg2 : {}].some(g => g.weather && g.weather.on);
       if (skyOn ? skyFor !== place(s)[0] : skyFor) this.look(s);
+      if (s.dk !== dhikr) { dhikr = s.dk; call('count', { n: dhikr }).catch(() => {}); }
       if (!!s.t.boot !== boot) { boot = !!s.t.boot; call('autostart', { on: boot }).catch(e => { boot = !boot; c.setState({ t: { ...c.state.t, boot: boot ? 1 : 0 } }); c.say('This could not be changed. ' + e); }); }
       const ui = JSON.stringify(Object.fromEntries(KEEP.map(k => [k, s[k]])));
       if (ui !== lastUi) { lastUi = ui; clearTimeout(uiTimer); uiTimer = setTimeout(() => call('save_ui', { ui: JSON.parse(ui) }).catch(e => c.say('Your settings could not be saved. ' + e)), 300); }
@@ -111,7 +116,10 @@
   await window.RIWAQ_HOST.refresh();
   if (!b.ui) window.RIWAQ_HOST.ui = { t: { boot: b.autostart ? 1 : 0 } };
   else window.RIWAQ_HOST.ui.t = { ...b.ui.t, boot: b.autostart ? 1 : 0 };
+  // the counter may have been clicked on the desktop while this window was closed or behind others
+  if (window.RIWAQ_HOST.ui.dk) await call('count').then(n => { if (n) window.RIWAQ_HOST.ui.dk = n; });
   start();
+  window.addEventListener('focus', () => call('count').then(n => { if (n !== app.state.dk) { dhikr = n; app.setState({ dk: n }); } }, () => {}));
 
   setInterval(async () => {
     const s = app.state;

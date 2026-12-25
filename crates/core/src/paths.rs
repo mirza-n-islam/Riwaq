@@ -29,6 +29,10 @@ pub fn status_file() -> PathBuf {
 pub fn weather_file() -> PathBuf {
     home().join("weather.json")
 }
+/// How far the dhikr counter is. Apart from the settings, because the window and the service both count.
+pub fn dhikr_file() -> PathBuf {
+    home().join("dhikr.json")
+}
 /// Pictures the person added themselves. They never leave this folder.
 pub fn own_dir() -> PathBuf {
     home().join("own")

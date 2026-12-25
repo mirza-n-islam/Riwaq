@@ -66,6 +66,13 @@ jobs:
         run: python3 tools/texts.py --check
       - name: Tests
         run: cargo test --release
+      - name: Counting on the desktop
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: tools/click.ps1 (Resolve-Path target/${{ matrix.target }}/release/riwaq-service.exe) (Resolve-Path content/wallpapers/putra-f.jpg) "$env:RUNNER_TEMP/click"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && runner.os == 'Windows'
+        with: { name: desktop-pictures, retention-days: 3, path: "${{ runner.temp }}/click/*.png" }
       - name: The weather source answers
         if: github.event_name == 'workflow_dispatch'
         continue-on-error: true

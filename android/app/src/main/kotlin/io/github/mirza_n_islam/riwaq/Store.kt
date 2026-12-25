@@ -118,10 +118,19 @@ class Wish(val json: JSONObject) {
     }
 
     /** The text for the widget. On a day of the Islamic calendar it is one that names the day. */
-    fun text(day: LocalDate): JSONObject? {
+    fun text(now: ZonedDateTime): JSONObject? {
+        val day = now.toLocalDate()
         val named = Hijri.occasion(day, adjust)?.let { (k, n) -> json.optJSONObject("dayTexts")?.optJSONArray(k)?.items()?.takeIf { it.isNotEmpty() && has("seasons") && group("seasons", k).isNotEmpty() }?.let { it[n % it.size] } }
-        return named ?: verse
+        return named ?: texts.takeIf { textEvery > 0 && it.isNotEmpty() }?.let { it[Math.floorMod((day.toEpochDay() * DAY + now.hour * 60 + now.minute) / textEvery, it.size)] } ?: verse
     }
+
+    /** The texts of a mood when they take turns, a new one every so many minutes. Empty when one text stays. */
+    private val texts get() = json.optJSONArray("texts")?.items() ?: emptyList()
+    private val textEvery get() = json.optInt("textEvery").coerceIn(0, DAY)
+
+    /** The next minute of today at which [text] answers differently, or null when that is not before midnight. */
+    fun nextText(now: ZonedDateTime): Int? =
+        if (textEvery == 0 || texts.size < 2 || "verse" !in kinds) null else (((now.hour * 60 + now.minute) / textEvery + 1) * textEvery).takeIf { it < DAY }
 
     fun nextPrayer(now: ZonedDateTime) =
         Prayer.next(now.toLocalDate(), now.hour * 60 + now.minute, lat, lon, now.offset.totalSeconds / 60)
