@@ -1,6 +1,6 @@
 # Privacy
 
-Last changed on 25 December 2026, for version 1.1.1.
+Last changed on 25 December 2026, for version 1.1.2.
 
 Riwaq has no account, no ads, no tracking and no server of its own. The makers of Riwaq receive nothing from the app.
 

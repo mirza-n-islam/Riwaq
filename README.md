@@ -83,8 +83,9 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 
 - **200+ wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has them cut for a phone screen.
 - **Painted Light.** 75 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
-- **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only.
+- **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only. The words can change every day, every hour or stay.
 - **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, weather, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
+- **Dhikr counter.** Click it on your Windows or Mac desktop, or tap it on your phone's home screen, and it counts. SubhanAllah, Alhamdulillah, Allahu Akbar and Astaghfirullah follow one another, in Arabic, English letters and Bangla, with their meanings. Each dhikr and each line can be turned off.
 - **Appearance Studio.** Twenty themes, your own colors, card styles, corners, fonts and seven app icons. A theme changes Riwaq and never your wallpaper.
 - **Reflection Library.** Every text in the app by topic, with search, its source and, for hadith, its grade.
 - **Wallpapers that follow you.** Take turns through a group, follow the light from Fajr to night, or choose pictures for Ramadan, Eid and other days of the Islamic calendar.
@@ -97,7 +98,7 @@ No account and no tracking. Riwaq goes online for one thing only: when you turn 
 
 | Moodboard in Bangla | Widgets |
 | --- | --- |
-| ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date, weather and an ayah on a wallpaper](docs/widgets.jpg) |
+| ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date, weather, dhikr counter and an ayah on a wallpaper](docs/widgets.jpg) |
 | **Library** | **Themes** |
 | ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with its themes](docs/appearance.jpg) |
 
@@ -108,6 +109,8 @@ No account and no tracking. Riwaq goes online for one thing only: when you turn 
 **Is it really free?** Yes. There are no ads, no paid parts and no account, and the code is open.
 
 **Will it slow my computer down?** It should not. A still wallpaper uses nothing after it is shown, and the window closes completely. Only a small service sleeps in the background.
+
+**How do I count dhikr?** Add **Dhikr counter** in Widget Studio, then click it on your desktop. On a phone, turn it on in **Settings, Widgets** and tap the home screen widget. On Linux, count in Widget Studio. It counts 33 of each and 34 of Allahu Akbar, the numbers a [hadith in Sahih Muslim](https://hadeethenc.com/en/browse/hadith/6259) gives for after the prayer. Astaghfirullah is not part of that hadith, its 33 is our own choice.
 
 **Can I use my own pictures?** Yes. Choose **Add wallpaper**. They stay on your device.
 
@@ -123,7 +126,7 @@ More help is in [SUPPORT.md](SUPPORT.md).
 
 ## Status
 
-Version 1.1.1, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next are a wallpaper creator, controls in the tray and menu bar, and later live wallpapers.
+Version 1.1.2, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next are a wallpaper creator, controls in the tray and menu bar, and later live wallpapers.
 
 ## How it is built
 

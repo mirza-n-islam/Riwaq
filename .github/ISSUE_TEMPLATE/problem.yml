@@ -15,7 +15,7 @@ body:
     attributes: { label: System version and device, placeholder: "Windows 11, or Android 14 on a Galaxy A54" }
   - type: input
     id: version
-    attributes: { label: Riwaq version, description: "It is in Settings, under About.", placeholder: "1.1.1" }
+    attributes: { label: Riwaq version, description: "It is in Settings, under About.", placeholder: "1.1.2" }
     validations: { required: true }
   - type: textarea
     id: picture
