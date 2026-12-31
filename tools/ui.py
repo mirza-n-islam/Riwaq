@@ -9,14 +9,17 @@ import re, sys, pathlib
 src, root = pathlib.Path(sys.argv[1]), pathlib.Path(__file__).parent.parent
 
 CSP = """<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">"""
+HELLO = """<div class="hello"><svg width="84" height="84" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M8.1 59.5V30.9C8.1 23.6 11.9 19.3 18.3 15.4C24.2 11.9 29.3 9.4 32 5.5C34.7 9.4 39.8 11.9 45.7 15.4C52.1 19.3 55.9 23.6 55.9 30.9V59.5" stroke="#8FB4F2" stroke-width="4" stroke-linejoin="round"/><path d="M19 59.5V36.4C19 30.6 22 28.1 25.6 26.1C28.7 24.3 30.7 23.1 32 21.2C33.3 23.1 35.3 24.3 38.4 26.1C42 28.1 45 30.6 45 36.4V59.5" stroke="#8FB4F2" stroke-width="4" stroke-linejoin="round" opacity=".72"/><path d="M25.8 59.5a6.2 6.2 0 0 1 12.4 0z" fill="#E9D5AE"/></svg><b>Riwaq</b><p>A quieter place for your digital life.</p></div>"""
 PHONE = """
 /* on a phone: fill the screen and keep clear of the system bars */
 html,body,#root{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 input{-webkit-user-select:text;user-select:text}
 .ph .field input{outline:none}
 .ph{width:100%;height:100vh}
-.ph .scr{padding-top:calc(var(--bar-top,24px) + 18px);overscroll-behavior:contain}
-.bn{padding-bottom:calc(var(--bar-bottom,16px) + 8px)}
+.ph .scr{margin-top:var(--bar-top,24px);padding-top:18px;overscroll-behavior:contain}
+.hello{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;color:#F4EFE6;text-align:center;animation:fadein .5s}
+.hello b{font:500 34px 'Playfair Display',Georgia,serif}.hello p{margin:0;font:400 16px/1.5 Inter,sans-serif;color:#B9C3DA}
+.bn{padding-bottom:calc(var(--bar-bottom,16px) + 6px)}
 .snap section,.pm{height:100vh}
 .pm{padding:calc(var(--bar-top,24px) + 14px) 20px calc(var(--bar-bottom,16px) + 18px)}
 .ph .sheet{padding-bottom:calc(var(--bar-bottom,16px) + 16px)}
@@ -48,7 +51,7 @@ def make(page, ui, extra):
 <link rel="stylesheet" href="riwaq.css">
 </head>
 <body data-modules="{" ".join(f"modules/{n}.js" for n in names)}">
-<div id="root"></div>
+<div id="root">{extra and HELLO}</div>
 <template id="view">{view}</template>
 <script src="host.js"></script>
 </body>

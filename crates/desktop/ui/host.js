@@ -3,7 +3,7 @@
 'use strict';
 (async () => {
   const call = (name, args, opt) => window.__TAURI_INTERNALS__.invoke(name, args, opt);
-  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'tf', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dn', 'dq', 'dw', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt'];
+  const KEEP = ['theme', 'cu', 'accent', 'acc', 'mode', 'sidebar', 'rail', 'cards', 'corners', 'density', 'heads', 'body', 'icon', 'shape', 'glow', 'look', 'fav', 'rfav', 'on', 'fit', 't', 'adj', 'mood', 'mood2', 'air', 'hue', 'tu', 'tf', 'vi', 've', 'pin', 'vk', 'tl', 'mine', 'note', 'dk', 'dn', 'dq', 'dw', 'wg', 'wg2', 'lays', 'cols', 'way', 'src', 'every', 'step', 'seed', 'mom', 'days', 'city', 'applied', 'view', 'sort', 'd1', 'd2', 'visit', 'dt', 'v12', 'tz', 'pa', 'fa', 'fb', 'fw', 'setup', 'prev', 'shp', 'ramNo', 'taste', 'wq', 'lockId'];
   const windows = navigator.userAgent.includes('Windows');
   const os = windows ? 'windows' : /Mac/.test(navigator.userAgent) ? 'macos' : 'linux';
   const base = windows ? 'http://riwaq.localhost/' : 'riwaq://localhost/';
@@ -12,7 +12,9 @@
   let app = null, uiTimer = 0, applyTimer = 0, lookTimer = 0, checkTimer = 0, lastUi = '', lastWish = '', lastLook = '', dhikr = null, skyFor = '', boot = b.autostart;
 
   const place = s => CITIES.find(c => c[0] === s.city) || CITIES[0];
-  const widget = (display, wg) => Object.entries(wg).filter(([, z]) => z.on).map(([kind, z]) => ({ kind, x: z.x, y: z.y, align: z.al, scale: z.sc, opacity: z.op, font: z.font, display }));
+  /* a widget in the service's words. `seen` makes it larger and clearer when large text is on */
+  const item = (kind, z0, s, display = null) => { const z = seen(z0, s); return { kind, x: z.x, y: z.y, align: z.al, scale: z.sc, opacity: z.op, fade: z.tr, font: s.fw, display }; };
+  const widget = (display, wg, s) => Object.entries(wg).filter(([, z]) => z.on).map(([kind, z]) => item(kind, z, s, display));
 
 
   /* the texts of the mood when they take turns. The first one is due when the clock's count of turns can be divided by their number */
@@ -22,9 +24,13 @@
   const wish = s => {
     const v = vlist(s), c = place(s), n = b.displays.length, text = v[vidx(s, v.length)];
     const apart = s.t.wper && n > 1;
-    const widgets = apart ? Array.from({ length: n }, (_, i) => widget(String(i + 1), i === 1 ? s.wg2 : s.wg)).flat() : widget(null, s.wg);
+    const widgets = apart ? Array.from({ length: n }, (_, i) => widget(String(i + 1), i === 1 ? s.wg2 : s.wg, s)).flat() : widget(null, s.wg, s);
+    const g = guests(s, s.wg), come = l => l.map(z => item(z.kind, z, s));
+    const hearts = W.filter(x => s.fav[x.id]).map(x => x.id);
     return {
-      running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn', pickthall: s.tl === 'pk',
+      running: !!s.t.svc, displays: { 1: s.on[1], 2: s.on[2] }, mirror: !!s.t.mirror, fit: s.fit, widgets_on: !!s.t.widgets, translation: !!s.t.vtr, bangla: s.tl === 'bn', arabic_font: s.fa, bangla_font: s.fb,
+      zone: s.tz, tray: !!s.t.tray, all_prayers: s.pa === 'all', ramadan: { soon: come(g.soon), month: come(g.month) },
+      pool: hearts.length > 1 ? hearts : W.filter(x => !x.own && liked(s, x)).map(x => x.id),
       widgets: s.t.refl ? widgets : widgets.filter(w => w.kind !== 'verse'),
       verse: { mood: text.g, reference: text.ref }, texts: { every: s.ve, list: turns(s, v).map(x => ({ mood: x.g, reference: x.ref })) }, note: s.note, dhikr_turns: dhOn(s), dhikr_words: Object.keys(s.dw).filter(k => s.dw[k]), hijri_adjust: s.adj,
       city: { name: c[0], lat: c[1], lon: c[2] },
@@ -32,8 +38,8 @@
       hour12: s.tf === '12',
       shuffle: s.way === 'list' ? { every: s.every, pictures: playIds(s) } : { every: 0, pictures: [] },
       moments: s.way === 'day' ? Object.fromEntries(Object.keys(PTN).map(k => [k, momIds(s, k)])) : {},
-      seasons: s.t.cal ? Object.fromEntries(Object.keys(DAYS).filter(k => s.days[k] !== 0).map(k => [k, dayIds(k)])) : {},
-      season_text: !!(s.t.cal && s.t.refl),
+      seasons: seasonsOf(s),
+      season_text: !!((s.t.cal || s.t.ram) && s.t.refl),
     };
   };
 
@@ -75,16 +81,16 @@
     },
     async refresh() {
       await Promise.resolve();
-      const s = app ? app.state : { adj: b.ui?.adj || 0, city: b.ui?.city };
+      const s = app ? app.state : { adj: b.ui?.adj || 0, city: b.ui?.city, tz: b.ui?.tz };
       const c = place(s);
-      this.facts = await call('today', { adjust: s.adj, lat: c[1], lon: c[2] });
+      this.facts = await call('today', { adjust: s.adj, lat: c[1], lon: c[2], zone: s.tz || '' });
       if (app) { app.setState({}); this.look(s); }
     },
     async addOwn(file, title) { return own(await call('add_own', await file.arrayBuffer(), { headers: { 'x-title': encodeURIComponent(title) } })); },
     removeOwn: id => call('remove_own', { id, removed: true }),
     restoreOwn: id => call('remove_own', { id, removed: false }),
     exportTheme: theme => call('export_theme', { theme }),
-    download: (id, verse, s) => call('download', { id, title: (W.find(x => x.id === id) || {}).title || id, verse, translation: !!s.t.vtr, bangla: s.tl === 'bn', pickthall: s.tl === 'pk' }),
+    download: (id, verse, s, tall) => call('download', { id, title: (W.find(x => x.id === id) || {}).title || id, tall: !!tall, verse, words: { translation: !!s.t.vtr, bangla: s.tl === 'bn', arabic_font: s.fa, bangla_font: s.fb, font: s.fw } }),
     lock: id => call('lock_screen', { id }),
     full: on => call('full_screen', { on }).catch(() => {}),
     link: url => call('open_link', { url }),
@@ -112,7 +118,7 @@
 
   const script = u => new Promise((ok, no) => { const e = document.createElement('script'); e.src = u; e.async = false; e.onload = ok; e.onerror = no; document.body.append(e); });
   await Promise.all(['runtime.js', ...document.body.dataset.modules.split(' ')].map(script));
-  W.forEach(x => { for (const k of ['t', 'f', 'b']) if (x[k]) x[k] = base + 'lib/' + x[k].slice(6); x.p1 = base + 'lib/' + x.id + '-l.jpg'; });
+  W.forEach(x => { for (const k of ['t', 'f', 'b']) if (x[k]) x[k] = base + 'lib/' + x[k].slice(6); x.p1 = base + 'lib/' + x.id + '-l.jpg'; x.tt = base + 'tall/' + x.id + '-t.jpg'; x.tp = base + 'tall/' + x.id + '-p.jpg'; });
   W.unshift(...b.own.map(own));
   await window.RIWAQ_HOST.refresh();
   if (!b.ui) window.RIWAQ_HOST.ui = { t: { boot: b.autostart ? 1 : 0 } };
@@ -120,11 +126,26 @@
   // the counter may have been clicked on the desktop while this window was closed or behind others
   await call('count').then(c => { if (c) Object.assign(window.RIWAQ_HOST.ui, { dn: c.word, dk: c.n }); });
   start();
+  /* what was chosen in the tray or the menu bar becomes the setting */
+  const hand = async () => {
+    const h = await call('hand');
+    if (!h || !app) return;
+    const s = app.state, t = { ...s.t }, o = {};
+    if (h.skip) o.step = (s.step || 0) + h.skip;
+    if (h.picture && W.some(x => x.id === h.picture)) Object.assign(o, { on: { 1: h.picture, 2: h.picture }, way: 'stay' });
+    if (h.paused !== null) t.svc = h.paused ? 0 : 1;
+    if (h.widgets !== null) t.widgets = h.widgets ? 1 : 0;
+    if (h.skip || h.picture || h.paused !== null || h.widgets !== null) app.setState({ ...o, t });
+  };
+  const cover = async () => { const n = await call('covered'); if (n !== app.state.cover) app.setState({ cover: n, coverNo: 0 }); };
+  const look = () => { hand().catch(() => {}); cover().catch(() => {}); };
+  setTimeout(look, 50);
+  window.addEventListener('focus', look);
   window.addEventListener('focus', () => call('count').then(c => { if (c && c.word + c.n !== dhikr) { dhikr = c.word + c.n; app.setState({ dn: c.word, dk: c.n }); } }, () => {}));
 
   setInterval(async () => {
     const s = app.state;
-    if (document.hidden || s.page !== 'settings' || s.stab !== 'performance') return;
+    if (document.hidden || s.page !== 'settings' || s.stab !== 'advanced') return;
     await check();
     app.setState({});
   }, 2000);
