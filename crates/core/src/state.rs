@@ -349,6 +349,9 @@ pub struct Display {
     pub name: String,
     pub width: u32,
     pub height: u32,
+    /// Where it stands beside the others, so the window can draw them in the same order.
+    #[serde(default)]
+    pub x: i32,
 }
 
 /// Written by the service so the window can show what is really happening.

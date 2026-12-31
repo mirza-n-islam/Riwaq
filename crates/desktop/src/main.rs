@@ -37,6 +37,7 @@ struct Boot {
 struct Shown {
     width: u32,
     height: u32,
+    x: i32,
 }
 
 #[tauri::command]
@@ -48,15 +49,14 @@ fn boot(window: tauri::WebviewWindow) -> Boot {
     }
     // the service numbers displays the same way, so its list wins when it is running
     let mut displays: Vec<_> = state::read_json::<Status>(&paths::status_file())
-        .map(|s| s.displays.iter().map(|d| Shown { width: d.width, height: d.height }).collect())
+        .map(|s| s.displays.iter().map(|d| Shown { width: d.width, height: d.height, x: d.x }).collect())
         .unwrap_or_default();
     if displays.is_empty() {
-        displays = window
-            .available_monitors()
-            .unwrap_or_default()
-            .iter()
-            .map(|m| Shown { width: m.size().width, height: m.size().height })
-            .collect();
+        // the main display comes first, as in the service
+        let main = window.primary_monitor().ok().flatten().map(|m| *m.position());
+        let mut found = window.available_monitors().unwrap_or_default();
+        found.sort_by_key(|m| (Some(*m.position()) != main, m.position().x, m.position().y));
+        displays = found.iter().map(|m| Shown { width: m.size().width, height: m.size().height, x: m.position().x }).collect();
     }
     Boot {
         ui: state::read_json(&ui_file()).ok(),

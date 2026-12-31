@@ -25,6 +25,7 @@ pub fn screens() -> Result<Vec<Screen>> {
                     name: name.clone(),
                     width: (f.size.width * k) as u32,
                     height: (f.size.height * k) as u32,
+                    x: 0,
                 },
                 id: format!("{i}:{name}"),
                 // macOS counts upwards from the bottom

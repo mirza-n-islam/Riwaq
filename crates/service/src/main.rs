@@ -9,7 +9,7 @@ use anyhow::Result;
 use chrono::Utc;
 use notify::{RecursiveMode, Watcher};
 use compose::Share;
-use riwaq_core::{paths, state, state::{City, Fit, Kind}, tray::Hand, weather::{self, Weather}, zone, State, Status};
+use riwaq_core::{paths, state, Display, state::{City, Fit, Kind}, tray::Hand, weather::{self, Weather}, zone, State, Status};
 use std::{
     collections::{hash_map::DefaultHasher, HashMap},
     fs,
@@ -99,7 +99,7 @@ impl Service {
             }
         };
         let screens = platform::screens();
-        let list = screens.as_ref().map(|v| v.iter().map(|x| x.display.clone()).collect()).unwrap_or_default();
+        let list = screens.as_ref().map(|v| v.iter().map(|s| Display { x: s.rect[0] as i32, ..s.display.clone() }).collect()).unwrap_or_default();
         let r = screens.and_then(|v| if s.running { self.show(&s, &v) } else { platform::live(vec![]); Ok(()) });
         platform::tray(s.tray);
         self.ask_weather(&s);
@@ -170,7 +170,7 @@ impl Service {
         Ok(())
     }
 
-    fn report(&mut self, displays: Vec<riwaq_core::Display>, error: Option<String>) {
+    fn report(&mut self, displays: Vec<Display>, error: Option<String>) {
         let s = Status { pid: std::process::id(), version: env!("CARGO_PKG_VERSION").into(), displays, error };
         if s != self.status && state::write_json(&paths::status_file(), &s).is_ok() {
             self.status = s;

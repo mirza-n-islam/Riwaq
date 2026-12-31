@@ -53,7 +53,7 @@ fn drm() -> Result<Vec<Screen>> {
 }
 
 fn screen(i: usize, id: String, width: u32, height: u32) -> Screen {
-    Screen { display: Display { key: (i + 1).to_string(), name: id.clone(), width, height }, id, rect: [0.0, 0.0, width as f64, height as f64] }
+    Screen { display: Display { key: (i + 1).to_string(), name: id.clone(), width, height, x: 0 }, id, rect: [0.0, 0.0, width as f64, height as f64] }
 }
 
 fn run(cmd: &str, args: &[&str]) -> Result<()> {
