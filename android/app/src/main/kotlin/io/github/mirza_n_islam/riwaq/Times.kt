@@ -53,6 +53,22 @@ object Prayer {
         return times(day.plusDays(1), lat, lon, offsetMin)[0]?.let { NAMES[0] to it }
     }
 
+    /** The care Bangladesh's timetables take at both ends of a fast, in minutes. */
+    private const val CARE = 3
+
+    /** The end of sehri and the time of iftar on [day], each moved to the careful side. */
+    fun fast(day: LocalDate, lat: Double, lon: Double, offsetMin: Int): Pair<Int, Int>? {
+        val t = times(day, lat, lon, offsetMin)
+        return ((t[0] ?: return null) - CARE).mod(1440) to ((t[3] ?: return null) + CARE).mod(1440)
+    }
+
+    /** The fast that comes next, and whether it is tomorrow's. */
+    fun fasting(day: LocalDate, minute: Int, lat: Double, lon: Double, offsetMin: Int): Triple<Int, Int, Boolean>? {
+        val (a, b) = fast(day, lat, lon, offsetMin) ?: return null
+        if (minute <= b) return Triple(a, b, false)
+        return fast(day.plusDays(1), lat, lon, offsetMin)?.let { (c, d) -> Triple(c, d, true) }
+    }
+
     /** When dawn, morning, sunset and night begin: Fajr, sunrise, Maghrib and Isha. A clock time stands in where the sun never gets there. */
     fun moments(day: LocalDate, lat: Double, lon: Double, offsetMin: Int): List<Pair<String, Int>> {
         val t = times(day, lat, lon, offsetMin)

@@ -19,6 +19,7 @@ import android.text.Spanned
 import android.text.StaticLayout
 import android.text.format.DateFormat
 import android.text.style.RelativeSizeSpan
+import android.text.style.TypefaceSpan
 import android.text.TextPaint
 import android.util.Log
 import android.view.View
@@ -42,25 +43,30 @@ class Widget : AppWidgetProvider() {
         fun redraw(c: Context) = draw(c, AppWidgetManager.getInstance(c), ids(c))
 
         private fun draw(c: Context, m: AppWidgetManager, ids: IntArray) {
+            val wish = Store(c).wish
             for (id in ids) {
                 val o = m.getAppWidgetOptions(id)
                 val d = c.resources.displayMetrics.density
                 val w = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250).coerceIn(120, 600) - 24
                 val h = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 200).coerceIn(48, 700) - 24
-                m.updateAppWidget(id, views(c, Store(c).wish, (w * d).toInt(), (h * d).toInt(), ZonedDateTime.now()))
+                m.updateAppWidget(id, views(c, wish, (w * d).toInt(), (h * d).toInt(), wish.now()))
             }
         }
 
         fun views(c: Context, wish: Wish, w: Int, h: Int, now: ZonedDateTime): RemoteViews {
             val v = RemoteViews(c.packageName, R.layout.widget)
             val d = c.resources.displayMetrics.density
-            val k = if (wish.on) wish.kinds else emptyList()
+            val k = wish.kinds(now.toLocalDate())
             val dhikr = "dhikr" in k
             val clock = "clock" in k && h > 90 * d
             v.setViewVisibility(R.id.clock, if (clock) View.VISIBLE else View.GONE)
+            v.setTextColor(R.id.clock, wish.ink("clock"))
+            v.setTextColor(R.id.dhikr, wish.ink("dhikr"))
+            v.setString(R.id.clock, "setTimeZone", now.zone.id)
             wish.hour12?.let { twelve ->
                 val f = SpannableString(if (twelve) "h:mm a" else "HH:mm")
                 if (twelve) f.setSpan(RelativeSizeSpan(.45f), 4, 6, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (wish.font in listOf("sans", "figtree")) f.setSpan(TypefaceSpan("sans-serif"), 0, f.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 // the same for both, so the phone's own setting has no say
                 v.setCharSequence(R.id.clock, "setFormat12Hour", f)
                 v.setCharSequence(R.id.clock, "setFormat24Hour", f)
@@ -70,8 +76,15 @@ class Widget : AppWidgetProvider() {
             val said = wish.dhikrWord
             val under = listOf(listOf("en" to said.en, "me" to said.meaning), listOf("bn" to said.bn, "mb" to said.meaningBn))
                 .map { l -> l.filter { it.first in words }.joinToString("  ·  ") { it.second } }.filter { it.isNotEmpty() }
-            v.setTextViewText(R.id.dhikr, (listOf((if ("ar" in words) "${said.ar}   " else "") + "${wish.dhikr} of ${said.times}") + under).joinToString("\n"))
-            val room = h - (if (clock) 58 * d else 0f).toInt() - (if (dhikr) (48 + 20 * under.size) * d else 0f).toInt()
+            val n = "${wish.dhikr} of ${said.times}"
+            val long = said.ar.length > 40
+            // a long one gets lines of its own, and only its name where the widget is too small for all of it
+            val whole = (if ("ar" in words) (if (long) listOf(n, said.ar) else listOf("${said.ar}   $n")) else listOf(n)) + under
+            val paint = TextPaint().apply { textSize = 16 * c.resources.displayMetrics.scaledDensity }
+            val lines = { l: List<String> -> l.sumOf { ceil(paint.measureText(it) / (w - 32 * d)).toInt().coerceAtLeast(1) } }
+            val said1 = if ((lines(whole) * 24 + 28) * d <= h - (if (clock) 58 * d else 0f)) whole else listOf(n, said.short)
+            v.setTextViewText(R.id.dhikr, said1.joinToString("\n"))
+            val room = h - (if (clock) 58 * d else 0f).toInt() - (if (dhikr) (28 + 21 * lines(said1)) * d else 0f).toInt()
             v.setInt(R.id.root, "setBackgroundResource", when (wish.back) { in 0..15 -> R.drawable.widget_clear; in 16..42 -> R.drawable.widget_light; in 43..70 -> R.drawable.widget_back; else -> R.drawable.widget_solid })
             val text = Words(c, wish, now).draw(w, room)
             v.setViewVisibility(R.id.text, if (text == null) View.GONE else View.VISIBLE)
@@ -89,35 +102,54 @@ class Widget : AppWidgetProvider() {
 
 /** Sets the widget's words as a picture, because a widget cannot use Riwaq's Quran typeface by itself. */
 class Words(private val c: Context, private val wish: Wish, private val now: ZonedDateTime) {
-    private class Line(val text: String, val font: String, val size: Float, val spacing: Float = 1f, val gap: Float = 0f)
+    private class Line(val text: String, val font: String, val size: Float, val spacing: Float = 1f, val gap: Float = 0f, val quiet: Boolean = false, var ink: Int = 0)
 
-    private fun lines(): List<Line> {
+    /** The faces for plain words and for the strong lines, as chosen in Appearance. */
+    private val plain get() = when (wish.font) { "serif" -> PLAYFAIR; "garamond" -> GARAMOND; "figtree" -> FIGTREE; else -> INTER }
+    private val strong get() = when (wish.font) { "garamond" -> GARAMOND; "sans" -> INTER; "figtree" -> FIGTREE_STRONG; else -> PLAYFAIR }
+    private val bangla get() = when (wish.banglaFont) { "hind" -> "HindSiliguri-Regular"; "noto" -> "NotoSerifBengali-Regular"; else -> BANGLA }
+    private fun arabic(quran: Boolean) = if (wish.arabicFont == "scheherazade") "ScheherazadeNew-Regular" else if (quran) QURAN else ARABIC
+
+    private fun lines(): List<Line> = wish.kinds(now.toLocalDate()).flatMap { k -> lines(k).onEach { it.ink = wish.ink(k) } }
+
+    private fun lines(k: String): List<Line> {
         val out = ArrayList<Line>()
         val day = now.toLocalDate()
-        for (k in if (wish.on) wish.kinds else emptyList()) when (k) {
-            "clock" -> out += Line(longDate(day), INTER, 13f)
-            "hijri" -> out += Line(Hijri.of(day, wish.adjust).label, PLAYFAIR, 16f, gap = 4f)
+        val time = { t: Int -> clock(t, wish.hour12 ?: !DateFormat.is24HourFormat(c)) }
+        when (k) {
+            "clock" -> out += Line(longDate(day), plain, 13f)
+            "hijri" -> out += Line(Hijri.of(day, wish.adjust).label, strong, 16f, gap = 4f)
             "verse" -> wish.text(now)?.let {
                 val quran = it.optString("k") != "Hadith"
                 val ar = it.getString("ar")
-                out += Line(ar, if (quran) QURAN else ARABIC, if (ar.length > 150) 15f else if (ar.length > 80) 18f else 22f, 1.15f, 8f)
+                out += Line(ar, arabic(quran), if (ar.length > 150) 15f else if (ar.length > 80) 18f else 22f, 1.15f, 8f)
                 if (wish.translation) it.getString("en").let { t ->
-                    val bangla = t.any { x -> x in '\u0980'..'\u09FF' }
-                    out += Line(t, if (bangla) BANGLA else INTER, if (bangla) 13.5f else 12.5f, 1.15f, 4f)
+                    val bn = t.any { x -> x in '\u0980'..'\u09FF' }
+                    out += Line(t, if (bn) bangla else plain, if (bn) 13.5f else 12.5f, 1.15f, 4f)
                 }
-                out += Line(it.optString("lab", it.getString("ref")), INTER, 11f, gap = 3f)
+                out += Line(it.optString("lab", it.getString("ref")), plain, 11f, gap = 3f)
             }
-            "prayer" -> wish.nextPrayer(now)?.let { (n, t) -> out += Line("$n ${clock(t, wish.hour12 ?: !DateFormat.is24HourFormat(c))}", PLAYFAIR, 17f, gap = 7f) }
+            "prayer" -> wish.nextPrayer(now)?.let { (n, t) ->
+                if (wish.allPrayers) wish.prayers(now).forEachIndexed { i, at ->
+                    val next = Prayer.NAMES[i] == n
+                    if (at != null) out += Line("${Prayer.NAMES[i]}  ${time(at)}", if (next) strong else plain, if (next) 15f else 13f, gap = if (out.isEmpty()) 7f else 2f, quiet = !next)
+                } else out += Line("$n ${time(t)}", strong, 17f, gap = 7f)
+            }
+            "fasting" -> wish.fasting(now)?.let { (sehri, iftar, tomorrow) ->
+                out += Line("Sehri ends ${time(sehri)}", strong, 16f, gap = 7f)
+                out += Line("Iftar ${time(iftar)}", strong, 16f, gap = 2f)
+                out += Line(if (tomorrow) "Tomorrow" else "Today", plain, 11f, gap = 2f)
+            }
             "ramadan" -> Hijri.toRamadan(day, wish.adjust).let { (n, y) ->
-                out += Line(if (n == 0) "Ramadan $y" else if (n == 1) "1 day to Ramadan $y" else "$n days to Ramadan $y", INTER, 13f, gap = 6f)
+                out += Line(if (n == 0) "Ramadan $y" else if (n == 1) "1 day to Ramadan $y" else "$n days to Ramadan $y", plain, 13f, gap = 6f)
             }
             "weather" -> Store(c).weather?.takeIf { it.shows(wish, now.toEpochSecond()) }?.let {
                 val f = wish.fahrenheit
-                out += Line(it.degrees("temp", f), PLAYFAIR, 30f, gap = 6f)
-                out += Line("${it.words}, ${it.degrees("high", f)} / ${it.degrees("low", f)}", INTER, 13f)
-                out += Line(wish.city, INTER, 11f, gap = 2f)
+                out += Line(it.degrees("temp", f), strong, 30f, gap = 6f)
+                out += Line("${it.words}, ${it.degrees("high", f)} / ${it.degrees("low", f)}", plain, 13f)
+                out += Line(wish.city, plain, 11f, gap = 2f)
             }
-            "note" -> if (wish.note.isNotBlank()) out += Line(wish.note, INTER, 13f, 1.1f, 6f)
+            "note" -> if (wish.note.isNotBlank()) out += Line(wish.note, plain, 13f, 1.1f, 6f)
         }
         return out
     }
@@ -145,7 +177,8 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
         val p = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = font(c, it.font)
             textSize = it.size * k
-            color = 0xFFF8F3E9.toInt()
+            color = it.ink
+            if (it.quiet) alpha = alpha * 4 / 5
         }
         StaticLayout.Builder.obtain(it.text, 0, it.text.length, p, w)
             .setAlignment(Layout.Alignment.ALIGN_CENTER).setLineSpacing(0f, it.spacing).setIncludePad(true).build()
@@ -156,6 +189,9 @@ class Words(private val c: Context, private val wish: Wish, private val now: Zon
         const val ARABIC = "NotoSansArabic-Regular"
         const val BANGLA = "TiroBangla-Regular"
         const val INTER = "Inter-Regular"
+        const val GARAMOND = "EBGaramond-Regular"
+        const val FIGTREE = "Figtree-Regular"
+        const val FIGTREE_STRONG = "Figtree-SemiBold"
         const val PLAYFAIR = "PlayfairDisplay-Regular"
         private val fonts = HashMap<String, Typeface>()
         private fun font(c: Context, n: String) = synchronized(fonts) { fonts.getOrPut(n) { Typeface.createFromAsset(c.assets, "fonts/$n.ttf") } }
@@ -192,7 +228,7 @@ class Refresh : BroadcastReceiver() {
         @Synchronized
         fun change(c: Context) {
             val s = Store(c)
-            val id = s.wish.pick(ZonedDateTime.now())
+            val id = s.wish.pick(s.wish.now())
             if (id == s.turn) return
             if (id != null) Screen.apply(c, id, s.wish.target, 50)
             s.turn = id
@@ -203,8 +239,11 @@ class Refresh : BroadcastReceiver() {
             val shown = widgets && wish.on
             if (!shown && !wish.changes) return null
             val minute = now.hour * 60 + now.minute
-            val prayer = if (shown && "prayer" in wish.kinds) wish.nextPrayer(now)?.second?.takeIf { it > minute } else null
-            val next = listOfNotNull(prayer, wish.nextTurn(now), if (shown) wish.nextText(now) else null).minOrNull()
+            val kinds = wish.kinds(now.toLocalDate())
+            val prayer = if (shown && "prayer" in kinds) wish.nextPrayer(now)?.second?.takeIf { it > minute } else null
+            // the minute after iftar, when the next fast is tomorrow's
+            val iftar = if (shown && "fasting" in kinds) wish.fasting(now)?.takeIf { !it.third }?.second?.plus(1)?.takeIf { it < 1440 } else null
+            val next = listOfNotNull(prayer, iftar, wish.nextTurn(now), if (shown) wish.nextText(now) else null).minOrNull()
             val day = now.toLocalDate()
             return if (next == null) day.plusDays(1).atStartOfDay(now.zone) else day.atStartOfDay(now.zone).withHour(next / 60).withMinute(next % 60)
         }
@@ -213,7 +252,7 @@ class Refresh : BroadcastReceiver() {
             val a = c.getSystemService(AlarmManager::class.java)
             val p = PendingIntent.getBroadcast(c, 2, Intent(c, Refresh::class.java).setAction(DUE), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             val s = Store(c)
-            val now = ZonedDateTime.now()
+            val now = s.wish.now()
             val shown = Widget.ids(c).isNotEmpty()
             // when the weather is on the widget, look again when it is an hour old, or soon after a try that failed
             val sky = if (!shown || !Weather.wanted(s.wish)) null else {

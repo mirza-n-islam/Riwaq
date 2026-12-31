@@ -150,8 +150,8 @@ class RiwaqTest {
         assertEquals("h:mm HH:mm", face { })
         fun counter(vararg words: String) = Widget.views(app, Wish(JSONObject().put("on", true).put("dhikr", 5).put("kinds", JSONArray(listOf("dhikr"))).put("dhikrWords", JSONArray(words.toList()))), 900, 400, noon)
             .apply(app, null).findViewById<android.widget.TextView>(R.id.dhikr).text.toString()
-        assertEquals("سبحان الله   5 of 33", counter())
-        assertEquals("سبحان الله   5 of 33\nSubhanAllah  ·  Glory be to Allah\nসুবহানাল্লাহ", counter("ar", "en", "me", "bn"))
+        assertEquals("${Dhikr.entries[0].ar}   5 of 33", counter())
+        assertEquals("${Dhikr.entries[0].ar}   5 of 33\nSubhanAllah  ·  Glory be to Allah\nসুবহানাল্লাহ", counter("ar", "en", "me", "bn"))
         assertEquals("5 of 33\nসুবহানাল্লাহ", counter("bn"))
     }
 
@@ -218,6 +218,53 @@ class RiwaqTest {
         assertEquals("hamd 1", "${ui.getString("dn")} ${ui.getInt("dk")}")
         repeat(33 * 3 + 1) { s.countDhikr() }
         assertEquals("subhan 1", "${s.wish.dhikrWord} ${s.wish.dhikr}")
+    }
+
+    @Test
+    fun everyDhikrIsCountedAsOftenAsItsHadithSays() {
+        assertEquals("33 33 34 33", Dhikr.first.joinToString(" ") { "${it.times}" })
+        val s = Store(app)
+        s.ui = "{}"
+        s.wish = wish("dhikr").apply { json.put("dhikr", 99).put("dhikrWord", "bihamdih").put("dhikrTurns", list("bihamdih", "khalqih")) }
+        s.countDhikr()
+        assertEquals("khalqih 0", "${s.wish.dhikrWord} ${s.wish.dhikr}")
+        fun counter(h: Int) = Widget.views(app, wish("dhikr").apply { json.put("dhikr", 5).put("dhikrWord", "durood") }, 900, h, noon)
+            .apply(app, null).findViewById<android.widget.TextView>(R.id.dhikr).text.toString()
+        assertEquals("5 of 33\n${Dhikr.of("durood").ar}", counter(900))
+        assertEquals("a widget too small for all of it shows its name", "5 of 33\nDurood Ibrahim", counter(70))
+    }
+
+    @Test
+    fun sehriAndIftarAreOnTheCarefulSide() {
+        assertEquals(listOf("05:13", "17:20"), Prayer.fast(day, 23.81, 90.41, 360)!!.toList().map { hhmm(it) })
+        assertEquals(false, Prayer.fasting(day, 1040, 23.81, 90.41, 360)!!.third)
+        assertEquals(true, Prayer.fasting(day, 1041, 23.81, 90.41, 360)!!.third)
+        val w = wish("fasting")
+        assertEquals("2026-12-23T17:21+06:00[Asia/Dhaka]", Refresh.due(w, widgets = true, noon).toString())
+        assertTrue("Sehri ends 05:13. Iftar 17:20. Today" in Words(app, w.apply { json.put("hour12", false) }, noon).draw(900, 500)!!.second)
+        assertTrue("Tomorrow" in Words(app, w, noon.withHour(20)).draw(900, 500)!!.second)
+    }
+
+    @Test
+    fun allFivePrayersInTheChosenTimeZone() {
+        val w = wish("prayer").apply { json.put("allPrayers", true).put("hour12", false).put("zone", "Asia/Dhaka").put("fades", JSONObject().put("prayer", 50)) }
+        val (b, words) = Words(app, w, noon).draw(900, 500)!!
+        assertEquals("Fajr  05:16. Dhuhr  11:58. Asr  15:41. Maghrib  17:17. Isha  18:38", words)
+        File("build/widget-prayers.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        assertEquals("Asia/Dhaka", w.now().zone.id)
+        assertEquals(java.time.ZoneId.systemDefault(), Wish(JSONObject().put("zone", "Not/AZone")).zone)
+        assertEquals(0x7FF8F3E9, w.ink("prayer"))
+        assertEquals(1f, w.clear("clock"))
+    }
+
+    @Test
+    fun ramadanModeBringsItsWidgetsByItself() {
+        val w = wish("clock", "note").apply { json.put("ramadanMode", true) }
+        val start = (0L..400L).map { day.plusDays(it) }.first { Hijri.toRamadan(it, 0).first == 0 }
+        assertEquals(listOf("clock", "note"), w.kinds(start.minusDays(31)))
+        assertEquals(listOf("clock", "ramadan", "note"), w.kinds(start.minusDays(30)))
+        assertEquals(listOf("clock", "fasting", "note"), w.kinds(start))
+        assertEquals(listOf("clock", "note"), wish("clock", "note").kinds(start))
     }
 
     @Test

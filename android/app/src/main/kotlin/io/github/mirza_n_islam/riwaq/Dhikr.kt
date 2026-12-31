@@ -1,17 +1,28 @@
 package io.github.mirza_n_islam.riwaq
 
-/** The dhikr counter: 33 of each and 34 of Allahu Akbar, as in Sahih Muslim 596, then the next one begins. The desktop app holds the same list. */
-enum class Dhikr(val ar: String, val en: String, val meaning: String, val bn: String, val meaningBn: String) {
-    subhan("سبحان الله", "SubhanAllah", "Glory be to Allah", "সুবহানাল্লাহ", "আল্লাহ পবিত্র"),
-    hamd("الحمد لله", "Alhamdulillah", "All praise is for Allah", "আলহামদুলিল্লাহ", "সকল প্রশংসা আল্লাহর"),
-    akbar("الله أكبر", "Allahu Akbar", "Allah is the Greatest", "আল্লাহু আকবার", "আল্লাহ সবচেয়ে মহান"),
-    astaghfir("أستغفر الله", "Astaghfirullah", "I seek forgiveness from Allah", "আস্তাগফিরুল্লাহ", "আমি আল্লাহর কাছে ক্ষমা চাই");
+import org.json.JSONArray
+import org.json.JSONObject
 
-    /** How often this one is said. */
-    val times get() = if (this == akbar) 34 else 33
+/** One dhikr of content/dhikr.json, which the desktop app reads too. [times] is how often it is said, 33 where its source gives no number. */
+class Dhikr private constructor(o: JSONObject) {
+    val name: String = o.getString("key")
+    val short: String = o.getString("nm")
+    val ar: String = o.getString("ar")
+    val en: String = o.getString("en")
+    val meaning: String = o.getString("me")
+    val bn: String = o.getString("bn")
+    val meaningBn: String = o.getString("mb")
+    val times = o.getInt("of")
+    override fun toString() = name
 
     companion object {
-        fun of(key: String) = entries.find { it.name == key } ?: subhan
+        val entries by lazy {
+            val all = JSONArray(Dhikr::class.java.getResourceAsStream("/dhikr.json")!!.reader().readText())
+            (0 until all.length()).map { Dhikr(all.getJSONObject(it)) }
+        }
+        /** The four that take turns until the person chooses others. */
+        val first get() = entries.take(4)
+        fun of(key: String) = entries.find { it.name == key } ?: entries[0]
 
         /** One more. The last one brings the next of [turns], so the words to say now are always the ones on the widget. */
         fun next(at: Dhikr, n: Int, turns: List<Dhikr>): Pair<Dhikr, Int> = when (val i = turns.indexOf(at)) {

@@ -25,7 +25,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import org.json.JSONArray
 import org.json.JSONObject
-import java.time.ZonedDateTime
 import kotlin.concurrent.thread
 
 /** The app's only screen. Every page and picture comes from the app itself, and the page has no way to reach the internet. */
@@ -147,17 +146,18 @@ class RiwaqActivity : Activity() {
     private inner class Bridge {
         @JavascriptInterface
         fun boot(): String = JSONObject().put("ui", store.ui?.let(::JSONObject) ?: JSONObject.NULL).put("own", store.own).put("sky", weather() ?: JSONObject.NULL).put("placed", Widget.ids(this@RiwaqActivity).isNotEmpty())
-            .put("h12", !android.text.format.DateFormat.is24HourFormat(this@RiwaqActivity)).put("canSave", Build.VERSION.SDK_INT >= 29).put("version", packageManager.getPackageInfo(packageName, 0).versionName).toString()
+            .put("h12", !android.text.format.DateFormat.is24HourFormat(this@RiwaqActivity)).put("canSave", Build.VERSION.SDK_INT >= 29).put("tall", Screen.size(this@RiwaqActivity).let { (w, h) -> h.toDouble() / w }).put("version", packageManager.getPackageInfo(packageName, 0).versionName).toString()
 
         @JavascriptInterface
-        fun facts(adjust: Int, lat: Double, lon: Double): String {
-            val now = ZonedDateTime.now()
+        fun facts(adjust: Int, lat: Double, lon: Double, zone: String): String {
+            val now = Wish(JSONObject().put("zone", zone)).now()
             val day = now.toLocalDate()
             val h = Hijri.of(day, adjust)
             val (left, year) = Hijri.toRamadan(day, adjust)
             val pr = JSONArray()
             Prayer.times(day, lat, lon, now.offset.totalSeconds / 60).forEachIndexed { i, t -> if (t != null) pr.put(JSONArray(listOf(Prayer.NAMES[i], hhmm(t)))) }
             return JSONObject().put("date", longDate(day)).put("hd", h.day).put("month", h.name).put("year", h.year).put("ram", left).put("ramy", year).put("pr", pr)
+                .put("fast", JSONArray(listOf(day, day.plusDays(1)).mapNotNull { d -> Prayer.fast(d, lat, lon, now.offset.totalSeconds / 60)?.let { (a, b) -> JSONArray(listOf(hhmm(a), hhmm(b))) } }))
                 .put("occ", Hijri.occasion(day, adjust)?.let { (k, n) -> JSONArray(listOf(k, n)) } ?: JSONObject.NULL)
                 .put("mo", JSONArray(Prayer.moments(day, lat, lon, now.offset.totalSeconds / 60).map { (k, t) -> JSONArray(listOf(k, hhmm(t))) })).toString()
         }
@@ -192,8 +192,17 @@ class RiwaqActivity : Activity() {
         fun apply(id: String, target: String, pan: Int, done: String) {
             thread {
                 runCatching { Screen.apply(applicationContext, id, target, pan) }
-                    .onSuccess { say(done) }
+                    .onSuccess { js("RIWAQ.done(${JSONObject.quote(done)})") }
                     .onFailure { say("The wallpaper could not be changed. ${it.message.orEmpty()}") }
+            }
+        }
+
+        /** Keeps a photo that was moved, darkened or softened on the page. The original stays as it is. */
+        @JavascriptInterface
+        fun addPhoto(jpeg: String, title: String) {
+            thread {
+                runCatching { Screen.keep(applicationContext, android.util.Base64.decode(jpeg, android.util.Base64.DEFAULT), title) }
+                    .onSuccess { js("RIWAQ_HOST.added($it)") }.onFailure { say("The photo could not be saved.") }
             }
         }
 

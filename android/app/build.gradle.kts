@@ -10,8 +10,8 @@ android {
         applicationId = "io.github.mirza_n_islam.riwaq"
         minSdk = 26
         targetSdk = 36
-        versionCode = 112
-        versionName = "1.1.2"
+        versionCode = 120
+        versionName = "1.2.0"
     }
     signingConfigs {
         // the release key comes from the environment and is never kept in the repository
@@ -35,6 +35,7 @@ android {
     // pictures, fonts and texts are shared with the desktop app
     sourceSets["main"].assets.srcDir("../../content/phone")
     sourceSets["main"].assets.srcDir(layout.buildDirectory.dir("shared"))
+    sourceSets["main"].resources.srcDir(layout.buildDirectory.dir("lists"))
     testOptions.unitTests.isIncludeAndroidResources = true
     androidResources.noCompress += listOf("jpg", "woff2")
     lint.abortOnError = true
@@ -48,7 +49,11 @@ val shared by tasks.registering(Sync::class) {
     from("../../crates/desktop/ui/fonts") { into("ui/fonts") }
     from("../../content/fonts") { into("fonts"); include("*.ttf") }
 }
-tasks.named("preBuild") { dependsOn(shared) }
+val lists by tasks.registering(Sync::class) {
+    into(layout.buildDirectory.dir("lists"))
+    from("../../content/dhikr.json")
+}
+tasks.named("preBuild") { dependsOn(shared, lists) }
 
 dependencies {
     testImplementation("junit:junit:4.13.2")

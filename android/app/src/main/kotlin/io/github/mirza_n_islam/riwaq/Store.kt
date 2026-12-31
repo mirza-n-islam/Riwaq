@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /** Everything Riwaq remembers: the interface's own settings, what the widget shows, and the pictures the person added. */
@@ -72,13 +73,33 @@ private fun JSONArray?.names(): List<String> = this?.let { a -> List(a.length())
 class Wish(val json: JSONObject) {
     val on get() = json.optBoolean("on")
     val kinds get() = json.optJSONArray("kinds").names()
+    /** The chosen time zone, or the phone's own. */
+    val zone: ZoneId get() = json.optString("zone").takeIf { it.isNotEmpty() }?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()
+    fun now(): ZonedDateTime = ZonedDateTime.now(zone)
+    private val ramadanMode get() = json.optBoolean("ramadanMode")
+    /** The widgets for a day. Ramadan mode adds the days left before the month, and sehri and iftar in it. */
+    fun kinds(day: LocalDate): List<String> {
+        if (!on) return emptyList()
+        if (!ramadanMode) return kinds
+        val left = Hijri.toRamadan(day, adjust).first
+        val guest = if (left == 0) "fasting" else if (left <= 30) "ramadan" else return kinds
+        if (guest in kinds) return kinds
+        return (kinds + guest).sortedBy { ORDER.indexOf(it) }
+    }
+    val allPrayers get() = json.optBoolean("allPrayers")
+    val arabicFont get() = json.optString("arabicFont")
+    val banglaFont get() = json.optString("banglaFont")
+    val font get() = json.optString("font")
+    /** How clear the words of one widget are, from 1 down to 0.2. */
+    fun clear(kind: String) = 1f - (json.optJSONObject("fades")?.optInt(kind) ?: 0).coerceIn(0, 80) / 100f
+    fun ink(kind: String) = ((255 * clear(kind)).toInt() shl 24) or 0xF8F3E9
     val size get() = json.optInt("size", 2)
     val verse: JSONObject? get() = json.optJSONObject("verse")
     val translation get() = json.optBoolean("translation", true)
     val note get() = json.optString("note")
     val dhikr get() = json.optInt("dhikr")
     val dhikrWord get() = Dhikr.of(json.optString("dhikrWord"))
-    val dhikrTurns get() = json.optJSONArray("dhikrTurns").names().map { Dhikr.of(it) }.ifEmpty { Dhikr.entries }
+    val dhikrTurns get() = json.optJSONArray("dhikrTurns").names().map { Dhikr.of(it) }.ifEmpty { Dhikr.first }
     /** The words beside the dhikr counter: ar, en and bn. */
     val dhikrWords get() = json.optJSONArray("dhikrWords").names().ifEmpty { listOf("ar") }
     val adjust get() = json.optInt("adjust")
@@ -138,11 +159,15 @@ class Wish(val json: JSONObject) {
     fun nextText(now: ZonedDateTime): Int? =
         if (textEvery == 0 || texts.size < 2 || "verse" !in kinds) null else (((now.hour * 60 + now.minute) / textEvery + 1) * textEvery).takeIf { it < DAY }
 
+    fun prayers(now: ZonedDateTime) = Prayer.times(now.toLocalDate(), lat, lon, now.offset.totalSeconds / 60)
+    fun fasting(now: ZonedDateTime) = Prayer.fasting(now.toLocalDate(), now.hour * 60 + now.minute, lat, lon, now.offset.totalSeconds / 60)
+
     fun nextPrayer(now: ZonedDateTime) =
         Prayer.next(now.toLocalDate(), now.hour * 60 + now.minute, lat, lon, now.offset.totalSeconds / 60)
 
     companion object {
         private const val DAY = 1440
+        private val ORDER = listOf("clock", "hijri", "verse", "prayer", "fasting", "ramadan", "dhikr", "weather", "note")
         fun parse(s: String?) = Wish(if (s == null) JSONObject() else JSONObject(s))
     }
 }

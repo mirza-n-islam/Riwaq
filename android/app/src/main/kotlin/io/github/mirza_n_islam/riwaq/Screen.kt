@@ -107,6 +107,16 @@ object Screen {
         val (sw, sh) = size(c)
         var full = 0 to 0
         val big = decode(c, uri) { w, h -> full = w to h; min(1f, max(sw * 1.5f / w, sh.toFloat() / h)) }
+        return keep(c, big, title(name), full)
+    }
+
+    /** The same for a picture that the page has made. */
+    fun keep(c: Context, jpeg: ByteArray, title: String): JSONObject {
+        val b = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: throw IllegalArgumentException("not a picture")
+        return keep(c, b, title.take(60), b.width to b.height)
+    }
+
+    private fun keep(c: Context, big: Bitmap, title: String, full: Pair<Int, Int>): JSONObject {
         val id = "own" + System.currentTimeMillis()
         val dir = Store(c).ownDir
         fun write(b: Bitmap, f: String, q: Int) = File(dir, f).outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, q, it) }
@@ -114,7 +124,7 @@ object Screen {
         val small = Bitmap.createBitmap(300, 533, Bitmap.Config.ARGB_8888)
         Canvas(small).drawBitmap(big, crop(big.width, big.height, 300, 533, 50), RectF(0f, 0f, 300f, 533f), Paint(Paint.FILTER_BITMAP_FLAG))
         write(small, "$id-t.jpg", 80)
-        return JSONObject().put("id", id).put("title", title(name)).put("width", full.first).put("height", full.second).also { Store(c).addOwn(it) }
+        return JSONObject().put("id", id).put("title", title).put("width", full.first).put("height", full.second).also { Store(c).addOwn(it) }
     }
 
     fun title(name: String) = Normalizer.normalize(name.substringBeforeLast('.'), Normalizer.Form.NFC)
