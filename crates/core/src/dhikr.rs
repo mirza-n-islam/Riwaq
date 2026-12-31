@@ -1,18 +1,31 @@
-//! The dhikr counter: 33 of each and 34 of Allahu Akbar, as in Sahih Muslim 596, then the next one begins. The window and the phone hold the same list.
+//! The dhikr counter: each one as often as its hadith says, 33 times where it gives no number, then the next one begins.
 use crate::{paths, state};
 use anyhow::Result;
 use serde::{Deserialize, Serialize};
+use std::sync::OnceLock;
 
-/// The key, then the words in Arabic, in Latin letters, their meaning in English, in Bangla letters and their meaning in Bangla.
-pub const ALL: [(&str, [&str; 5]); 4] = [
-    ("subhan", ["سبحان الله", "SubhanAllah", "Glory be to Allah", "সুবহানাল্লাহ", "আল্লাহ পবিত্র"]),
-    ("hamd", ["الحمد لله", "Alhamdulillah", "All praise is for Allah", "আলহামদুলিল্লাহ", "সকল প্রশংসা আল্লাহর"]),
-    ("akbar", ["الله أكبر", "Allahu Akbar", "Allah is the Greatest", "আল্লাহু আকবার", "আল্লাহ সবচেয়ে মহান"]),
-    ("astaghfir", ["أستغفر الله", "Astaghfirullah", "I seek forgiveness from Allah", "আস্তাগফিরুল্লাহ", "আমি আল্লাহর কাছে ক্ষমা চাই"]),
-];
+/// One dhikr of `content/dhikr.json`, which `tools/texts.py` cuts from the sources.
+#[derive(Debug, Deserialize)]
+pub struct Dhikr {
+    pub key: String,
+    /// The words in Arabic, in Latin letters, their meaning in English, in Bangla letters and their meaning in Bangla. The last can be empty.
+    pub ar: String,
+    pub en: String,
+    pub me: String,
+    pub bn: String,
+    pub mb: String,
+    /// How often it is said.
+    pub of: u8,
+}
 
+pub fn all() -> &'static [Dhikr] {
+    static ALL: OnceLock<Vec<Dhikr>> = OnceLock::new();
+    ALL.get_or_init(|| serde_json::from_str(include_str!("../../../content/dhikr.json")).expect("built-in dhikr"))
+}
+
+/// The four that take turns until the person chooses others.
 pub fn keys() -> Vec<String> {
-    ALL.iter().map(|d| d.0.into()).collect()
+    all()[..4].iter().map(|d| d.key.clone()).collect()
 }
 
 /// What is being counted and how often it was said.
@@ -23,7 +36,7 @@ pub struct Count {
 }
 impl Default for Count {
     fn default() -> Self {
-        Count { word: ALL[0].0.into(), n: 0 }
+        Count { word: all()[0].key.clone(), n: 0 }
     }
 }
 
@@ -34,12 +47,12 @@ impl Count {
     pub fn save(&self) -> Result<()> {
         state::write_json(&paths::dhikr_file(), self)
     }
-    pub fn words(&self) -> [&'static str; 5] {
-        ALL.iter().find(|d| d.0 == self.word).unwrap_or(&ALL[0]).1
+    pub fn dhikr(&self) -> &'static Dhikr {
+        all().iter().find(|d| d.key == self.word).unwrap_or(&all()[0])
     }
     /// How often this one is said.
     pub fn of(&self) -> u8 {
-        if self.word == "akbar" { 34 } else { 33 }
+        self.dhikr().of
     }
     /// One more. The last one brings the next of `turns`, so the words to say now are always the ones on the screen.
     pub fn next(&self, turns: &[String]) -> Count {
@@ -58,7 +71,7 @@ mod tests {
     fn each_in_turn() {
         let after = |times: usize, turns: &[String]| (0..times).fold(Count::default(), |c, _| c.next(turns));
         let all = keys();
-        let at = |c: Count| format!("{} {}", c.words()[1], c.n);
+        let at = |c: Count| format!("{} {}", c.dhikr().en, c.n);
         assert_eq!(at(after(32, &all)), "SubhanAllah 32");
         assert_eq!(at(after(33, &all)), "Alhamdulillah 0");
         assert_eq!(at(after(66, &all)), "Allahu Akbar 0");
@@ -68,5 +81,9 @@ mod tests {
         assert_eq!(at(after(33, &all[..1])), "SubhanAllah 0");
         assert_eq!(at(after(1, &all[2..])), "Allahu Akbar 1");
         assert_eq!(at(after(33, &[])), "SubhanAllah 0");
+        let day = ["bihamdih".to_string(), "khalqih".to_string()];
+        assert_eq!(at(after(99, &day)), "SubhanAllahi wa bihamdihi 99");
+        assert_eq!(after(100, &day), Count { word: "khalqih".into(), n: 0 });
+        assert_eq!(after(103, &day), Count { word: "bihamdih".into(), n: 0 });
     }
 }
