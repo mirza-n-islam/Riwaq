@@ -65,6 +65,22 @@ pub fn live(list: Vec<Live>) {
     drop(list);
 }
 
+/// Shows or takes away the small icon with the menu. Linux desktops have no common place for one.
+pub fn tray(on: bool) {
+    #[cfg(any(windows, target_os = "macos"))]
+    counter::tray(on);
+    #[cfg(target_os = "linux")]
+    let _ = on;
+}
+
+/// Brings Riwaq's window to the front if it is open. A Mac does that by itself when the app is opened again.
+pub fn raise() -> bool {
+    #[cfg(windows)]
+    return counter::raise();
+    #[cfg(not(windows))]
+    false
+}
+
 /// Sleeps until there is word from `rx` or the time is up.
 pub fn rest(rx: &Receiver<()>, wait: Option<Duration>) -> Result<(), RecvTimeoutError> {
     #[cfg(target_os = "macos")]

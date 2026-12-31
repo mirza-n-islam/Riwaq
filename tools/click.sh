@@ -10,7 +10,7 @@ mkdir -p "$home" "$out"
 swiftc -O "$(dirname "$0")/click.swift" -o "$out/click"
 state() {
   cat > "$home/state.json" <<J
-{"running": true, "displays": {"1": "$picture"}, "widgets_on": $1, "widgets": [{"kind": "dhikr", "x": 500, "y": 300, "opacity": 60, "scale": 140}, {"kind": "verse", "x": 500, "y": 900}]}
+{"running": true, "displays": {"1": "$picture"}, "pool": ["$picture", "${picture/putra/amal}"], "widgets_on": $1, "widgets": [{"kind": "dhikr", "x": 500, "y": 300, "opacity": 60, "scale": 140}, {"kind": "verse", "x": 500, "y": 900}]}
 J
 }
 count() { python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); print(c["word"], c["n"])' "$home/dhikr.json"; }
@@ -31,6 +31,10 @@ screencapture -x "$out/after.png"
 # a small picture in the log, to look at without a Mac
 sips -s format jpeg -s formatOptions 45 -Z 900 "$out/after.png" --out "$out/small.jpg" >/dev/null && echo "PICTURE $(base64 < "$out/small.jpg" | tr -d '\n')"
 "$out/click" tap $pid 29; is "$(count)" "hamd 1" "34 clicks"
+"$out/click" menu $pid "$out/menu.png"
+sips -s format jpeg -s formatOptions 45 -Z 900 "$out/menu.png" --out "$out/small.jpg" >/dev/null && echo "MENU $(base64 < "$out/small.jpg" | tr -d '\n')"
+grep -q amal "$home/tray.json" || { echo "the menu did not change the wallpaper"; cat "$home/tray.json"; exit 1; }
+rm "$home/tray.json"
 ps -o rss=,time= -p $pid | awk '{print "Memory " int($1 / 1024) " MB, processor " $2}'
 footprint $pid 2>/dev/null | grep -m1 -i footprint || true
 # as if 1.1.1 was replaced: its service still runs, and the Mac would start it from its old place

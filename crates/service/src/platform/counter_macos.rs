@@ -1,14 +1,19 @@
 //! The dhikr counter on the Mac desktop: a small panel without a frame, above the desktop icons and below every program.
 //! A panel only hears a click while the main thread waits for events, so the service rests in `rest` below.
 use super::Live;
-use crate::{compose, plan};
-use objc2::{rc::{autoreleasepool, Retained}, AnyThread, MainThreadMarker, MainThreadOnly};
+use crate::{compose, hand, plan};
+use objc2::{
+    define_class, msg_send,
+    rc::{autoreleasepool, Retained},
+    runtime::{NSObject, NSObjectProtocol, ProtocolObject},
+    sel, AnyThread, MainThreadMarker, MainThreadOnly,
+};
 use objc2_app_kit::{
     NSApplication, NSApplicationActivationPolicy, NSBackingStoreType, NSBitmapImageRep, NSColor, NSDeviceRGBColorSpace, NSEvent, NSEventMask, NSEventModifierFlags, NSEventType, NSImage,
-    NSImageView, NSPanel, NSWindowCollectionBehavior, NSWindowStyleMask,
+    NSImageView, NSMenu, NSMenuDelegate, NSMenuItem, NSPanel, NSSquareStatusItemLength, NSStatusBar, NSStatusItem, NSWindowCollectionBehavior, NSWindowStyleMask,
 };
 use objc2_core_graphics::{CGWindowLevelForKey, CGWindowLevelKey};
-use objc2_foundation::{NSDate, NSDefaultRunLoopMode, NSPoint, NSRect, NSSize};
+use objc2_foundation::{ns_string, NSData, NSDate, NSDefaultRunLoopMode, NSPoint, NSRect, NSSize, NSString};
 use riwaq_core::{dhikr::Count, State};
 use std::{
     cell::RefCell,
@@ -19,10 +24,11 @@ use std::{
     time::{Duration, Instant},
 };
 
-/// Set once the first counter is shown. Until then the service never becomes an application, which saves memory.
+/// Set once the first counter or the menu bar icon is shown. Until then the service never becomes an application, which saves memory.
 static AWAKE: AtomicBool = AtomicBool::new(false);
 
 thread_local! {
+    static ICON: RefCell<Option<(Retained<NSStatusItem>, Retained<Menu>)>> = const { RefCell::new(None) };
     static SHOWN: RefCell<Vec<(Retained<NSPanel>, Live)>> = const { RefCell::new(vec![]) };
 }
 
@@ -31,18 +37,85 @@ pub fn show(list: Vec<Live>) {
     if SHOWN.with_borrow(|s| s.len() == list.len() && s.iter().zip(&list).all(|(x, y)| x.1 == *y)) {
         return;
     }
-    if !AWAKE.load(Ordering::Relaxed) {
-        let app = NSApplication::sharedApplication(main);
-        // no icon in the Dock and no menu bar
-        app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
-        app.finishLaunching();
-        AWAKE.store(true, Ordering::Relaxed);
-    }
+    awake(main);
     autoreleasepool(|_| {
         let made = list.into_iter().map(|l| (panel(&l, main), l)).collect();
         for (p, _) in SHOWN.replace(made) {
             p.orderOut(None);
         }
+    });
+}
+
+fn awake(main: MainThreadMarker) {
+    if !AWAKE.load(Ordering::Relaxed) {
+        let app = NSApplication::sharedApplication(main);
+        // no icon in the Dock and no menus of its own
+        app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+        app.finishLaunching();
+        AWAKE.store(true, Ordering::Relaxed);
+    }
+}
+
+define_class!(
+    /// Fills the menu each time it opens, and hears what is chosen.
+    #[unsafe(super(NSObject))]
+    #[thread_kind = MainThreadOnly]
+    struct Menu;
+
+    impl Menu {
+        #[unsafe(method(pick:))]
+        fn pick(&self, item: &NSMenuItem) {
+            hand::pick(item.tag() as usize);
+        }
+    }
+
+    unsafe impl NSObjectProtocol for Menu {}
+
+    unsafe impl NSMenuDelegate for Menu {
+        #[unsafe(method(menuNeedsUpdate:))]
+        fn fill(&self, menu: &NSMenu) {
+            let main = self.mtm();
+            menu.removeAllItems();
+            for (p, name, tick) in hand::menu() {
+                if p == hand::Pick::Open {
+                    menu.addItem(&NSMenuItem::separatorItem(main));
+                }
+                let i = unsafe { NSMenuItem::initWithTitle_action_keyEquivalent(NSMenuItem::alloc(main), &NSString::from_str(name), Some(sel!(pick:)), ns_string!("")) };
+                unsafe { i.setTarget(Some(self)) };
+                i.setTag(p as isize);
+                i.setState(tick as isize);
+                menu.addItem(&i);
+            }
+        }
+    }
+);
+
+pub fn tray(on: bool) {
+    let Some(main) = MainThreadMarker::new() else { return };
+    if ICON.with_borrow(|i| i.is_some()) == on {
+        return;
+    }
+    if !on {
+        if let Some((i, _)) = ICON.take() {
+            NSStatusBar::systemStatusBar().removeStatusItem(&i);
+        }
+        return;
+    }
+    awake(main);
+    autoreleasepool(|_| {
+        let item = NSStatusBar::systemStatusBar().statusItemWithLength(NSSquareStatusItemLength);
+        if let (Some(b), Some(image)) = (item.button(main), NSImage::initWithData(NSImage::alloc(), &NSData::with_bytes(include_bytes!("menubar.png")))) {
+            image.setSize(NSSize::new(18.0, 18.0));
+            // black on a light menu bar and white on a dark one
+            image.setTemplate(true);
+            b.setImage(Some(&image));
+            b.setToolTip(Some(ns_string!("Riwaq")));
+        }
+        let ears: Retained<Menu> = unsafe { msg_send![Menu::alloc(main), init] };
+        let menu = NSMenu::new(main);
+        menu.setDelegate(Some(ProtocolObject::from_ref(&*ears)));
+        item.setMenu(Some(&menu));
+        ICON.set(Some((item, ears)));
     });
 }
 

@@ -15,13 +15,14 @@ public static class Win {
   [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(P p);
   [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr a, IntPtr b);
 }
 '@
 [void][Win]::SetProcessDPIAware()
 New-Item -ItemType Directory -Force $out | Out-Null
 $env:RIWAQ_HOME = Join-Path $out 'home'
 New-Item -ItemType Directory -Force $env:RIWAQ_HOME | Out-Null
-$state = @{ running = $true; displays = @{ '1' = "$picture" }; widgets_on = $true; widgets = @(@{ kind = 'dhikr'; x = 500; y = 300; opacity = 60; scale = 140 }, @{ kind = 'verse'; x = 500; y = 900 }) }
+$state = @{ running = $true; displays = @{ '1' = "$picture" }; pool = @("$picture", "$picture".Replace('putra', 'amal')); widgets_on = $true; widgets = @(@{ kind = 'dhikr'; x = 500; y = 300; opacity = 60; scale = 140 }, @{ kind = 'verse'; x = 500; y = 900 }) }
 [IO.File]::WriteAllText("$env:RIWAQ_HOME\state.json", ($state | ConvertTo-Json -Depth 5))
 function Shot($name) {
   $b = [Windows.Forms.SystemInformation]::VirtualScreen
@@ -53,6 +54,11 @@ try {
   Shot 'after'
   $shell.ToggleDesktop(); Start-Sleep 2; Shot 'show-desktop'; Click 29
   if ((Count) -ne 'hamd 1') { throw "after 34 clicks it should be the second dhikr, not $(Count)" }
+  # the menu in the tray: open it as a right click would, and take its first line
+  $h = [Win]::FindWindow('RiwaqHost', [NullString]::Value); [void][Win]::PostMessage($h, 0x8003, 0, 0x205); Start-Sleep 1; Shot 'menu'
+  foreach ($k in 0x28, 0x0D) { [void][Win]::PostMessage($h, 0x100, $k, 0); Start-Sleep -Milliseconds 300 }
+  Start-Sleep 2; if (-not (Select-String -Quiet 'amal' "$env:RIWAQ_HOME\tray.json")) { throw 'the menu did not change the wallpaper' }
+  Remove-Item "$env:RIWAQ_HOME\tray.json"; Start-Sleep 2
   $p.Refresh(); "Memory $([math]::Round($p.PrivateMemorySize64 / 1MB, 1)) MB, processor $([math]::Round($p.TotalProcessorTime.TotalSeconds, 2)) s"
   $state.widgets_on = $false; [IO.File]::WriteAllText("$env:RIWAQ_HOME\state.json", ($state | ConvertTo-Json -Depth 5)); Start-Sleep 3
   if ([Win]::FindWindow('RiwaqCounter', [NullString]::Value) -ne 0) { throw 'the counter stayed after it was turned off' }

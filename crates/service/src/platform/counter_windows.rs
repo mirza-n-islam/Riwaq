@@ -1,7 +1,7 @@
 //! The dhikr counter on the desktop: a small window without a frame that lies on the wallpaper, below every other window.
-//! It sleeps in its message loop, so it costs nothing between two clicks.
+//! It sleeps in its message loop, so it costs nothing between two clicks. The icon in the tray lives in the same loop.
 use super::Live;
-use crate::{compose, plan};
+use crate::{compose, hand, plan};
 use riwaq_core::{dhikr::Count, State};
 use std::{
     cell::RefCell,
@@ -9,7 +9,7 @@ use std::{
     sync::{mpsc, Mutex, OnceLock},
 };
 use windows::{
-    core::{w, PCWSTR},
+    core::{w, HSTRING, PCWSTR},
     Win32::{
         Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, POINT, SIZE, WPARAM},
         Graphics::Gdi::{
@@ -17,6 +17,7 @@ use windows::{
         },
         System::LibraryLoader::GetModuleHandleW,
         UI::{
+            Shell::{ExtractIconExW, Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW},
             HiDpi::{SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2},
             WindowsAndMessaging::*,
         },
@@ -24,11 +25,14 @@ use windows::{
 };
 
 const NEW_LIST: u32 = WM_APP + 1;
+const TRAY: u32 = WM_APP + 2;
+const ON_TRAY: u32 = WM_APP + 3;
 static NEXT: Mutex<Vec<Live>> = Mutex::new(vec![]);
 /// The hidden window that takes messages, or 0 if it could not be made.
 static HOST: OnceLock<isize> = OnceLock::new();
 
 thread_local! {
+    static ICON: RefCell<Option<NOTIFYICONDATAW>> = const { RefCell::new(None) };
     static SHOWN: RefCell<Vec<(HWND, Live)>> = const { RefCell::new(vec![]) };
     static EXPLORER: u32 = unsafe { RegisterWindowMessageW(w!("TaskbarCreated")) };
 }
@@ -38,6 +42,17 @@ pub fn show(list: Vec<Live>) {
         return;
     }
     *NEXT.lock().unwrap_or_else(|e| e.into_inner()) = list;
+    tell(NEW_LIST, 0);
+}
+
+pub fn tray(on: bool) {
+    if on || HOST.get().is_some() {
+        tell(TRAY, on as usize);
+    }
+}
+
+/// Sends word to the hidden window, which is made the first time.
+fn tell(msg: u32, a: usize) {
     let host = *HOST.get_or_init(|| {
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || run(tx));
@@ -45,7 +60,7 @@ pub fn show(list: Vec<Live>) {
     });
     if host != 0 {
         unsafe {
-            let _ = PostMessageW(Some(HWND(host as *mut c_void)), NEW_LIST, WPARAM(0), LPARAM(0));
+            let _ = PostMessageW(Some(HWND(host as *mut c_void)), msg, WPARAM(a), LPARAM(0));
         }
     }
 }
@@ -59,7 +74,7 @@ fn run(ready: mpsc::Sender<isize>) {
         };
         class(w!("RiwaqHost"), Some(host));
         class(w!("RiwaqCounter"), Some(counter));
-        let made = CreateWindowExW(WS_EX_TOOLWINDOW, w!("RiwaqHost"), w!("Riwaq"), WS_POPUP, 0, 0, 0, 0, None, None, Some(me), None);
+        let made = CreateWindowExW(WS_EX_TOOLWINDOW, w!("RiwaqHost"), w!("Riwaq service"), WS_POPUP, 0, 0, 0, 0, None, None, Some(me), None);
         let _ = ready.send(made.map(|h| h.0 as isize).unwrap_or(0));
         let mut m = MSG::default();
         while GetMessageW(&mut m, None, 0, 0).0 > 0 {
@@ -75,7 +90,19 @@ extern "system" fn host(h: HWND, msg: u32, a: WPARAM, b: LPARAM) -> LRESULT {
         if !same {
             build(next);
         }
+    } else if msg == TRAY {
+        icon(h, a.0 != 0);
+    } else if msg == ON_TRAY {
+        match b.0 as u32 {
+            WM_LBUTTONUP => hand::pick(hand::Pick::Open as usize),
+            WM_RBUTTONUP => menu(h),
+            _ => {}
+        }
     } else if msg == EXPLORER.with(|e| *e) {
+        // the taskbar is new too
+        if ICON.take().is_some() {
+            icon(h, true);
+        }
         // the desktop was started again and took the counter with it
         build(SHOWN.with_borrow(|s| s.iter().map(|x| x.1.clone()).collect()));
     } else {
@@ -161,5 +188,61 @@ fn paint(h: HWND, l: &Live) {
             let _ = DeleteObject(b.into());
         }
         let _ = DeleteDC(dc);
+    }
+}
+
+fn icon(h: HWND, on: bool) {
+    let there = ICON.with_borrow(|i| i.is_some());
+    unsafe {
+        if on && !there {
+            let mut small = HICON::default();
+            if let Some(app) = hand::app() {
+                ExtractIconExW(&HSTRING::from(app.as_os_str()), 0, None, Some(&mut small), 1);
+            }
+            if small.is_invalid() {
+                small = LoadIconW(None, IDI_APPLICATION).unwrap_or_default();
+            }
+            let mut d = NOTIFYICONDATAW { cbSize: size_of::<NOTIFYICONDATAW>() as u32, hWnd: h, uID: 1, uFlags: NIF_ICON | NIF_MESSAGE | NIF_TIP, uCallbackMessage: ON_TRAY, hIcon: small, ..Default::default() };
+            for (t, c) in d.szTip.iter_mut().zip("Riwaq".encode_utf16()) {
+                *t = c;
+            }
+            // at the start of the computer the taskbar may not be there yet. It says so later, see EXPLORER
+            let _ = Shell_NotifyIconW(NIM_ADD, &d);
+            ICON.set(Some(d));
+        } else if !on {
+            if let Some(d) = ICON.take() {
+                let _ = Shell_NotifyIconW(NIM_DELETE, &d);
+                let _ = DestroyIcon(d.hIcon);
+            }
+        }
+    }
+}
+
+fn menu(h: HWND) {
+    unsafe {
+        let Ok(m) = CreatePopupMenu() else { return };
+        for (p, name, tick) in hand::menu() {
+            if p == hand::Pick::Open {
+                let _ = AppendMenuW(m, MF_SEPARATOR, 0, None);
+            }
+            let _ = AppendMenuW(m, if tick { MF_CHECKED } else { MF_STRING }, p as usize, &HSTRING::from(name));
+        }
+        let mut at = POINT::default();
+        let _ = GetCursorPos(&mut at);
+        // without this the menu stays open after a click somewhere else
+        let _ = SetForegroundWindow(h);
+        let n = TrackPopupMenu(m, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, at.x, at.y, None, h, None);
+        let _ = DestroyMenu(m);
+        hand::pick(n.0 as usize);
+    }
+}
+
+pub fn raise() -> bool {
+    unsafe {
+        let Ok(h) = FindWindowW(None, w!("Riwaq")) else { return false };
+        if IsIconic(h).as_bool() {
+            let _ = ShowWindow(h, SW_RESTORE);
+        }
+        SetForegroundWindow(h).as_bool()
     }
 }

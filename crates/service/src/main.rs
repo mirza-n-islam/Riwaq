@@ -1,14 +1,15 @@
 //! The Riwaq wallpaper service. It sleeps until the settings change or the words on the screen do.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 mod compose;
+mod hand;
 mod plan;
 mod platform;
 
 use anyhow::Result;
-use chrono::Local;
+use chrono::Utc;
 use notify::{RecursiveMode, Watcher};
 use compose::Share;
-use riwaq_core::{paths, state, state::{City, Fit, Kind}, weather::{self, Weather}, State, Status};
+use riwaq_core::{paths, state, state::{City, Fit, Kind}, tray::Hand, weather::{self, Weather}, zone, State, Status};
 use std::{
     collections::{hash_map::DefaultHasher, HashMap},
     fs,
@@ -35,7 +36,7 @@ fn main() -> Result<()> {
     }
     let (tx, rx) = channel();
     let mut watch = notify::recommended_watcher(move |e: notify::Result<notify::Event>| {
-        if e.is_ok_and(|e| !e.kind.is_access() && e.paths.iter().any(|p| p.ends_with("state.json") || p.ends_with("weather.json") || p.ends_with("dhikr.json"))) {
+        if e.is_ok_and(|e| !e.kind.is_access() && e.paths.iter().any(|p| p.ends_with("state.json") || p.ends_with("weather.json") || p.ends_with("dhikr.json") || p.ends_with("tray.json"))) {
             let _ = tx.send(());
             platform::wake();
         }
@@ -66,7 +67,7 @@ fn render(a: &[String]) -> Result<()> {
     let [state, src, out] = a else { anyhow::bail!("--render needs a state file, a picture and a new file") };
     let s: State = state::read_json(state.as_ref())?;
     let (w, h) = image::image_dimensions(src)?;
-    let blocks = plan::blocks(&s, "1", &Local::now());
+    let blocks = plan::blocks(&s, "1", &zone::now(&s.zone));
     compose::compose(src.as_ref(), out.as_ref(), w, h, Fit::Fill, None, !blocks.is_empty(), &blocks)
 }
 
@@ -90,7 +91,7 @@ struct Service {
 impl Service {
     fn refresh(&mut self) -> Option<u64> {
         let s = match State::load() {
-            Ok(s) => s,
+            Ok(s) => Hand::load().over(s),
             Err(_) if !paths::state_file().exists() => State::default(),
             Err(e) => {
                 self.report(vec![], Some(format!("{e:#}")));
@@ -100,15 +101,16 @@ impl Service {
         let screens = platform::screens();
         let list = screens.as_ref().map(|v| v.iter().map(|x| x.display.clone()).collect()).unwrap_or_default();
         let r = screens.and_then(|v| if s.running { self.show(&s, &v) } else { platform::live(vec![]); Ok(()) });
+        platform::tray(s.tray);
         self.ask_weather(&s);
         self.report(list, r.err().map(|e| format!("{e:#}")));
-        if s.running { plan::wait(&s, &Local::now()) } else { None }
+        if s.running { plan::wait(&s, &zone::now(&s.zone)) } else { None }
     }
 
     /// Fetches the weather beside the main thread, so a slow connection never holds up the wallpaper.
     /// The new file wakes the service, which then draws it.
     fn ask_weather(&mut self, s: &State) {
-        if !(s.running && s.widgets_on && s.widgets.iter().any(|w| w.kind == Kind::Weather)) || Weather::load().is_some_and(|w| w.fresh(&s.city, Local::now().timestamp())) {
+        if !(s.running && s.widgets_on && s.widgets.iter().any(|w| w.kind == Kind::Weather)) || Weather::load().is_some_and(|w| w.fresh(&s.city, Utc::now().timestamp())) {
             return;
         }
         // a little under the wait, so the wake for the next try is never a second too early
@@ -121,7 +123,7 @@ impl Service {
     }
 
     fn show(&mut self, s: &State, screens: &[platform::Screen]) -> Result<()> {
-        let now = Local::now();
+        let now = zone::now(&s.zone);
         let span = s.fit == Fit::Span && screens.len() > 1;
         let shares = shares(screens);
         let mut next = HashMap::new();
@@ -129,6 +131,7 @@ impl Service {
         for (x, share) in screens.iter().zip(shares) {
             let d = &x.display;
             let Some(src) = s.picture(if span { "1" } else { &d.key }, &now.naive_local(), now.offset().local_minus_utc() / 60) else { continue };
+            let src = &if span { src.clone() } else { state::upright(src, d.width, d.height) };
             let blocks = plan::blocks(s, &d.key, &now);
             let dim = !blocks.is_empty();
             // a counter that can be clicked has a window of its own, so counting never makes a new wallpaper

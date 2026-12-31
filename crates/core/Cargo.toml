@@ -11,3 +11,5 @@ serde_json.workspace = true
 anyhow.workspace = true
 chrono.workspace = true
 icu_calendar = "2"
+# the clock of another city than the computer's own, with its summer time
+chrono-tz = { version = "0.10", default-features = false, features = ["std"] }

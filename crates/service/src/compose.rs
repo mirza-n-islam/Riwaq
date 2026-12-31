@@ -4,7 +4,7 @@ use anyhow::{Context, Result};
 use cosmic_text::{fontdb, Align, Attrs, Buffer, Color, Family, FontSystem, Metrics, Shaping, SwashCache, Weight, Wrap};
 use fast_image_resize::{images::Image as Fir, PixelType, ResizeAlg, ResizeOptions, Resizer};
 use image::{codecs::jpeg::JpegEncoder, ImageReader, RgbImage};
-use riwaq_core::state::{Align as Side, Fit, Font};
+use riwaq_core::state::{Align as Side, Arabic, Bangla, Fit, Font};
 use std::{fs, io::BufWriter, path::Path, sync::Arc};
 
 #[derive(Clone, Copy, Debug, Hash, PartialEq)]
@@ -36,9 +36,13 @@ pub struct Block {
     pub align: Side,
     /// How solid the panel is, 0 to 100.
     pub panel: u8,
+    /// How see-through words and panel are together, 0 to 80.
+    pub fade: u8,
     /// Hundredths.
     pub scale: u32,
     pub font: Font,
+    pub arabic: Arabic,
+    pub bangla: Bangla,
     pub lines: Vec<Line>,
     /// A click on it counts, where the system allows that.
     pub counts: bool,
@@ -131,6 +135,12 @@ fn fonts() -> FontSystem {
     db.load_font_source(f(include_bytes!("../../../content/fonts/TiroBangla-Regular.ttf")));
     db.load_font_source(f(include_bytes!("../../../content/fonts/Inter-Regular.ttf")));
     db.load_font_source(f(include_bytes!("../../../content/fonts/Inter-SemiBold.ttf")));
+    db.load_font_source(f(include_bytes!("../../../content/fonts/ScheherazadeNew-Regular.ttf")));
+    db.load_font_source(f(include_bytes!("../../../content/fonts/HindSiliguri-Regular.ttf")));
+    db.load_font_source(f(include_bytes!("../../../content/fonts/NotoSerifBengali-Regular.ttf")));
+    db.load_font_source(f(include_bytes!("../../../content/fonts/EBGaramond-Regular.ttf")));
+    db.load_font_source(f(include_bytes!("../../../content/fonts/Figtree-Regular.ttf")));
+    db.load_font_source(f(include_bytes!("../../../content/fonts/Figtree-SemiBold.ttf")));
     FontSystem::new_with_locale_and_db("en-US".into(), db)
 }
 
@@ -235,14 +245,15 @@ fn place_block(fs: &mut FontSystem, b: &Block, w: f32, h: f32) -> Placed {
 fn write_block(px: &mut impl Paper, fs: &mut FontSystem, cache: &mut SwashCache, b: &Block, p: Placed, w: f32) {
     let k = b.scale as f32 / 100.0;
     let (gap, pad_x, pad_y) = (0.005 * w * k, 0.014 * w * k, 0.010 * w * k);
+    let seen = 1.0 - b.fade.min(80) as f32 / 100.0;
     if b.panel > 0 {
-        panel(px, p.x, p.y, p.w, p.h, 0.012 * w, b.panel as f32 / 100.0);
+        panel(px, p.x, p.y, p.w, p.h, 0.012 * w, b.panel as f32 / 100.0 * seen);
     }
     let bw = p.w - 2.0 * pad_x;
     let mut ly = p.y + pad_y;
     for l in p.laid {
         let lx = p.x + pad_x + match b.align { Side::Left => 0.0, Side::Center => (bw - l.w) / 2.0, Side::Right => bw - l.w };
-        draw(px, fs, cache, &l, lx, ly, (b.panel < 40).then_some((w * 0.0008).round().max(1.0) as i32));
+        draw(px, fs, cache, &l, lx, ly, seen, (b.panel < 40).then_some((w * 0.0008).round().max(1.0) as i32));
         ly += l.h + gap;
     }
 }
@@ -252,9 +263,15 @@ fn lay(fs: &mut FontSystem, l: &Line, b: &Block, w: f32) -> Laid {
     let line = size * l.leading as f32 / 100.0;
     let (fam, wt) = match l.face {
         Face::Display | Face::Text | Face::Strong if b.font == Font::Serif => ("Playfair Display", 400),
+        Face::Display | Face::Text | Face::Strong if b.font == Font::Garamond => ("EB Garamond", 400),
+        Face::Display | Face::Strong if b.font == Font::Figtree => ("Figtree", 600),
+        Face::Text if b.font == Font::Figtree => ("Figtree", 400),
         Face::Display if b.font == Font::Sans => ("Inter", 600),
+        Face::Quran | Face::Arabic if b.arabic == Arabic::Scheherazade => ("Scheherazade New", 400),
         Face::Quran => ("Amiri Quran", 400),
         Face::Arabic => ("Noto Sans Arabic", 400),
+        Face::Bangla if b.bangla == Bangla::Hind => ("Hind Siliguri", 400),
+        Face::Bangla if b.bangla == Bangla::Noto => ("Noto Serif Bengali", 400),
         Face::Display => ("Playfair Display", 400),
         Face::Bangla => ("Tiro Bangla", 400),
         Face::Text => ("Inter", 400),
@@ -294,11 +311,11 @@ fn lay(fs: &mut FontSystem, l: &Line, b: &Block, w: f32) -> Laid {
     Laid { buf, h: line * n as f32, w: lw, quiet: l.quiet }
 }
 
-fn draw(px: &mut impl Paper, fs: &mut FontSystem, cache: &mut SwashCache, l: &Laid, x: f32, y: f32, shadow: Option<i32>) {
+fn draw(px: &mut impl Paper, fs: &mut FontSystem, cache: &mut SwashCache, l: &Laid, x: f32, y: f32, seen: f32, shadow: Option<i32>) {
     let (w, h) = (px.size().0 as i32, px.size().1 as i32);
     let mut pass = |dy: i32, col: [u8; 3], strength: f32| {
         l.buf.draw(fs, cache, Color::rgb(col[0], col[1], col[2]), |gx, gy, gw, gh, c| {
-            let a = c.a() as f32 / 255.0 * strength;
+            let a = c.a() as f32 / 255.0 * strength * seen;
             if a <= 0.0 {
                 return;
             }
@@ -338,7 +355,7 @@ mod tests {
     use super::*;
     #[test]
     fn a_widget_alone_looks_as_it_does_on_the_wallpaper() {
-        let b = Block { x: 500, y: 300, align: Side::Center, panel: 60, scale: 140, font: Font::Classic, lines: crate::plan::dhikr(&Default::default(), &["ar".into(), "en".into(), "me".into(), "bn".into(), "mb".into()]), counts: true };
+        let b = Block { x: 500, y: 300, align: Side::Center, panel: 60, fade: 0, scale: 140, font: Font::Classic, arabic: Arabic::Amiri, bangla: Bangla::Tiro, lines: crate::plan::dhikr(&Default::default(), &["ar".into(), "en".into(), "me".into(), "bn".into(), "mb".into()]), counts: true };
         let ground = RgbImage::from_pixel(1920, 1080, image::Rgb([90, 120, 140]));
         let (mut whole, mut parts) = (ground.clone(), ground);
         write_blocks(&mut whole, std::slice::from_ref(&b));

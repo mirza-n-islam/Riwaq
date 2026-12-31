@@ -1,5 +1,5 @@
 //! Which file belongs to a wallpaper, the smaller copies the window shows, and saving one to Downloads.
-use crate::{own, service_file};
+use crate::{own, service_file, Words};
 use anyhow::{bail, ensure, Context, Result};
 use image::{codecs::jpeg::JpegEncoder, imageops::FilterType, ImageReader};
 use riwaq_core::{
@@ -26,6 +26,11 @@ pub fn library(app: &AppHandle) -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| app.path().resource_dir().ok().map(|d| d.join("wallpapers")))
         .unwrap_or_default()
+}
+
+/// The upright versions, for a display that stands upright.
+pub fn tall(app: &AppHandle) -> PathBuf {
+    library(app).parent().map(|d| d.join("tall")).unwrap_or_default()
 }
 
 /// The best file there is for a wallpaper: a full-size copy if one was saved, otherwise the one that came with the app.
@@ -85,8 +90,9 @@ pub fn free_name(app: &AppHandle, name: &str, ext: &str) -> Result<PathBuf> {
 }
 
 /// Saves the original, or a copy with one ayah or hadith drawn by the same code that draws the desktop.
-pub fn download(app: &AppHandle, id: &str, title: &str, verse: Option<Verse>, translation: bool, bangla: bool, pickthall: bool) -> Result<PathBuf> {
+pub fn download(app: &AppHandle, id: &str, title: &str, upright: bool, verse: Option<Verse>, words: Words) -> Result<PathBuf> {
     let from = original(app, id).context("This picture could not be found.")?;
+    let from = if upright { state::upright(&from, 9, 16) } else { from };
     let Some(verse) = verse else {
         let ext = from.extension().and_then(|e| e.to_str()).unwrap_or("jpg");
         let to = free_name(app, title, ext)?;
@@ -94,8 +100,8 @@ pub fn download(app: &AppHandle, id: &str, title: &str, verse: Option<Verse>, tr
         return Ok(to);
     };
     let to = free_name(app, &format!("{title} with {}", verse.reference.replace(':', ".")), "jpg")?;
-    let widget: Item = serde_json::from_value(serde_json::json!({ "kind": "verse", "opacity": 40 }))?;
-    let wish = State { widgets_on: true, widgets: vec![widget], verse, translation, bangla, pickthall, ..State::default() };
+    let widget: Item = serde_json::from_value(serde_json::json!({ "kind": "verse", "opacity": 40, "font": words.font }))?;
+    let wish = State { widgets_on: true, widgets: vec![widget], verse, translation: words.translation, bangla: words.bangla, arabic_font: words.arabic_font, bangla_font: words.bangla_font, ..State::default() };
     let since = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH)?.as_micros();
     let file = std::env::temp_dir().join(format!("riwaq-{since}.json"));
     state::write_json(&file, &wish)?;

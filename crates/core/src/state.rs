@@ -27,6 +27,8 @@ pub enum Kind {
     Dhikr,
     Note,
     Weather,
+    /// When sehri ends and when it is time for iftar.
+    Fasting,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -67,6 +69,9 @@ pub struct Item {
     /// How solid the panel behind the words is, 0 to 100. Wins over `panel`.
     #[serde(default)]
     pub opacity: Option<u8>,
+    /// How see-through the whole widget is, words and panel, 0 to 80.
+    #[serde(default)]
+    pub fade: u8,
     #[serde(default)]
     pub font: Font,
     /// The only display that shows it, or every display.
@@ -89,6 +94,24 @@ pub enum Font {
     Classic,
     Serif,
     Sans,
+    Garamond,
+    Figtree,
+}
+/// The letters of the Quran and of a hadith.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Arabic {
+    #[default]
+    Amiri,
+    Scheherazade,
+}
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Bangla {
+    #[default]
+    Tiro,
+    Hind,
+    Noto,
 }
 fn two() -> u8 {
     2
@@ -142,6 +165,14 @@ pub struct Shuffle {
     pub pictures: Vec<PathBuf>,
 }
 
+/// `soon` in the thirty days before Ramadan, `month` while it lasts.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Guests {
+    pub soon: Vec<Item>,
+    pub month: Vec<Item>,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct State {
@@ -154,8 +185,8 @@ pub struct State {
     pub translation: bool,
     /// Shows the Bangla translation instead of the English one.
     pub bangla: bool,
-    /// Shows Pickthall's older English for ayat instead of Rowwad's.
-    pub pickthall: bool,
+    pub arabic_font: Arabic,
+    pub bangla_font: Bangla,
     pub widgets: Vec<Item>,
     pub verse: Verse,
     pub texts: Texts,
@@ -168,6 +199,16 @@ pub struct State {
     pub city: City,
     /// The weather widget in Fahrenheit instead of Celsius.
     pub fahrenheit: bool,
+    /// The time zone by its name, such as "Asia/Dhaka". Empty for the computer's own.
+    pub zone: String,
+    /// The prayer widget lists all five instead of the next one.
+    pub all_prayers: bool,
+    /// Widgets that come by themselves for Ramadan, and leave after it.
+    pub ramadan: Guests,
+    /// What the tray goes through when a wallpaper stays until it is changed.
+    pub pool: Vec<PathBuf>,
+    /// A small icon in the tray or menu bar with a menu. Linux has none.
+    pub tray: bool,
     /// The clock and prayer times as 3:06 PM instead of 15:06.
     pub hour12: bool,
     /// Follows the day on display 1 when not empty.
@@ -190,7 +231,8 @@ impl Default for State {
             widgets_on: false,
             translation: true,
             bangla: false,
-            pickthall: false,
+            arabic_font: Arabic::default(),
+            bangla_font: Bangla::default(),
             widgets: vec![],
             verse: Verse::default(),
             texts: Texts::default(),
@@ -201,6 +243,11 @@ impl Default for State {
             city: City::default(),
             fahrenheit: false,
             hour12: false,
+            zone: String::new(),
+            all_prayers: false,
+            ramadan: Guests::default(),
+            pool: vec![],
+            tray: true,
             slots: vec![],
             shuffle: Shuffle::default(),
             moments: BTreeMap::new(),
@@ -224,6 +271,15 @@ impl State {
             return &self.verse;
         }
         &list[(now.and_utc().timestamp() / 60 / *every as i64).rem_euclid(list.len() as i64) as usize]
+    }
+    /// The widgets of a day: the chosen ones, and those that Ramadan brings.
+    pub fn widgets_on_day(&self, day: chrono::NaiveDate) -> impl Iterator<Item = &Item> {
+        let more = match dates::days_to_ramadan(day, self.hijri_adjust).0 {
+            0 => &self.ramadan.month[..],
+            1..=30 => &self.ramadan.soon,
+            _ => &[],
+        };
+        self.widgets.iter().chain(more)
     }
     /// Whether a picture is on the desktop now or will be in its turn.
     pub fn uses(&self, p: &Path) -> bool {
@@ -265,6 +321,17 @@ impl State {
         }
         self.displays.get(display).or(first)
     }
+}
+
+/// The upright version of one of Riwaq's own wallpapers for a display that stands upright, if there is one.
+/// They lie beside each other: `wallpapers/putra-f.jpg` and `tall/putra-p.jpg`.
+pub fn upright(p: &Path, width: u32, height: u32) -> PathBuf {
+    let tall = || {
+        let id = p.file_name()?.to_str()?.strip_suffix("-f.jpg")?;
+        let t = p.parent()?.parent()?.join("tall").join(format!("{id}-p.jpg"));
+        t.exists().then_some(t)
+    };
+    if height > width { tall() } else { None }.unwrap_or_else(|| p.into())
 }
 
 fn current_slot(slots: &[Slot], minute: u16) -> Option<&Slot> {
@@ -342,6 +409,29 @@ mod tests {
         assert_eq!(got(&s, "1", at(3, 9)), "sun");
         assert_eq!(got(&s, "1", at(3, 23)), "stars");
         assert_eq!(got(&s, "1", at(3, 1)), "stars");
+    }
+    #[test]
+    fn an_upright_display_gets_the_upright_picture() {
+        let d = std::env::temp_dir().join(format!("riwaq-tall-{}", std::process::id()));
+        for f in ["wallpapers/a-f.jpg", "wallpapers/b-f.jpg", "tall/a-p.jpg"] {
+            fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
+            fs::write(d.join(f), "").unwrap();
+        }
+        let (a, b) = (d.join("wallpapers/a-f.jpg"), d.join("wallpapers/b-f.jpg"));
+        assert_eq!(upright(&a, 1080, 1920), d.join("tall/a-p.jpg"));
+        assert_eq!(upright(&a, 1920, 1080), a);
+        assert_eq!(upright(&b, 1080, 1920), b);
+        fs::remove_dir_all(d).unwrap();
+    }
+    #[test]
+    fn ramadan_brings_its_widgets_and_takes_them_away() {
+        let item = |k: &str| serde_json::from_value::<Item>(serde_json::json!({ "kind": k })).unwrap();
+        let s = State { widgets: vec![item("clock")], ramadan: Guests { soon: vec![item("ramadan")], month: vec![item("fasting")] }, ..State::default() };
+        let on = |m, d| s.widgets_on_day(chrono::NaiveDate::from_ymd_opt(2025, m, d).unwrap()).map(|i| i.kind).collect::<Vec<_>>();
+        assert_eq!(on(1, 20), [Kind::Clock]);
+        assert_eq!(on(2, 20), [Kind::Clock, Kind::Ramadan]);
+        assert_eq!(on(3, 5), [Kind::Clock, Kind::Fasting]);
+        assert_eq!(on(4, 2), [Kind::Clock]);
     }
     #[test]
     fn unlisted_display_falls_back_to_the_first() {

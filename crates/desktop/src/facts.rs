@@ -1,6 +1,6 @@
 //! Today's dates and prayer times, in the shape the interface shows them.
-use chrono::{Datelike, Duration, Local, NaiveDate, Offset};
-use riwaq_core::{dates, prayer};
+use chrono::{Datelike, Duration, NaiveDate};
+use riwaq_core::{dates, prayer, zone};
 use serde::Serialize;
 
 #[derive(Serialize)]
@@ -16,15 +16,17 @@ pub struct Facts {
     ram: u32,
     ramy: i32,
     pr: Vec<(&'static str, String)>,
+    /// The end of sehri and the time of iftar, today and tomorrow.
+    fast: Vec<(String, String)>,
     /// The day of the Islamic calendar, if today is one, and how far into it we are.
     occ: Option<(&'static str, u32)>,
     /// When dawn, morning, sunset and night begin.
     mo: Vec<(&'static str, String)>,
 }
 
-pub fn today(adjust: i8, lat: f64, lon: f64) -> Facts {
-    let now = Local::now();
-    on(now.date_naive(), adjust, lat, lon, now.offset().fix().local_minus_utc() / 60)
+pub fn today(adjust: i8, lat: f64, lon: f64, tz: &str) -> Facts {
+    let now = zone::now(tz);
+    on(now.date_naive(), adjust, lat, lon, now.offset().local_minus_utc() / 60)
 }
 
 fn on(day: NaiveDate, adjust: i8, lat: f64, lon: f64, offset: i32) -> Facts {
@@ -46,8 +48,9 @@ fn on(day: NaiveDate, adjust: i8, lat: f64, lon: f64, offset: i32) -> Facts {
         .zip(prayer::times(day, lat, lon, offset))
         .filter_map(|(n, t)| t.map(|t| (n, clock(t))))
         .collect();
+    let fast = [day, day + Duration::days(1)].into_iter().filter_map(|d| prayer::fasting(d, 0, lat, lon, offset)).map(|(a, b, _)| (clock(a), clock(b))).collect();
     let mo = prayer::moments(day, lat, lon, offset).map(|(n, t)| (n, clock(t))).to_vec();
-    Facts { occ: dates::occasion(day, adjust), mo, date: day.format("%A, %-d %B").to_string(), hd, month, year, span, first: first.to_string(), len, ram, ramy, pr }
+    Facts { occ: dates::occasion(day, adjust), mo, date: day.format("%A, %-d %B").to_string(), hd, month, year, span, first: first.to_string(), len, ram, ramy, pr, fast }
 }
 
 #[cfg(test)]

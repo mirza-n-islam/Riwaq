@@ -62,6 +62,22 @@ pub fn next(date: NaiveDate, minute: u16, lat: f64, lon: f64, off: i32) -> Optio
     tomorrow[0].map(|t| (NAMES[0], t))
 }
 
+/// The care Bangladesh's timetables take at both ends of a fast, in minutes.
+pub const CARE: i32 = 3;
+
+/// The end of sehri and the time of iftar that come next, and whether they are tomorrow's. Each is moved to the careful side.
+pub fn fasting(date: NaiveDate, minute: u16, lat: f64, lon: f64, off: i32) -> Option<(u16, u16, bool)> {
+    let on = |d| {
+        let t = times(d, lat, lon, off);
+        Some(((t[0]? as i32 - CARE).rem_euclid(1440) as u16, (t[3]? as i32 + CARE).rem_euclid(1440) as u16))
+    };
+    let (a, b) = on(date)?;
+    if minute <= b {
+        return Some((a, b, false));
+    }
+    on(date.succ_opt()?).map(|(a, b)| (a, b, true))
+}
+
 /// Declination in radians and the equation of time in hours.
 fn sun(jd: f64) -> (f64, f64) {
     let d = jd - 2451545.0;
@@ -106,6 +122,17 @@ mod tests {
     fn dhaka_in_december() {
         let t = times(NaiveDate::from_ymd_opt(2026, 12, 23).unwrap(), 23.81, 90.41, 360);
         assert_eq!(t.map(|t| t.map(|t| format!("{:02}:{:02}", t / 60, t % 60)).unwrap()), ["05:16", "11:58", "15:41", "17:17", "18:38"]);
+    }
+    /// The Islamic Foundation's timetable for Dhaka in Ramadan 1448: sehri ends 5:18 and 4:57, iftar at 5:52 and 6:07 (The Financial Express).
+    #[test]
+    fn fasting_agrees_with_the_timetable_of_bangladesh() {
+        for (m, d, sehri, iftar) in [(2, 9, 318, 1072), (3, 10, 297, 1087)] {
+            let (a, b, _) = fasting(NaiveDate::from_ymd_opt(2027, m, d).unwrap(), 600, 23.81, 90.41, 360).unwrap();
+            println!("{m}/{d}: {a} {sehri}, {b} {iftar}");
+            assert!(a.abs_diff(sehri) <= 2 && b.abs_diff(iftar) <= 2, "{a} {b}");
+        }
+        let d = NaiveDate::from_ymd_opt(2027, 2, 9).unwrap();
+        assert!(!fasting(d, 1070, 23.81, 90.41, 360).unwrap().2 && fasting(d, 1100, 23.81, 90.41, 360).unwrap().2);
     }
     #[test]
     fn next_rolls_over_to_fajr() {

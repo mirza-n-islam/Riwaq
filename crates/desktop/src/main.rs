@@ -9,7 +9,8 @@ use own::Own;
 use riwaq_core::{
     dhikr::Count,
     paths,
-    state::{self, City, Fit, Item, Shuffle, Texts, Verse},
+    state::{self, Arabic, Bangla, City, Fit, Guests, Font, Item, Shuffle, Texts, Verse},
+    tray::Hand,
     weather::Weather,
     State, Status,
 };
@@ -85,8 +86,8 @@ fn save_ui(ui: Value) -> Answer<()> {
 }
 
 #[tauri::command]
-fn today(adjust: i8, lat: f64, lon: f64) -> facts::Facts {
-    facts::today(adjust.clamp(-2, 2), lat.clamp(-89.0, 89.0), lon.clamp(-180.0, 180.0))
+fn today(adjust: i8, lat: f64, lon: f64, zone: String) -> facts::Facts {
+    facts::today(adjust.clamp(-2, 2), lat.clamp(-89.0, 89.0), lon.clamp(-180.0, 180.0), &zone)
 }
 
 /// The weather for the preview of its widget. The window only asks while that widget is on.
@@ -116,8 +117,13 @@ struct Wish {
     widgets_on: bool,
     translation: bool,
     bangla: bool,
-    #[serde(default)]
-    pickthall: bool,
+    arabic_font: Arabic,
+    bangla_font: Bangla,
+    zone: String,
+    all_prayers: bool,
+    ramadan: Guests,
+    pool: Vec<String>,
+    tray: bool,
     widgets: Vec<Item>,
     verse: Verse,
     #[serde(default)]
@@ -156,7 +162,13 @@ fn apply(app: AppHandle, wish: Wish) -> Answer<()> {
         widgets_on: wish.widgets_on,
         translation: wish.translation,
         bangla: wish.bangla,
-        pickthall: wish.pickthall,
+        arabic_font: wish.arabic_font,
+        bangla_font: wish.bangla_font,
+        zone: wish.zone,
+        all_prayers: wish.all_prayers,
+        ramadan: wish.ramadan,
+        pool: files(wish.pool),
+        tray: wish.tray,
         widgets: wish.widgets,
         verse: wish.verse,
         texts: wish.texts,
@@ -213,10 +225,20 @@ fn export_theme(app: AppHandle, theme: Value) -> Answer<String> {
     Ok(p.display().to_string())
 }
 
+/// How the words on a saved picture look.
+#[derive(Default, Deserialize)]
+pub struct Words {
+    pub translation: bool,
+    pub bangla: bool,
+    pub arabic_font: Arabic,
+    pub bangla_font: Bangla,
+    pub font: Font,
+}
+
 /// Saves a wallpaper to Downloads, with or without an ayah or hadith on it, and says where.
 #[tauri::command(async)]
-fn download(app: AppHandle, id: String, title: String, verse: Option<Verse>, translation: bool, bangla: bool, pickthall: bool) -> Answer<String> {
-    pictures::download(&app, &id, &title, verse, translation, bangla, pickthall).map(|p| p.display().to_string()).map_err(say)
+fn download(app: AppHandle, id: String, title: String, tall: bool, verse: Option<Verse>, words: Words) -> Answer<String> {
+    pictures::download(&app, &id, &title, tall, verse, words).map(|p| p.display().to_string()).map_err(say)
 }
 
 #[tauri::command(async)]
@@ -277,6 +299,26 @@ fn service_file() -> PathBuf {
         }
     }
     dir.join(name)
+}
+
+/// What was chosen in the tray since the last look, with the picture by its id.
+#[tauri::command]
+fn hand() -> Value {
+    let h = Hand::take();
+    let id = h.picture.as_ref().and_then(|p| p.file_stem()?.to_str()).map(|n| n.trim_end_matches("-f"));
+    serde_json::json!({ "skip": h.skip, "picture": id, "paused": h.paused, "widgets": h.widgets })
+}
+
+/// Another program that draws over Riwaq's wallpaper, if one is running.
+#[tauri::command(async)]
+fn covered() -> Option<&'static str> {
+    if !cfg!(windows) {
+        return None;
+    }
+    let mut sys = System::new();
+    sys.refresh_processes_specifics(ProcessesToUpdate::All, true, ProcessRefreshKind::nothing());
+    let on = |list: &[&str]| sys.processes().values().any(|p| list.iter().any(|n| p.name().eq_ignore_ascii_case(n)));
+    [("Wallpaper Engine", &["wallpaper32.exe", "wallpaper64.exe"][..]), ("Lively Wallpaper", &["Lively.exe"])].into_iter().find(|(_, l)| on(l)).map(|(n, _)| n)
 }
 
 /// The service of an older version may still run after an update, and it does not know the new settings.
@@ -340,6 +382,7 @@ fn serve(app: &AppHandle, path: &str) -> http::Response<Vec<u8>> {
     let mut parts = path.trim_start_matches('/').splitn(2, '/');
     let dir = match parts.next() {
         Some("lib") => Some(pictures::library(app)),
+        Some("tall") => Some(pictures::tall(app)),
         Some("own") => Some(paths::own_dir()),
         _ => None,
     };
@@ -348,7 +391,7 @@ fn serve(app: &AppHandle, path: &str) -> http::Response<Vec<u8>> {
         Some(id) => pictures::preview(&paths::home().join("previews"), &pictures::original(app, id)?, id).ok(),
         None => fs::read(d.join(format!("{n}.jpg"))).ok(),
     });
-    let r = http::Response::builder().header("Content-Type", "image/jpeg").header("Cache-Control", "max-age=86400");
+    let r = http::Response::builder().header("Content-Type", "image/jpeg").header("Cache-Control", "max-age=86400").header("Access-Control-Allow-Origin", "*");
     match body {
         Some(b) => r.body(b),
         None => r.status(404).body(vec![]),
@@ -363,7 +406,7 @@ fn main() {
             let app = ctx.app_handle().clone();
             std::thread::spawn(move || done.respond(serve(&app, req.uri().path())));
         })
-        .invoke_handler(tauri::generate_handler![boot, count, save_ui, today, weather, apply, add_own, remove_own, export_theme, download, lock_screen, dress, icon, full_screen, open_link, usage, autostart])
+        .invoke_handler(tauri::generate_handler![boot, count, save_ui, today, weather, apply, add_own, remove_own, export_theme, download, lock_screen, dress, icon, full_screen, open_link, usage, autostart, hand, covered])
         .run(tauri::generate_context!())
         .expect("the window could not open");
 }
