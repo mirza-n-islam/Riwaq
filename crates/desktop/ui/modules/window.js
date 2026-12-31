@@ -16,17 +16,17 @@ const rk=(w,tall)=>{const [a,b]=wh(tall&&w.tr?{res:w.tr}:w),p=(a||0)*(b||0)*1.02
 const rn=(w,tall)=>RL.find(r=>r[0]===rk(w,tall))[1];
 const fits=w=>DISPLAYS().every((q,i)=>{const[a,b]=wh(w,i+1);return a>=q.width&&b>=q.height;});
 const two=()=>DISPLAYS().length>1;
+const CATN=['Mosques & Domes','Arches & Courtyards','Lamps & Prayer','Desert','Mountains & Hills','Sea & Lakes','Forests & Meadows','Moon & Sky','Islamic Geometry','Arabic Calligraphy','Ramadan','Jumu’ah'];
 const OPT={ve:VE,tu:[['c','°C'],['f','°F']],tf:TF,tl:[['en','English'],['bn','বাংলা']],fa:FA,fb:FB,fw:FW,pa:PA,shp:[['any','Any shape'],['wide','Horizontal'],['tall','Vertical']],color:CK.map(c=>[c[0],c[1]]),vk:[['both','Both'],['ayah','Ayat'],['hadith','Hadith']],
-cat:[['all','All categories'],[OWN,OWN],...[...new Set(W.map(w=>w.cat)),'Ramadan','Jumu’ah'].map(c=>[c,c])],res:[['all','Any resolution'],['scr','Sharp on my screen'],...RL.filter(r=>W.some(w=>rk(w)===r[0])).map(r=>[r[0],r[1]+(r[2]?', '+r[2]:'')])],sort:[['new','Newest first'],['az','A to Z'],['by','Creator']],
+cat:[['all','All categories'],[OWN,OWN],...CATN.map(c=>[c,c])],res:[['all','Any resolution'],['scr','Sharp on my screen'],...RL.filter(r=>W.some(w=>rk(w)===r[0])).map(r=>[r[0],r[1]+(r[2]?', '+r[2]:'')])],sort:[['new','Newest first'],['az','A to Z'],['by','Creator']],
 fit:[['fill','Fill'],['fit','Fit'],['stretch','Stretch'],['center','Center'],...(two()?[['span','Span']]:[])],way:[['stay','Stay the same'],['list','Take turns'],['day','Follow the day']],
 mode:[['dark','Dark'],['light','Light'],['system','System']],sidebar:[['deep','Deep'],['flat','Flush'],['raised','Raised']],rail:[['full','Names'],['icons','Icons only']],cards:[['plain','Simple'],['framed','Framed'],['arch','Arch'],['quiet','Picture only']],corners:[['sharp','Sharp'],['soft','Soft'],['round','Round']],density:[['compact','Compact'],['comfort','Comfortable']],heads:[['serif','Playfair'],['garamond','Garamond'],['sans','Same as interface']],body:[['inter','Inter'],['figtree','Figtree'],['system','System']],glow:[[0,'Off'],[1,'On']]};
 const FITS={fill:'Fills the screen and may trim the edges.',fit:'Shows the whole picture, with a dark border if the shapes differ.',stretch:'Fills the screen by stretching the picture.',center:'Shows the picture at its own size.',span:'One picture across all your displays.'};
 const LOOK0={theme:DEF,cu:{label:'',bg:'#1B2A2E',sd:'#142023',sf:'#26383D',ac:'#E3B98A',b2:'#5A3B4A',bl:0,st:60,an:135},accent:'theme',acc:'#E9C877',mode:'dark',sidebar:'deep',rail:'full',cards:'plain',corners:'soft',density:'comfort',heads:'serif',body:'inter',icon:1,shape:'arch',glow:0};
 const LOOK=Object.keys(LOOK0);
 const HR='putra winterlake blueridges zayedcourt moonlake starriver foglines goldenlake greenmorning bluefjord pinksea evenmirror firstmirror gp_stillpool moonpeaks cloudsea gp_fogminaret turquoiseshore'.split(' ').filter(i=>W.some(w=>w.id===i));
-const MOONLIT='gp_moonlitdomes gp_greenlantern gp_violetcrescent hilal desertstars snowmoon cloudmoon rosemoon dua pinkmoon hazemoon fullmoon moonlake starriver thinmoon moonsea moonpeaks gp_brasslantern sakina nur'.split(' ');
-const FRIDAY='zayedcourt putra gp_creammosque gp_olivecourt gp_fogminaret gp_silverarcade gp_morningrug gp_saffrondome gp_iwangate k_arches k_arches_g pl_whitedome shukr gp_stillpool'.split(' ');
-const CATN=['Sacred Architecture','Painted Light','Nature & Serenity','Islamic Geometry','Arabic Calligraphy','Celestial','Minimal & Abstract','Ramadan','Jumu’ah','Seasonal Collections','Jaynamaz'];
+const MOONLIT='pl_isle gp_moonlitdomes gp_greenlantern gp_violetcrescent hilal desertstars snowmoon cloudmoon rosemoon dua pinkmoon hazemoon fullmoon moonlake starriver thinmoon moonsea moonpeaks gp_brasslantern sakina nur'.split(' ');
+const FRIDAY='gp_kaaba pl_oculus pl_tower zayedcourt putra gp_creammosque gp_olivecourt gp_fogminaret gp_silverarcade gp_morningrug gp_saffrondome gp_iwangate k_arches k_arches_g pl_whitedome shukr gp_stillpool'.split(' ');
 const PN={tl:'Top left',tc:'Top center',tr:'Top right',ml:'Middle left',mc:'Center',mr:'Middle right',bl:'Bottom left',bc:'Bottom center',br:'Bottom right'};
 const PRE=[['Minimal','Clock and date',{clock:wNew('mc',{sc:120}),hijri:wNew('bc')}],['Reflection','One ayah or hadith',{verse:wNew('mc')}],['Worship','Prayer times and dhikr',{prayer:wNew('tl',{op:60}),dhikr:wNew('tr',{op:60}),hijri:wNew('bc')}],['Productivity','Clock and your own words',{clock:wNew('tl'),note:wNew('bl')}],['Empty','Only the wallpaper',{}]];
 const count=(n,a)=>n+' '+a+(n===1?'':'s');
@@ -76,7 +76,7 @@ renderVals(){const c=context(this),s=this.state;return{...c.common,...(PAGES[s.p
 }
 /* ---- what every page needs ---- */
 function context(app){const s=app.state,S=o=>app.setState(o);ZONE=s.tz;SHORT=0;
-const w=x=>{const fav=!!s.fav[x.id];return{...x,fav,favc:fav?'var(--ac)':'var(--mu)',flip:()=>S(p=>({fav:{...p.fav,[x.id]:p.fav[x.id]?0:1}})),open:()=>{S({id:x.id,from:s.page==='details'?s.from:s.page,page:'details',addOpen:false,dlOpen:false,dtall:s.page==='wallpapers'&&s.shp==='tall'&&!x.own});app.top();},m:'',k:'',...(q=>({tall:q?1:0,sh:q&&x.tt||x.t,rl:rn(x,q)}))(s.page==='wallpapers'&&s.shp==='tall'),menu:e=>app.menu(x,e),lic:x.own?'Your own picture':x.by==='Riwaq Studio'?'CC0, Riwaq original':x.src==='s'?'CC0, StockSnap':'CC0, Poly Haven'};};
+const w=x=>{const fav=!!s.fav[x.id];return{...x,fav,favc:fav?'var(--ac)':'var(--mu)',flip:()=>S(p=>({fav:{...p.fav,[x.id]:p.fav[x.id]?0:1}})),open:()=>{S({id:x.id,from:s.page==='details'?s.from:s.page,page:'details',addOpen:false,dlOpen:false,dtall:s.page==='wallpapers'&&s.shp==='tall'&&!x.own});app.top();},m:'',k:'',...(q=>({tall:q?1:0,sh:q&&x.tt||x.t,rl:rn(x,q)}))(s.page==='wallpapers'&&s.shp==='tall'),menu:e=>app.menu(x,e),lic:x.own?'Your own picture':x.by==='Riwaq Studio'?'CC0, Riwaq original':x.by==='Riwaq'?'CC0, Riwaq':x.src==='w'?'CC0, Cleveland Museum of Art':x.src==='s'?'CC0, StockSnap':'CC0, Poly Haven'};};
 const n={};['discover','wallpapers','favorites','collections','appearance','reflections','settings','mood','widgets'].forEach(k=>n[k]={cur:s.page===k?'page':undefined,go:()=>{if(k==='wallpapers')S({grp:''});app.go(k);}});
 const is={details:s.page==='details',setup:s.page==='setup',edit:s.page==='edit',shell:s.page!=='details'&&s.page!=='setup'};Object.keys(n).forEach(k=>is[k]=s.page===k);
 const t={};Object.keys(s.t).forEach(k=>t[k]={on:!!s.t[k],flip:()=>S(p=>({t:{...p.t,[k]:p.t[k]?0:1}}))});
@@ -107,7 +107,7 @@ return{setQ:e=>S({q:e.target.value}),searchKey:e=>{if(e.key==='Enter'){S({grp:''
 airs:Object.keys(EX4).map(k=>({...cover('air:'+k),n:EX4[k][0],d:EX4[k][1],now:k===air?1:0})),curated:mixUp(keys,s.visit).slice(0,3).map(k=>({...cover(k),d:SETS[k][1]})),
 recent:pick(likedFirst(s,mixUp(W.filter(x=>tasteOn(s).length||x.nw),s.visit)),7),recentL:tasteOn(s).length?'For you':'New wallpapers',feels:common.moods.map(m=>({n:m.n,pick:()=>{m.pick();app.go('mood');}})),day:refl(today4(s)),showDay:!!(s.t.refl&&s.t.ayah)};};
 PAGES.wallpapers=({app,s,S,w})=>{const q=s.q.trim().toLowerCase();let l=s.grp?setList(s.grp,s):[...W];
-if(s.cat==='Ramadan')l=l.filter(x=>MOONLIT.includes(x.id));else if(s.cat==='Jumu’ah')l=l.filter(x=>FRIDAY.includes(x.id));else if(s.cat!=='all')l=l.filter(x=>x.cat===s.cat);
+if(s.cat==='Ramadan')l=l.filter(x=>MOONLIT.includes(x.id));else if(s.cat==='Jumu’ah')l=l.filter(x=>FRIDAY.includes(x.id));else if(s.cat!=='all')l=l.filter(inCat(s.cat));
 if(s.shp!=='any')l=l.filter(x=>{const q=shapeOf(x);return q==='both'||q===s.shp;});
 if(s.color!=='any')l=l.filter(x=>(x.co||{})[s.color]).sort((a,b)=>b.co[s.color]-a.co[s.color]);if(s.res!=='all')l=l.filter(x=>s.res==='scr'?fits(x):rk(x,s.shp==='tall')===s.res);if(q)l=l.filter(x=>q.split(/\s+/).every(k=>(x.title+' '+x.tags+' '+x.by+' '+x.cat+' '+x.desc).toLowerCase().includes(k)));
 if(s.sort==='az')l.sort((a,b)=>a.title.localeCompare(b.title));if(s.sort==='by')l.sort((a,b)=>a.by.localeCompare(b.by));
