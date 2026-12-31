@@ -81,8 +81,8 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 
 ## What it does
 
-- **138 calm wallpapers, each one also in an upright version.** Photographs and original mosque, prayer rug, pattern and painted artwork, chosen again for 1.2: crowded and soft pictures are gone. All of them are CC0, and the size the app shows is the size of the file.
-- **Painted Light.** 54 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
+- **200 calm wallpapers, each one also in an upright version.** Mosques, courtyards, lamps, desert, mountains, sea, forest, moon, geometry and calligraphy, each in one clear category. There are photographs, original artwork, painted scenes and two museum paintings. All of them are CC0, and the size the app shows is the size of the file.
+- **Painted Light.** 115 painted scenes, each composed once for a computer in 4K and once for a phone. There are no people and no words on them, so an ayah, a clock or a note of your own can go on top.
 - **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only. The words can change every day, every hour or stay.
 - **Widget Studio.** Ayah or hadith, clock, Hijri date, the next prayer or all five, sehri and iftar, weather, days to Ramadan, dhikr counter and a line of your own. Each widget can be more or less see-through. On a computer you place them yourself, start from a preset and save your own layouts.
 - **A start made for you.** When you open Riwaq for the first time it asks six short questions: language, city with a 12 or 24 hour clock, the wallpapers you like, your mood, the look, and what your screen should show. Skip any of them, and change every answer later in Settings.
@@ -137,7 +137,7 @@ More help is in [SUPPORT.md](SUPPORT.md).
 
 ## Status
 
-Version 1.2.0, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next is a review of the texts by a scholar, and later live wallpapers.
+Version 1.3.0, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next is a review of the texts by a scholar, and later live wallpapers.
 
 ## How it is built
 

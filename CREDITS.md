@@ -1,9 +1,10 @@
 # Credits
 
 - **Architecture, prayer rug, pattern and calligraphy wallpapers** are original Riwaq artwork, released under CC0 1.0.
-- **Photographs** come from [StockSnap](https://stocksnap.io), where every photo is CC0 1.0. [content/photos.csv](content/photos.csv) lists each one with its photographer and source page. Thank you to all of them.
+- **Photographs** come from [StockSnap](https://stocksnap.io), where every photo is CC0 1.0. [content/photos.csv](content/photos.csv) lists each one with its photographer and source page. The visitors in "White Courtyard" are painted out. Thank you to all of them.
 - **Some landscape wallpapers** are views taken from panoramas on [Poly Haven](https://polyhaven.com), all CC0 1.0. Each one names its photographer in the app.
 - **Painted Light wallpapers** are Riwaq's own. Many are original Riwaq artwork, modelled in Blender and painted by a small brush program written for them. Some wallpapers were made by Nayeem Mirza with the help of ChatGPT. Riwaq releases both under CC0 1.0, and no outside picture was used.
+- **Two paintings** come from the open collection of the [Cleveland Museum of Art](https://www.clevelandart.org), CC0 1.0, cropped to fit a screen: [Twilight in the Wilderness](https://www.clevelandart.org/art/1965.233) by Frederic Edwin Church, 1860, and [Point Judith, Rhode Island](https://www.clevelandart.org/art/1970.161) by Martin Johnson Heade, 1867 to 1868.
 - **Plants and skies inside the original artwork** come from Poly Haven, CC0 1.0.
 - **Qur’an, Arabic**: Tanzil Quran Text (Uthmani, version 1.1), copyright © 2007–2026 [Tanzil Project](https://tanzil.net), licensed under CC BY 3.0. The text is a verbatim copy, with its pause marks, and changing it is not allowed. The verses used and Tanzil's full notice are in [content/sources/quran-arabic-tanzil.txt](content/sources/quran-arabic-tanzil.txt); check [tanzil.net/updates](https://tanzil.net/updates/) for corrections. Where only a part of a verse is shown, Riwaq says "part of the ayah".
 - **Translation of the meanings of the Qur’an, English**: Rowwad Translation Center, version 1.0.22, published by [QuranEnc.com](https://quranenc.com). Shown exactly as published, with its footnotes.

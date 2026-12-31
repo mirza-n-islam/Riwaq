@@ -1,5 +1,18 @@
 # Changes
 
+## 1.3.0, 31 December 2026
+
+**Wallpapers**
+
+- 63 new ones, 200 in all: 61 painted scenes, the Kaaba at dawn among them, and two museum paintings, Twilight in the Wilderness and Point Judith. One soft photo of a shoreline is gone.
+- New categories by what a picture shows: Mosques & Domes, Arches & Courtyards, Lamps & Prayer, Desert, Mountains & Hills, Sea & Lakes, Forests & Meadows, Moon & Sky, Islamic Geometry and Arabic Calligraphy.
+- The painted scenes are sharper: all are 4K on a computer now.
+- No people in the pictures any more. Scenes that had someone in them were painted again without them.
+
+**Fixed**
+
+- The wallpaper page names the right source for the licence of the painted scenes.
+
 ## 1.2.0, 31 December 2026
 
 **Easier**
