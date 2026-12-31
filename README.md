@@ -12,7 +12,7 @@ You look at your desktop and your phone many times a day. Riwaq gives that momen
 
 It should be peaceful even while you use it. It sends no notifications, pushes no recommendations, shows no advertisements and never asks you to make an account. It is free, open source and works without internet, on Windows, macOS, Linux and Android. Only the weather widget goes online, and it is off until you add it.
 
-https://github.com/user-attachments/assets/28f402c7-ded4-4167-9e98-27089e3585b3
+https://github.com/user-attachments/assets/1a4932d8-5cf0-450b-a4cf-f41f321a3433
 
 ![The Discover page with a calm lake and the categories](docs/discover.jpg)
 
