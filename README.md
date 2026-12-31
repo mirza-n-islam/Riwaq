@@ -137,7 +137,7 @@ More help is in [SUPPORT.md](SUPPORT.md).
 
 ## Status
 
-Version 1.3.0, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next is a review of the texts by a scholar, and later live wallpapers.
+Version 1.3.1, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next is a review of the texts by a scholar, and later live wallpapers.
 
 ## How it is built
 

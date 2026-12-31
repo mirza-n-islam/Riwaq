@@ -1,5 +1,13 @@
 # Changes
 
+## 1.3.1, 1 January 2027
+
+**Two displays**
+
+- Moodboard, Discover, the shuffle button and your own photo ask which display you mean, and show what is on each one now. Before, some of them quietly used the display you had picked last on a wallpaper page.
+- Right-click works on every wallpaper, also in Moodboard, on Discover, on the wallpaper page and on the picture showing now.
+- The displays are drawn in the order they stand on your desk, and the main one is marked.
+
 ## 1.3.0, 31 December 2026
 
 **Wallpapers**
