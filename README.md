@@ -14,7 +14,7 @@ It should be peaceful even while you use it. It sends no notifications, pushes n
 
 https://github.com/user-attachments/assets/1a4932d8-5cf0-450b-a4cf-f41f321a3433
 
-![The Discover page with a calm lake and the categories](docs/discover.jpg)
+![The Discover page with a painted green courtyard and the categories](docs/discover.jpg)
 
 [Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) or its [phone version](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video-phone.mp4), animated from the app's own design.
 
@@ -106,8 +106,8 @@ No account and no tracking. Riwaq goes online for one thing only: when you turn 
 | ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date, sehri and iftar, dhikr counter and an ayah on a wallpaper](docs/widgets.jpg) |
 | **Library** | **Themes** |
 | ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with its themes](docs/appearance.jpg) |
-| **The questions at the start** | |
-| ![Choosing the kinds of wallpaper you like](docs/setup.jpg) | |
+| **The questions at the start** | **A wallpaper for each display** |
+| ![Choosing the kinds of wallpaper you like](docs/setup.jpg) | ![The menu of a wallpaper with Display 1, Display 2 and both](docs/displays.jpg) |
 
 ![Riwaq on Android: Discover, the widgets with sehri and iftar, and the questions at the start](docs/phone.jpg)
 
