@@ -1,5 +1,40 @@
 # Changes
 
+## 1.2.0, 31 December 2026
+
+**Easier**
+
+- Six short questions when you open Riwaq for the first time: language, city with a 12 or 24 hour clock, wallpapers you like, mood, look and widgets. Skip any of them, and change every answer later in Settings.
+- Short settings, with the rest under Advanced.
+- See a wallpaper full screen with your widgets before you use it, and undo it afterwards.
+- Right-click a wallpaper, or use its three dots, to put it on display 1, display 2, both or the lock screen.
+- Next wallpaper, pause and widgets from the tray on Windows and the menu bar on macOS.
+- Large text and strong contrast with one switch.
+
+**Wallpapers**
+
+- The library was chosen again. 100 crowded or soft pictures are gone, 138 calm ones stay, each also upright for a phone or a turned monitor.
+- A wallpaper of its own for the lock screen, on Windows and Android.
+- Your own photo: move, darken or soften it, and put widgets on it.
+- Nothing is put into Favorites for you.
+
+**Widgets**
+
+- Sehri and iftar, all five prayers or only the next one, and Ramadan mode.
+- Eleven more dhikr, each with its source: 15 in all.
+- Each widget can be more or less see-through. Choose your time zone. The 12 or 24 hour clock is now in Settings.
+- Two Arabic, three Bangla and five English styles of letters.
+
+**Texts**
+
+- 19 more short ayat and hadith. On the phone's widget only short ones take turns.
+- The older English translation by Pickthall is gone. Anyone who used it now sees Rowwad Translation Center.
+
+**Fixed**
+
+- Android: the text in Settings is no longer squeezed.
+- Riwaq tells you when Wallpaper Engine covers its wallpaper.
+
 ## 1.1.2, 25 December 2026
 
 - Count dhikr on the desktop itself: click the counter on Windows or macOS. On Linux, count in Widget Studio.

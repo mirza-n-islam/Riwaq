@@ -14,7 +14,7 @@ It should be peaceful even while you use it. It sends no notifications, pushes n
 
 https://github.com/user-attachments/assets/28f402c7-ded4-4167-9e98-27089e3585b3
 
-![The Discover page with a starry sky and the categories](docs/discover.jpg)
+![The Discover page with a calm lake and the categories](docs/discover.jpg)
 
 [Watch the launch video](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video.mp4) or its [phone version](https://github.com/mirza-n-islam/riwaq/releases/latest/download/Riwaq-launch-video-phone.mp4), animated from the app's own design.
 
@@ -66,43 +66,50 @@ Riwaq is free and is not signed with a paid Microsoft or Apple certificate yet, 
 - Debian and Ubuntu: `sudo apt install ./Riwaq-Linux.deb`
 - Other systems: `chmod +x Riwaq-Linux.AppImage`, then open it.
 
-**Update:** install the new version over the old one. Your wallpapers, favorites and settings stay.
+**Update:** install the new version over the old one. Your favorites and settings stay.
 
 **Remove:** uninstall Riwaq the usual way for your system. On macOS and Linux, turn off **Start with the computer** in Settings first.
 
 ## First steps
 
-1. **Choose a wallpaper.** Open Discover or Wallpapers, select a picture and choose **Apply Wallpaper**.
+1. **Answer the six questions,** or skip them. Then open Discover or Wallpapers, select a picture and choose **Apply Wallpaper**.
 2. **Say how you feel.** Moodboard finds pictures for your mood and color, with an ayah or hadith if you want one.
 3. **Add widgets.** In Widget Studio choose **Add a widget**, then drag it where you like. On a phone the switches are in **Settings, Widgets**.
-4. **Set your city.** It is in Settings, and prayer times and weather use it. Riwaq never asks for your location.
+4. **Set your city, time zone and time format.** They are in Settings, and prayer times and weather use it. Riwaq never asks for your location.
 5. **Choose a translation.** English or Bangla, in Reflections on a computer and in Settings on a phone.
 6. **Let it change by itself,** if you like: take turns through a group, or follow the day from Fajr to night.
 
 ## What it does
 
-- **200+ wallpapers in Full HD, 2K, 4K and 5K.** Calm photographs, and original mosque, prayer rug, pattern and calligraphy artwork. All of them are CC0, and the size the app shows is the size of the file. The phone app has them cut for a phone screen.
-- **Painted Light.** 75 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
+- **138 calm wallpapers, each one also in an upright version.** Photographs and original mosque, prayer rug, pattern and painted artwork, chosen again for 1.2: crowded and soft pictures are gone. All of them are CC0, and the size the app shows is the size of the file.
+- **Painted Light.** 54 painted scenes, each composed once for a computer and once for a phone. There are no words on them, so an ayah, a clock or a note of your own can go on top.
 - **Moodboard.** Pick a feeling, a second one if you like, a color and an atmosphere. You get wallpapers that suit them with an ayah or hadith, or pictures only. The words can change every day, every hour or stay.
-- **Widget Studio.** Ayah or hadith, clock, Hijri date, next prayer, weather, days to Ramadan, dhikr counter and a line of your own. On a computer you place them yourself, start from a preset and save your own layouts.
-- **Dhikr counter.** Click it on your Windows or Mac desktop, or tap it on your phone's home screen, and it counts. SubhanAllah, Alhamdulillah, Allahu Akbar and Astaghfirullah follow one another, in Arabic, English letters and Bangla, with their meanings. Each dhikr and each line can be turned off.
-- **Appearance Studio.** Twenty themes, your own colors, card styles, corners, fonts and seven app icons. A theme changes Riwaq and never your wallpaper.
+- **Widget Studio.** Ayah or hadith, clock, Hijri date, the next prayer or all five, sehri and iftar, weather, days to Ramadan, dhikr counter and a line of your own. Each widget can be more or less see-through. On a computer you place them yourself, start from a preset and save your own layouts.
+- **A start made for you.** When you open Riwaq for the first time it asks six short questions: language, city with a 12 or 24 hour clock, the wallpapers you like, your mood, the look, and what your screen should show. Skip any of them, and change every answer later in Settings.
+- **Every screen on its own.** Choose a wallpaper for display 1, display 2 or both, and an upright one for an upright monitor. On Windows and Android the lock screen can have a picture of its own. macOS always shows the desktop's wallpaper there.
+- **See it first, undo it after.** Look at a wallpaper full screen with your widgets on it, and put the old one back with one click.
+- **Dhikr counter.** Click it on your Windows or Mac desktop, or tap it on your phone's home screen, and it counts. Choose from 15 dhikr, each with its Arabic, its meaning and its source, and let several follow one another.
+- **Sehri, iftar and Ramadan mode.** The times of the fast for your city. Ramadan mode counts the days before the month and brings the fasting times by itself when it begins.
+- **Appearance Studio.** Twenty themes, your own colors, card styles, corners and seven app icons. A theme changes Riwaq and never your wallpaper. Choose the Arabic, Bangla and English letters here too, or turn on large text and strong contrast.
 - **Reflection Library.** Every text in the app by topic, with search, its source and, for hadith, its grade.
 - **Wallpapers that follow you.** Take turns through a group, follow the light from Fajr to night, or choose pictures for Ramadan, Eid and other days of the Islamic calendar.
 - **Download and preview.** See a wallpaper full screen before you use it, and save it with or without an ayah or hadith on it.
-- **Bangla and English.** Choose the language of the translations. For ayat there is a modern English by Rowwad Translation Center and the older one by Pickthall. Bangla is set in Tiro Bangla.
-- **Your own pictures.** Add them, and they stay on your device.
+- **Bangla and English.** Choose the language of the translations. Both are by Rowwad Translation Center for ayat and from HadeethEnc.com for hadith.
+- **Your own photos.** Move, darken or soften a photo and put your widgets on it. It stays on your device. The words of an ayah or hadith can never be edited.
+- **From the tray or menu bar.** On Windows and macOS: next wallpaper, pause, widgets on or off.
 - **Light.** On a computer the window closes completely, and only a small service that uses under 20 MB (measured on Linux) stays asleep behind it. On Android nothing stays running.
 
 No account and no tracking. Riwaq goes online for one thing only: when you turn on the weather widget, it asks [Open-Meteo.com](https://open-meteo.com) about once an hour. It sends the rough place of the city you chose, nothing about you. More in [PRIVACY.md](PRIVACY.md).
 
 | Moodboard in Bangla | Widgets |
 | --- | --- |
-| ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date, weather, dhikr counter and an ayah on a wallpaper](docs/widgets.jpg) |
+| ![Moodboard with Bangla translations](docs/mood.jpg) | ![Clock, Hijri date, sehri and iftar, dhikr counter and an ayah on a wallpaper](docs/widgets.jpg) |
 | **Library** | **Themes** |
 | ![The wallpaper library with its filters](docs/wallpapers.jpg) | ![Appearance Studio with its themes](docs/appearance.jpg) |
+| **The questions at the start** | |
+| ![Choosing the kinds of wallpaper you like](docs/setup.jpg) | |
 
-![Riwaq on Android: Discover, the Painted Light shelf and the moods](docs/phone.jpg)
+![Riwaq on Android: Discover, the widgets with sehri and iftar, and the questions at the start](docs/phone.jpg)
 
 ## Questions
 
@@ -110,7 +117,11 @@ No account and no tracking. Riwaq goes online for one thing only: when you turn 
 
 **Will it slow my computer down?** It should not. A still wallpaper uses nothing after it is shown, and the window closes completely. Only a small service sleeps in the background.
 
-**How do I count dhikr?** Add **Dhikr counter** in Widget Studio, then click it on your desktop. On a phone, turn it on in **Settings, Widgets** and tap the home screen widget. On Linux, count in Widget Studio. It counts 33 of each and 34 of Allahu Akbar, the numbers a [hadith in Sahih Muslim](https://hadeethenc.com/en/browse/hadith/6259) gives for after the prayer. Astaghfirullah is not part of that hadith, its 33 is our own choice.
+**How do I count dhikr?** Add **Dhikr counter** in Widget Studio, then click it on your desktop. On a phone, turn it on in **Settings, Widgets** and tap the home screen widget. On Linux, count in Widget Studio. Each dhikr is counted as often as its hadith says, such as 33, 33 and 34 [after the prayer](https://hadeethenc.com/en/browse/hadith/6259) or 100 a day for [SubhanAllahi wa bihamdihi](https://hadeethenc.com/en/browse/hadith/5516). Where the source gives no number, Riwaq counts to 33 and says so in the list.
+
+**Can the lock screen have its own wallpaper?** On Windows and Android, yes. On macOS the lock screen always shows the desktop's wallpaper, and Linux has no common way to set it.
+
+**Why does my desktop show another picture?** A program such as Wallpaper Engine draws over it. Riwaq tells you when it sees that one running.
 
 **Can I use my own pictures?** Yes. Choose **Add wallpaper**. They stay on your device.
 
@@ -126,7 +137,7 @@ More help is in [SUPPORT.md](SUPPORT.md).
 
 ## Status
 
-Version 1.1.2, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next are a wallpaper creator, controls in the tray and menu bar, and later live wallpapers.
+Version 1.2.0, for Windows, macOS, Linux and Android. [CHANGELOG.md](CHANGELOG.md) lists what changed. The apps are tested automatically and need trying on more devices, so please [open an issue](https://github.com/mirza-n-islam/riwaq/issues/new/choose) if something looks wrong on yours. Next is a review of the texts by a scholar, and later live wallpapers.
 
 ## How it is built
 
@@ -169,7 +180,6 @@ The words are copied by `tools/texts.py` from the pinned files in `content/sourc
 | --- | --- |
 | Qur’an, Arabic | [Tanzil Project](https://tanzil.net), Uthmani text 1.1, verbatim, CC BY 3.0 |
 | Translation of the meanings of the Qur’an, English | Rowwad Translation Center, version 1.0.22, from [QuranEnc.com](https://quranenc.com) |
-| Translation of the meanings of the Qur’an, older English, by choice | Marmaduke Pickthall, public domain |
 | Translation of the meanings of the Qur’an, Bangla | Rowwad Translation Center, version 1.1.4, from [QuranEnc.com](https://quranenc.com) |
 | Hadith, Arabic, English and Bangla | [HadeethEnc.com](https://hadeethenc.com), which grades each hadith. The app shows the grade, sahih or hasan |
 

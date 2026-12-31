@@ -1,12 +1,12 @@
 # Privacy
 
-Last changed on 25 December 2026, for version 1.1.2.
+Last changed on 31 December 2026, for version 1.2.0.
 
 Riwaq has no account, no ads, no tracking and no server of its own. The makers of Riwaq receive nothing from the app.
 
 ## What stays on your device
 
-Your wallpapers, favorites, collections, mood, notes, dhikr count, city and settings are saved on your device only. Pictures you add are copied into Riwaq's own folder and are never sent anywhere. On Android, from version 1.1.1, they are also left out of Google's app backup.
+Your wallpapers, favorites, collections, mood, notes, dhikr count, city, answers to the first questions and settings are saved on your device only. Pictures you add are copied into Riwaq's own folder and are never sent anywhere. On Android, from version 1.1.1, they are also left out of Google's app backup.
 
 On a computer they are in this folder:
 
