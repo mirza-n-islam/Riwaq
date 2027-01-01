@@ -169,12 +169,12 @@ body{margin:0;background:#0b1630}
 .cw:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 .aa{display:grid;place-items:center;width:52px;height:52px;border-radius:var(--r);background:var(--bg);border:1px solid var(--ln);font-family:var(--hd);font-size:22px;flex:none}
 .chipc{display:flex;align-items:flex-end;gap:3px;width:52px;height:34px;padding:5px;border-radius:7px;border:1px solid var(--ln);flex:none}.chipc i{flex:1;height:10px;border-radius:3px}
-.w .hd{font-family:'Noto Sans Arabic',sans-serif;line-height:1.9;font-size:max(14px,calc(2cqw*var(--k)))}
+.w .hd{font-family:var(--ar,'Noto Sans Arabic'),sans-serif;line-height:1.9;font-size:max(14px,calc(2cqw*var(--k)))}
 
 /* phone mood and widgets */
 .pm{position:relative;height:844px;overflow:hidden;color:#F8F3E9;display:flex;flex-direction:column;justify-content:space-between;padding:48px 20px 34px}
 .pm>img{position:absolute;inset:0;animation:fadein .6s cubic-bezier(.16,1,.3,1)}.pm .veil{position:absolute;inset:0;background:rgba(5,14,12,.5)}.pm>*:not(img):not(.veil){position:relative}
-.pm .quran{line-height:2;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.4)}.pm .ar1{font-size:31px}.pm .ar2{font-size:25px}.pm .ar3{font-size:21px}.pm .hd{font-family:'Noto Sans Arabic',sans-serif;font-size:20px;line-height:1.95}
+.pm .quran{line-height:2;text-align:center;text-shadow:0 1px 3px rgba(0,0,0,.4)}.pm .ar1{font-size:31px}.pm .ar2{font-size:25px}.pm .ar3{font-size:21px}.pm .hd{font-family:var(--ar,'Noto Sans Arabic'),sans-serif;font-size:20px;line-height:1.95}
 .pm .hs{margin:0 -20px;padding:0 20px;gap:4px}.pm .hs button{font-family:var(--hd);font-size:23px;padding:8px 14px 10px;border-radius:24px;color:#D9D4C7;white-space:nowrap}.pm .hs button[aria-pressed=true]{background:#F2EADB;color:#14241F}
 .home{position:relative;width:262px;height:480px;margin:0 auto;border-radius:30px;overflow:hidden;border:5px solid var(--hv);color:#F8F3E9;display:flex;flex-direction:column;align-items:center;gap:9px;padding:22px 14px 66px;container-type:inline-size}
 .home>img{position:absolute;inset:0}.home .veil{position:absolute;inset:0;background:rgba(5,14,12,.4)}
@@ -202,7 +202,7 @@ body{margin:0;background:#0b1630}
 .mb .pc:hover span,.mb .pc:focus-visible span,.mb .pc[aria-pressed=true] span{opacity:1}
 .mb button[aria-pressed=true]::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px var(--ac);pointer-events:none}
 .mb .tc{grid-column:span 2;grid-row:span 4;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:14px 18px;background:var(--sf);text-align:center}.mb .md{grid-row:span 5}.mb .lg{grid-row:span 7}
-.mb .tc .quran{font-size:22px;line-height:1.95}.mb .md .quran{font-size:19px}.mb .lg .quran{font-size:17px}.mb .hd .quran{font-family:'Noto Sans Arabic',sans-serif;font-size:15px;line-height:1.9}
+.mb .tc .quran{font-size:22px;line-height:1.95}.mb .md .quran{font-size:19px}.mb .lg .quran{font-size:17px}.mb .hd .quran{font-family:var(--ar,'Noto Sans Arabic'),sans-serif;font-size:15px;line-height:1.9}
 .mb .en{font-size:13px;line-height:1.5}.mb .rf{font-size:12px;color:var(--mu)}
 @media(max-width:420px){.mb{grid-template-columns:1fr 1fr}}
 .pm .strip{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:3px 20px;scrollbar-width:none}.pm .strip::-webkit-scrollbar,.pm .dots::-webkit-scrollbar{display:none}
@@ -351,6 +351,21 @@ img.fit-fit{object-fit:contain!important}img.fit-stretch{object-fit:fill!importa
 .askd b{font-size:13px;font-weight:600}
 .menu.ask p{padding:0}
 .menu.ask .btn{justify-content:center;font-weight:600}
+
+/* setup: every theme, the logo and the fonts on one step */
+.sths.sm20{grid-template-columns:repeat(7,1fr);gap:10px}.sths.sm20 button{gap:5px;min-width:0;font-size:11px}.sths.sm20 b{font-weight:500;color:var(--mu)}.sths.sm20 button[aria-pressed=true] b{color:var(--tx)}
+.sbox .sths.sm20 button>span:first-child,.psu .sths.sm20 button>span:first-child{height:42px;padding:8px;gap:5px}.sths.sm20 i:first-child,.psu .sths.sm20 i:first-child,.sths.sm20 i{height:5px;border-radius:3px}
+.frow{display:flex;align-items:center;justify-content:space-between;gap:14px}.frow h3{flex:none}
+.frow [data-f] span{font-size:16px;line-height:1}.frow [data-f=amiri] span{font-family:'Amiri Quran'}.frow [data-f=scheherazade] span{font-family:'Scheherazade New';font-size:19px}
+.frow [data-f=tiro] span{font-family:'Tiro Bangla'}.frow [data-f=hind] span{font-family:'Hind Siliguri'}.frow [data-f=noto] span{font-family:'Noto Serif Bengali'}
+.frow :is([data-f=classic],[data-f=serif]){font-family:'Playfair Display',serif}.frow [data-f=garamond]{font-family:'EB Garamond',serif;font-size:16px}.frow [data-f=sans]{font-family:Inter,sans-serif}.frow [data-f=figtree]{font-family:Figtree,sans-serif}
+.slog{display:flex;flex-wrap:wrap;gap:10px}.slog button{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--ln)}.slog button[aria-pressed=true]{outline:2px solid var(--ac);outline-offset:3px}
+.psu .sths.sm20{grid-template-columns:repeat(5,1fr)}.psu .sths.sm20 b,.psu .sths.sm20 button[aria-pressed=true] b{color:#F2EADB}.psu .frow{flex-direction:column;align-items:flex-start;gap:8px}.psu .slog button[aria-pressed=true]{outline-color:#D8C6A4}
+.psu .sths.sm20{grid-template-columns:none;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:76px;overflow-x:auto;scrollbar-width:none;margin:0 -20px;padding:3px 20px;flex:none}
+.psu .slog{gap:8px;padding:0 4px}.psu .slog button{width:40px;height:40px}
+.psu .fsee{margin:0;padding:12px;gap:4px;background:var(--bg);border:1px solid var(--ac);color:var(--tx);flex:none}.psu .fsee p{color:var(--tx);text-shadow:none}.psu .fsee p:last-child{color:var(--ac)}.psu .fsee .quran{font-size:19px;line-height:1.75;text-shadow:none}.psu .fsee .wen{font-size:12px;line-height:1.45}
+.psu .frow .seg button{padding:0 9px;font-size:13px}.psu .frow [data-f] span{font-size:14px}.psu .frow{gap:6px}
+.pqn{position:sticky;bottom:0;z-index:1;flex:none;margin:0 -20px;padding:22px 20px 2px;background:linear-gradient(rgba(6,16,13,0),#07130F 20px)}.psu .pq{margin-top:16px}.psu .pqn .gl{background:#14241F}
 
 /* on a phone: fill the screen and keep clear of the system bars */
 html,body,#root{height:100%;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}

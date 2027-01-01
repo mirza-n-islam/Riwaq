@@ -86,14 +86,18 @@ const FA=[['amiri','Amiri Quran'],['scheherazade','Scheherazade']],FB=[['tiro','
 const times=s=>{const f=facts(),t=hm(),i=f.pr.findIndex(x=>x[1]>t),n=f.pr[i<0?0:i]||['',''],q=(f.fast||[]).length?f.fast:[['','']],late=t>=q[0][1],z=late&&q[1]||q[0];return{np:{n:n[0],t:tt(s,n[1])},prs:f.pr.map((x,k)=>({n:x[0],t:tt(s,x[1]),on:k===(i<0?0:i)?1:0})),paAll:s.pa==='all',paOne:s.pa!=='all',fst:{a:tt(s,z[0]),b:tt(s,z[1]),d:late?'Tomorrow':'Today'}};};
 const PA=[['next','Next one'],['all','All five']];
 /* ---- the questions of the first start, asked again from Settings whenever the person wants ---- */
-const TASTE=[['nature','Nature','greenmorning',x=>NATURE.test(x.cat)],['mosque','Mosques','putra',x=>BUILT.test(x.cat)||/mosque|courtyard|dome|minaret/.test(x.tags)],['night','Night sky','starriver',x=>skyN(x)||/stars|moon/.test(x.tags)],['paint','Paintings','pl_sea',x=>has(x,'painting')],['pattern','Patterns','g_teal',x=>/^Islamic Geometry|^Arabic Calligraphy/.test(x.cat)],['plain','Simple and empty','softhorizon',x=>has(x,'minimal')]];
+const TASTE=[['nature','Nature','gp_jadeterraces',x=>NATURE.test(x.cat)],['mosque','Mosques','pl_isle',x=>BUILT.test(x.cat)||/mosque|courtyard|dome|minaret/.test(x.tags)],['night','Night sky','pl_tent',x=>skyN(x)||/stars|moon/.test(x.tags)],['paint','Paintings','gp_lavenderdome',x=>has(x,'painting')],['pattern','Patterns','gp_rosettes',x=>/^Islamic Geometry|^Arabic Calligraphy/.test(x.cat)],['plain','Simple and empty','pl_rosedunes',x=>has(x,'minimal')]];
 const tasteOn=s=>TASTE.filter(q=>(s.taste||{})[q[0]]),liked=(s,x)=>{const l=tasteOn(s);return!l.length||l.some(q=>q[3](x));},likedFirst=(s,l)=>[...l.filter(x=>liked(s,x)),...l.filter(x=>!liked(s,x))];
 const tasteSet=(s,S)=>TASTE.map(([k,n,id])=>({n,label:n,t:(W.find(x=>x.id===id)||W[0]).t,on:!!(s.taste||{})[k],pick:()=>S(p=>({taste:{...p.taste,[k]:(p.taste||{})[k]?0:1}}))}));
 /* the wallpaper for a mood, from the kinds the person likes */
-const firstFor=s=>{const l=board(s.mood,'any','');return l.find(x=>liked(s,x))||l[0]||W[0];};
+const firstFor=s=>{const l=board(s.mood,'any','');const q=l.filter(x=>liked(s,x));return q.find(x=>/^(pl|gp)_/.test(x.id))||q[0]||l[0]||W[0];};
 /* draws the person's photo as they chose: zoom, place, darker or softer */
 function drawPhoto(cv,p,e,w,h){const g=cv.getContext('2d');cv.width=w;cv.height=h;const k=Math.max(w/p.naturalWidth,h/p.naturalHeight)*e.z/100,sw=w/k,sh=h/k,sx=(p.naturalWidth-sw)*e.x/100,sy=(p.naturalHeight-sh)*e.y/100;g.imageSmoothingQuality='high';
 if(e.b){const t=document.createElement('canvas'),n=Math.max(18,Math.round(w/(1+e.b*w/9000)));t.width=n;t.height=Math.max(10,Math.round(n*h/w));const q=t.getContext('2d');q.imageSmoothingQuality='high';q.drawImage(p,sx,sy,sw,sh,0,0,t.width,t.height);const u=document.createElement('canvas');u.width=Math.min(w,t.width*3);u.height=Math.min(h,t.height*3);const o=u.getContext('2d');o.imageSmoothingQuality='high';o.drawImage(t,0,0,u.width,u.height);g.drawImage(u,0,0,w,h);}else g.drawImage(p,sx,sy,sw,sh,0,0,w,h);
 if(e.d){g.fillStyle='rgba(4,12,10,'+e.d/100+')';g.fillRect(0,0,w,h);}}
 /* six themes to begin with. The rest are in Appearance */
-const setupThemes=(s,S)=>[DEF,'sanctuary','maghrib','minimal','sand','rose'].filter(k=>TH[k]).map(k=>{const h=TH[k];return{n:h.label,pvb:h.bgi||h.bg,sf:h.sf,tx:h.tx,ac:h.ac,on:s.theme===k,pick:()=>S({theme:k,accent:'theme'})};});
+/* the fonts step shows an ayah with both meanings, so that every font can be seen */
+const fontV=(s,v)=>{const l=vlist(s),q=l.find(x=>x.k!=='Hadith'&&x.bn)||RL_.filter(x=>x.k!=='Hadith'&&x.bn&&brief(x)).map(x=>say(x,s))[0]||v,o=RL_.find(x=>x.id===q.ref)||q;return s.tl==='bn'?{...q,twoE:o.en}:{...q,twoB:o.bn};};
+const setupLogos=(s,S,l)=>l.map(i=>({...logo({...s,icon:i,glow:0}),n:i===1?'Original':LGC[i][0],on:s.icon===i,pick:()=>S({icon:i})}));
+const fontRow=(s,S,l,k)=>l.map(([v,n])=>({v,n,on:s[k]===v,pick:()=>S({[k]:v})}));
+const setupThemes=(s,S)=>[...THL,...GTL].map(h=>{const k=h.id;return{n:h.label,pvb:h.bgi||h.bg,sf:h.sf,tx:h.tx,ac:h.ac,on:s.theme===k,pick:()=>S({theme:k,accent:'theme'})};});

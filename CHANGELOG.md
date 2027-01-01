@@ -8,6 +8,20 @@
 - Right-click works on every wallpaper, also in Moodboard, on Discover, on the wallpaper page and on the picture showing now.
 - The displays are drawn in the order they stand on your desk, and the main one is marked.
 
+**First setup**
+
+- Every choice shows at once. The sample has Arabic, English and Bangla together, so a new font is easy to see.
+- All twenty themes are there, and the seven logos too.
+- The picture tiles use Riwaq's own paintings.
+
+**Logo**
+
+- On Windows your logo also goes on the Riwaq shortcuts: desktop, Start menu and a pinned place on the taskbar.
+
+**Fixes**
+
+- The preview of a hadith now shows the Arabic font you chose, as the real wallpaper already did.
+
 ## 1.3.0, 31 December 2026
 
 **Wallpapers**
