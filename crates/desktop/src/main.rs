@@ -3,6 +3,7 @@
 mod facts;
 mod own;
 mod pictures;
+mod shortcuts;
 mod system;
 
 use own::Own;

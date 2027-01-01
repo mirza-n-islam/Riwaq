@@ -54,7 +54,10 @@ pub fn icon(w: &WebviewWindow, rgba: Vec<u8>) -> Result<()> {
     {
         use tauri::{image::Image, Manager};
         #[cfg(windows)]
-        taskbar_icon(w, &rgba, SIDE)?;
+        {
+            taskbar_icon(w, &rgba, SIDE)?;
+            crate::shortcuts::follow(rgba.clone(), SIDE);
+        }
         let im = if rgba.is_empty() { w.app_handle().default_window_icon().cloned() } else { Some(Image::new_owned(rgba, SIDE, SIDE)) };
         if let Some(im) = im {
             w.set_icon(im)?;
