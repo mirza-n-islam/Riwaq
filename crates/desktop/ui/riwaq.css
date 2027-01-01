@@ -366,3 +366,6 @@ img.fit-fit{object-fit:contain!important}img.fit-stretch{object-fit:fill!importa
 .psu .fsee{margin:0;padding:12px;gap:4px;background:var(--bg);border:1px solid var(--ac);color:var(--tx);flex:none}.psu .fsee p{color:var(--tx);text-shadow:none}.psu .fsee p:last-child{color:var(--ac)}.psu .fsee .quran{font-size:19px;line-height:1.75;text-shadow:none}.psu .fsee .wen{font-size:12px;line-height:1.45}
 .psu .frow .seg button{padding:0 9px;font-size:13px}.psu .frow [data-f] span{font-size:14px}.psu .frow{gap:6px}
 .pqn{position:sticky;bottom:0;z-index:1;flex:none;margin:0 -20px;padding:22px 20px 2px;background:linear-gradient(rgba(6,16,13,0),#07130F 20px)}.psu .pq{margin-top:16px}.psu .pqn .gl{background:#14241F}
+.stas img[src*=gp_hillburgundy]{object-position:96% 50%}.stas img[src*=gp_silvermoon]{object-position:22% 50%}.stas img[src*=gp_lavenderdome],.stas img[src*=gp_rosettes]{object-position:0 50%}
+.psu .stas img[src*=gp_]{object-position:50% 88%}.psu .stas img[src*=gp_mossbridge]{object-position:50% 62%}.psu .stas img[src*=gp_silvermoon]{object-position:50% 70%}.psu .stas img[src*=gp_rosettes]{object-position:0 82%}
+.psu .stas img[src*=gp_blushmoon]{object-position:50% 100%}
